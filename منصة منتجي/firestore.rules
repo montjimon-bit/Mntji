@@ -63,7 +63,7 @@ service cloud.firestore {
     // ---------- products ----------
     function myActiveStore() {
       let s = /databases/$(database)/documents/stores/$(uid());
-      return exists(s) && get(s).data.status == 'active';
+      return exists(s) && get(s).data.status == 'active' && d().storeName == get(s).data.name;
     }
     function productFieldsOk() {
       return onlyKeys(['storeId', 'storeName', 'name', 'description', 'price', 'stock', 'sold', 'category',

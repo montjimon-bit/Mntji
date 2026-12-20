@@ -18,12 +18,14 @@ export default post(async (req) => {
   const placed = await placeOrder(user.uid, input);
   if (input.paymentMethod === 'cod') return { checkoutId: placed.checkoutId };
 
+  let session;
   try {
-    const session = await createSession({ checkoutId: placed.checkoutId, totalBaisa: placed.totalBaisa, siteUrl: siteUrl(req) });
-    await db().collection('checkouts').doc(placed.checkoutId).update({ sessionId: session.sessionId });
-    return { checkoutId: placed.checkoutId, redirectUrl: session.url };
+    session = await createSession({ checkoutId: placed.checkoutId, totalBaisa: placed.totalBaisa, siteUrl: siteUrl(req) });
   } catch (e) {
     await settleCheckout(placed.checkoutId, 'failed');
     throw e;
   }
+  // Once Thawani has a session the payment link is live, so never cancel the checkout from here on.
+  await db().collection('checkouts').doc(placed.checkoutId).update({ sessionId: session.sessionId });
+  return { checkoutId: placed.checkoutId, redirectUrl: session.url };
 });

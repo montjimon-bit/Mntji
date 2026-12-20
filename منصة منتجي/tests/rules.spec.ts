@@ -113,3 +113,7 @@ test('users: own profile only, no role escalation', async () => {
   await assertFails(setDoc(doc(as('buyer'), 'users/buyer'), { name: 'سالم', phone: '', createdAt: 1, role: 'admin' }));
   await assertFails(getDoc(doc(as('stranger'), 'users/buyer')));
 });
+
+test('products cannot borrow another store name', async () => {
+  await assertFails(setDoc(doc(as('seller'), 'products/fake'), product({ storeName: 'متجر مشهور' })));
+});
