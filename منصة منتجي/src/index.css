@@ -1,49 +1,244 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --color-petrol: #153e4d;
+  --color-petrol-deep: #0f2c37;
+  --color-petrol-soft: #e4ecee;
+  --color-gold: #c59b5f;
+  --color-gold-deep: #9a7440;
+  --color-gold-soft: #f3e8d6;
+  --color-sand: #f1efea;
+  --color-paper: #fbfaf7;
+  --color-ink: #161c1e;
+  --color-muted: #596366;
+  --color-line: #dcd8cf;
+  --color-rule: #a9a9a3;
+  --color-ok: #2f7a55;
+  --color-ok-soft: #e3f1e9;
+  --color-danger: #b4432f;
+  --color-danger-soft: #f8e5e0;
 
-:root {
-  --color-primary: #1f5b70;
-  --color-primary-dark: #153e4d;
-  --color-secondary: #c59b5f;
-  --color-secondary-light: #dfba83;
-  --color-teal-accent: #2d7994;
-  --color-sand-bg: #f8fafb;
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-display: 'Alexandria', 'IBM Plex Sans Arabic', sans-serif;
+
+  --radius-card: 22px;
+}
+
+html,
+body {
+  background: #f1efea;
+  overflow-x: clip;
 }
 
 body {
-  font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  direction: rtl;
-  text-align: right;
-  background-color: #f8fafb;
-  color: #1e293b;
-  overflow-x: hidden;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  background: var(--color-sand);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
-html.dark body {
-  background-color: #0b1922;
-  color: #f1f5f9;
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+  min-width: 0;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.font-display {
+  font-weight: 700;
 }
 
-/* Custom scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+:focus-visible {
+  outline: 2px solid var(--color-gold-deep);
+  outline-offset: 2px;
 }
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
+
+/* Dark petrol surface with the same soft sweeping lines as the home hero. */
+.lattice {
+  background-color: var(--color-petrol-deep);
+  background-image: radial-gradient(120% 80% at 85% 0%, rgb(197 155 95 / 0.16), transparent 60%);
 }
-html.dark ::-webkit-scrollbar-track {
-  background: #0f2733;
+
+/* Component classes live in a layer so Tailwind utilities (hidden, md:inline-flex...) can override them. */
+@layer components {
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
 }
-::-webkit-scrollbar-thumb {
-  background: #c59b5f;
-  border-radius: 4px;
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #1f5b70;
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
-html {
-  scroll-behavior: smooth;
+.btn-primary {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-petrol);
+}
+.btn-gold {
+  background: var(--color-gold);
+  color: var(--color-petrol-deep);
+}
+.btn-gold:hover:not(:disabled) {
+  background: var(--color-gold-deep);
+  color: var(--color-paper);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--color-ink);
+}
+
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  transition: border-color 0.15s ease;
+}
+.field:hover {
+  border-color: var(--color-muted);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-petrol);
+}
+.field[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.card {
+  background: var(--color-paper);
+  border: 1px solid rgb(22 28 30 / 0.06);
+  border-radius: var(--radius-card);
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Home hero: a hairline between the two halves of the word opens into a pill window onto the desert. */
+.hero {
+  --fs: min(19vh, 12.5vw);
+  --pill-h: 1.32em;
+  --pill-w: 3.1em;
+}
+.hero-word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  gap: 0.03em;
+  animation: hero-gap 2.1s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.hero-pill {
+  position: relative;
+  width: var(--pill-w);
+  height: var(--pill-h);
+  border-radius: 999px;
+  overflow: hidden;
+  /* Desert-toned fill shows until the video's first frame arrives. */
+  background: linear-gradient(180deg, #2f6d72 0%, #4f8f8c 45%, #d98a4a 72%, #b9622f 100%);
+  animation: hero-pill 2.1s both;
+}
+.hero-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #b9b9b4;
+  animation: hero-hairline 2.1s both;
+}
+.hero-pill video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 60%;
+}
+.hero-bg { animation: hero-fade 2.1s both; }
+.hero-rise { animation: hero-rise 2.1s both; }
+.hero-rule { transform-origin: center; animation: hero-rule 2.1s both; }
+
+@keyframes hero-pill {
+  0% { width: 0.012em; clip-path: inset(50% 0); }
+  14% { width: 0.012em; clip-path: inset(0); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  30% { width: 0.16em; animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  58% { width: var(--pill-h); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  100% { width: var(--pill-w); clip-path: inset(0); }
+}
+@keyframes hero-hairline {
+  0%, 14% { opacity: 1; }
+  30%, 100% { opacity: 0; }
+}
+@keyframes hero-gap {
+  0%, 14% { gap: 0.03em; }
+  58% { gap: 0.05em; }
+  100% { gap: 0.08em; }
+}
+@keyframes hero-fade {
+  0%, 45% { opacity: 0; }
+  78%, 100% { opacity: 1; }
+}
+@keyframes hero-rise {
+  0%, 52% { opacity: 0; transform: translateY(40px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  90%, 100% { opacity: 1; transform: none; }
+}
+@keyframes hero-rule {
+  0%, 40% { transform: scaleX(0); }
+  95%, 100% { transform: scaleX(1); }
+}
+
+/* Phones: the word stacks and the pill opens vertically between the halves. */
+@media (max-width: 720px) {
+  .hero { --fs: min(30vw, 15vh); }
+  .hero-word { flex-direction: column; animation-name: hero-gap-v; }
+  .hero-pill {
+    width: calc(100vw - 40px);
+    height: calc((100vw - 40px) / 1.85);
+    animation-name: hero-pill-v;
+  }
+  @keyframes hero-pill-v {
+    0% { height: 1.5px; clip-path: inset(0 50%); }
+    14% { height: 1.5px; clip-path: inset(0); }
+    30% { height: 0.1em; }
+    58% { height: 0.6em; }
+    100% { height: calc((100vw - 40px) / 1.85); clip-path: inset(0); }
+  }
+  @keyframes hero-gap-v {
+    0%, 14% { gap: 0.02em; }
+    100% { gap: 0.08em; }
+  }
 }
