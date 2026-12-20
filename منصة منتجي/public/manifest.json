@@ -1,7 +1,7 @@
 {
   "short_name": "منتجي",
-  "name": "منصة منتجي - نظام ريادة الأعمال والمشاريع العمانية",
-  "description": "المنصة الوطنية المتكاملة لتمكين رواد الأعمال وأصحاب المشاريع العمانية، مستشار الذكاء الاصطناعي لدراسات الجدوى وسوق تجاري عماني شامل.",
+  "name": "منتجي",
+  "description": "سوق الأسر المنتجة والمشاريع المنزلية في عُمان",
   "icons": [
     {
       "src": "/logo.svg",
@@ -11,11 +11,14 @@
     }
   ],
   "start_url": "/",
-  "background_color": "#153e4d",
+  "background_color": "#f6f1e9",
   "theme_color": "#153e4d",
   "display": "standalone",
   "orientation": "portrait-primary",
   "lang": "ar",
   "dir": "rtl",
-  "categories": ["business", "shopping", "finance", "productivity"]
+  "categories": [
+    "shopping",
+    "business"
+  ]
 }

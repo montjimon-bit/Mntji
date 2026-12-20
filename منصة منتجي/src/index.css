@@ -1,49 +1,142 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --color-petrol: #153e4d;
+  --color-petrol-deep: #0f2c37;
+  --color-petrol-soft: #e4ecee;
+  --color-gold: #c59b5f;
+  --color-gold-deep: #9a7440;
+  --color-gold-soft: #f3e8d6;
+  --color-sand: #f6f1e9;
+  --color-paper: #fffdf9;
+  --color-ink: #1b282d;
+  --color-muted: #5f6d72;
+  --color-line: #e5ddd0;
+  --color-ok: #2f7a55;
+  --color-ok-soft: #e3f1e9;
+  --color-danger: #b4432f;
+  --color-danger-soft: #f8e5e0;
 
-:root {
-  --color-primary: #1f5b70;
-  --color-primary-dark: #153e4d;
-  --color-secondary: #c59b5f;
-  --color-secondary-light: #dfba83;
-  --color-teal-accent: #2d7994;
-  --color-sand-bg: #f8fafb;
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-display: 'Reem Kufi', 'IBM Plex Sans Arabic', serif;
+
+  --radius-card: 14px;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
-  font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  direction: rtl;
-  text-align: right;
-  background-color: #f8fafb;
-  color: #1e293b;
-  overflow-x: hidden;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  background: var(--color-sand);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
-html.dark body {
-  background-color: #0b1922;
-  color: #f1f5f9;
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+  min-width: 0;
+  line-height: 1.25;
 }
 
-/* Custom scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+:focus-visible {
+  outline: 2px solid var(--color-gold-deep);
+  outline-offset: 2px;
 }
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
+
+/* Omani-style eight-point star lattice, used sparingly as a surface texture. */
+.lattice {
+  background-color: var(--color-petrol);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23c59b5f' stroke-opacity='.22' stroke-width='1'%3E%3Cpath d='M28 6l6 16 16 6-16 6-6 16-6-16-16-6 16-6z'/%3E%3Crect x='17' y='17' width='22' height='22' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E");
 }
-html.dark ::-webkit-scrollbar-track {
-  background: #0f2733;
+
+/* Component classes live in a layer so Tailwind utilities (hidden, md:inline-flex...) can override them. */
+@layer components {
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 10px;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
 }
-::-webkit-scrollbar-thumb {
-  background: #c59b5f;
-  border-radius: 4px;
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #1f5b70;
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
-html {
-  scroll-behavior: smooth;
+.btn-primary {
+  background: var(--color-petrol);
+  color: var(--color-paper);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-petrol-deep);
+}
+.btn-gold {
+  background: var(--color-gold);
+  color: var(--color-petrol-deep);
+}
+.btn-gold:hover:not(:disabled) {
+  background: var(--color-gold-deep);
+  color: var(--color-paper);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--color-petrol);
+  border: 1px solid var(--color-line);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--color-petrol);
+}
+
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  transition: border-color 0.15s ease;
+}
+.field:hover {
+  border-color: var(--color-muted);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-petrol);
+}
+.field[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.card {
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

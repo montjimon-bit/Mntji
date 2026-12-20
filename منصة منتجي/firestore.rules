@@ -1,84 +1,127 @@
 rules_version = '2';
+// Montaji security rules. Orders, checkouts and quotas are written only by the server (Admin SDK).
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
-    function isValidId(id) {
-      return id is string && id.size() > 0 && id.size() <= 128;
-    }
-
-    function incoming() {
-      return request.resource.data;
-    }
-
-    function existing() {
-      return resource.data;
-    }
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    // Designated Admin Email
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
     function isAdmin() {
-      return isSignedIn() && request.auth.token.email == "hudifamoosa2007@gmail.com";
+      return signedIn() && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', '') in ['hudifamoosa2007@gmail.com'];
+    }
+    function d() { return request.resource.data; }
+    function textOk(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function onlyKeys(keys) { return d().keys().hasOnly(keys); }
+    function unchanged(keys) { return !d().diff(resource.data).affectedKeys().hasAny(keys); }
+
+    function imageOk(v) { return imageMax(v, 300000); }
+    function imageMax(v, max) {
+      return v is string && v.size() <= max
+        && (v.matches('^data:image/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$') || v.matches('^https://[^\\s"<>]+$'));
+    }
+    function imagesOk(list) {
+      return list is list && list.size() >= 1 && list.size() <= 3
+        && imageOk(list[0])
+        && (list.size() < 2 || imageOk(list[1]))
+        && (list.size() < 3 || imageOk(list[2]));
+    }
+    function governorateOk(v) {
+      return v in ['muscat','dhofar','musandam','buraimi','dakhiliyah','north-batinah','south-batinah',
+                   'south-sharqiyah','north-sharqiyah','dhahirah','wusta'];
     }
 
-    // Users Collection
+    // ---------- users ----------
     match /users/{userId} {
-      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
-      allow list: if isAdmin();
-      allow create, update: if isSignedIn() && (request.auth.uid == userId || isAdmin());
-      allow delete: if isAdmin();
+      allow read: if signedIn() && (uid() == userId || isAdmin());
+      allow create, update: if signedIn() && uid() == userId
+        && onlyKeys(['name', 'phone', 'createdAt'])
+        && textOk(d().name, 0, 80) && textOk(d().phone, 0, 20) && d().createdAt is int;
+      allow delete: if false;
 
-      // User Wishlist Subcollection
       match /wishlist/{productId} {
-        allow read, write: if isSignedIn() && request.auth.uid == userId;
-      }
-
-      // User Custom Awni Folders Subcollection
-      match /awniFolders/{folderId} {
-        allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
-      }
-
-      // User Saved Awni Conversations Subcollection
-      match /awniConversations/{conversationId} {
-        allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+        allow read, delete: if signedIn() && uid() == userId;
+        allow create: if signedIn() && uid() == userId && onlyKeys(['addedAt']) && d().addedAt is int;
       }
     }
 
-    // Products Collection (Public marketplace catalog)
+    // ---------- stores (doc id == owner uid) ----------
+    function storeFieldsOk() {
+      return onlyKeys(['name', 'bio', 'governorate', 'whatsapp', 'logo', 'status', 'createdAt'])
+        && textOk(d().name, 2, 60) && textOk(d().bio, 0, 400)
+        && governorateOk(d().governorate)
+        && d().whatsapp is string && d().whatsapp.matches('^968[79][0-9]{7}$')
+        && (d().logo == '' || imageOk(d().logo))
+        && d().createdAt is int;
+    }
+    match /stores/{storeId} {
+      allow read: if resource.data.status == 'active' || (signedIn() && uid() == storeId) || isAdmin();
+      allow create: if signedIn() && uid() == storeId && storeFieldsOk() && d().status == 'active';
+      allow update: if signedIn() && uid() == storeId && storeFieldsOk() && unchanged(['status', 'createdAt']);
+      allow delete: if false;
+    }
+
+    // ---------- products ----------
+    function myActiveStore() {
+      let s = /databases/$(database)/documents/stores/$(uid());
+      return exists(s) && get(s).data.status == 'active';
+    }
+    function productFieldsOk() {
+      return onlyKeys(['storeId', 'storeName', 'name', 'description', 'price', 'stock', 'sold', 'category',
+                       'governorate', 'thumb', 'active', 'createdAt'])
+        && d().storeId == uid()
+        && textOk(d().storeName, 2, 60) && textOk(d().name, 2, 100) && textOk(d().description, 0, 1500)
+        && d().price is number && d().price >= 0.1 && d().price <= 5000
+        && d().stock is int && d().stock >= 0 && d().stock <= 100000
+        && d().category in ['food','perfume','crafts','fashion','beauty','home','farm','other']
+        && governorateOk(d().governorate)
+        && imageMax(d().thumb, 60000) && d().active is bool && d().createdAt is int;
+    }
     match /products/{productId} {
-      allow read: if true;
-      // Admin or authenticated sellers can create, update, delete products
-      allow create, update, delete: if isSignedIn();
+      allow read: if resource.data.active == true
+        || (signedIn() && resource.data.storeId == uid()) || isAdmin();
+      allow create: if signedIn() && myActiveStore() && productFieldsOk() && d().sold == 0;
+      allow update: if signedIn() && resource.data.storeId == uid() && myActiveStore()
+        && productFieldsOk() && unchanged(['storeId', 'sold', 'createdAt']);
+      allow delete: if signedIn() && (resource.data.storeId == uid() || isAdmin());
 
-      // Product Reviews Subcollection
-      match /reviews/{reviewId} {
+      // Full-size photos, kept apart so listings stay light. Only doc id 'full'.
+      match /media/{mediaId} {
+        allow read: if get(/databases/$(database)/documents/products/$(productId)).data.active == true
+          || (signedIn() && get(/databases/$(database)/documents/products/$(productId)).data.storeId == uid())
+          || isAdmin();
+        allow create, update: if signedIn() && mediaId == 'full'
+          && getAfter(/databases/$(database)/documents/products/$(productId)).data.storeId == uid()
+          && onlyKeys(['images']) && imagesOk(d().images);
+        allow delete: if signedIn() && (isAdmin()
+          || get(/databases/$(database)/documents/products/$(productId)).data.storeId == uid());
+      }
+
+      // One review per user per product; doc id == reviewer uid.
+      match /reviews/{reviewerId} {
         allow read: if true;
-        allow create: if incoming().rating >= 1 && incoming().rating <= 5 &&
-                         incoming().comment is string && incoming().comment.size() <= 1000 &&
-                         incoming().userName is string && incoming().userName.size() <= 100;
-        allow update, delete: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+        allow create, update: if signedIn() && uid() == reviewerId
+          && get(/databases/$(database)/documents/products/$(productId)).data.storeId != uid()
+          && onlyKeys(['rating', 'comment', 'userName', 'createdAt'])
+          && d().rating is int && d().rating >= 1 && d().rating <= 5
+          && textOk(d().comment, 0, 1000) && textOk(d().userName, 1, 60) && d().createdAt is int;
+        allow delete: if signedIn() && (uid() == reviewerId || isAdmin());
       }
     }
 
-    // Orders Collection
+    // ---------- orders & checkouts: server writes only ----------
     match /orders/{orderId} {
-      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-      allow delete: if isAdmin();
+      allow read: if signedIn()
+        && (resource.data.buyerId == uid() || resource.data.storeId == uid() || isAdmin());
+      allow write: if false;
+    }
+    match /checkouts/{checkoutId} {
+      allow read: if signedIn() && (resource.data.buyerId == uid() || isAdmin());
+      allow write: if false;
     }
 
-    // Project Ratings & Investor Evaluations Collection
-    match /projectRatings/{ratingId} {
-      allow read: if true;
-      allow create: if incoming().rating >= 1 && incoming().rating <= 5 &&
-                       incoming().projectId is string &&
-                       incoming().evaluatorName is string &&
-                       incoming().comment is string;
-      allow update, delete: if isSignedIn();
+    // Everything else (quotas, ...) is closed.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
