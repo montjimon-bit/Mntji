@@ -35,7 +35,7 @@ export default function Admin() {
   return (
     <Container className="py-10">
       <PageHead title={tr('الإدارة', 'Admin')} />
-      <dl className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-3">
+      <dl className="mb-8 grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 md:grid-cols-3">
         <div className="card p-5"><dt className="text-sm text-muted">{tr('المتاجر', 'Stores')}</dt><dd className="text-2xl font-semibold text-petrol">{data.stores.length}</dd></div>
         <div className="card p-5"><dt className="text-sm text-muted">{tr('آخر 200 طلب', 'Last 200 orders')}</dt><dd className="text-2xl font-semibold text-petrol">{data.orders.length}</dd></div>
         <div className="card p-5"><dt className="text-sm text-muted">{tr('قيمة الطلبات الصالحة', 'Valid order value')}</dt><dd className="text-2xl font-semibold text-petrol">{money(paid.reduce((s, o) => s + o.total, 0))}</dd></div>

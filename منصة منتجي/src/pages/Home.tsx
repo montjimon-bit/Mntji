@@ -1,73 +1,85 @@
 import { Link } from 'react-router-dom';
 import { CATEGORIES } from '../../shared/config';
 import { ProductCard } from '../components/ProductCard';
-import { Container } from '../components/ui';
+import { Container, SectionHead } from '../components/ui';
 import { listProducts, listStores, useAsync } from '../lib/data';
 import { useLang } from '../lib/i18n';
+
+const HERO_VIDEO = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260815_040604_b04410ba-c173-4b68-826d-212a24bccdad.mp4';
+
+/** Soft white strokes sweeping up the paper behind the hero word. */
+function HeroLines() {
+  const paths = Array.from({ length: 14 }, (_, i) => {
+    const y = 120 + i * 62;
+    return { d: `M-80 ${y + 220} C 380 ${y + 120}, 620 ${y - 260}, 1100 ${y - 180} S 1560 ${y - 520}, 1700 ${y - 620}`, w: 1.2 + ((i * 7) % 5) * 0.65, o: 0.55 + ((i * 3) % 4) * 0.1 };
+  });
+  return (
+    <svg className="hero-bg pointer-events-none absolute inset-0 -z-10 size-full" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden>
+      {paths.map((p, i) => <path key={i} d={p.d} fill="none" stroke="#fff" strokeWidth={p.w} strokeOpacity={p.o} vectorEffect="non-scaling-stroke" />)}
+    </svg>
+  );
+}
 
 export default function Home() {
   const { tr, lang, gov } = useLang();
   const products = useAsync(() => listProducts(), []);
   const stores = useAsync(() => listStores(), []);
   const latest = products.data?.slice(0, 8) ?? [];
-  const mosaic = latest.filter((p) => p.thumb).slice(0, 4);
+  const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   return (
     <>
-      {/* Hero: the action is shopping; the second action is opening a store. */}
-      <section className="border-b border-line">
-        <Container className="grid items-center gap-10 py-14 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:py-20">
-          <div>
-            <h1 className="font-display text-[clamp(2.4rem,5.5vw,4.2rem)] leading-[1.15] text-petrol">
-              {tr('من بيوت عُمان إلى بيتك', 'From Omani homes to yours')}
-            </h1>
-            <p className="mt-5 max-w-[34ch] text-lg text-muted">
-              {tr('منتجات تصنعها أسر ومشاريع منزلية، تطلبها مباشرة وتوصلك لباب البيت.', 'Goods made by families and home businesses, ordered direct and delivered to your door.')}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/market" className="btn btn-primary">{tr('تسوّق الآن', 'Shop now')}</Link>
-              <Link to="/sell" className="btn btn-ghost">{tr('افتح متجرك مجاناً', 'Open your store, free')}</Link>
-            </div>
+      {/* Hero: the word opens into a window onto Oman. Shopping first, selling second. */}
+      <section className="hero relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden">
+        <HeroLines />
+        <h1 className="sr-only">{tr('منتجي، سوق الأسر المنتجة في عُمان', 'Montaji, the market for Omani home businesses')}</h1>
+        <div className="flex flex-1 items-center justify-center px-5 pb-6 pt-10">
+          <div className="hero-word flex items-center" aria-hidden>
+            <span>منـ</span>
+            <span className="hero-pill block shrink-0">
+              {!reduced && <video src={HERO_VIDEO} autoPlay muted loop playsInline preload="auto" />}
+            </span>
+            <span>ـتجي</span>
           </div>
-          <div className="lattice grid aspect-[5/4] grid-cols-2 gap-2 rounded-[var(--radius-card)] p-2">
-            {mosaic.length === 4 ? (
-              mosaic.map((p) => (
-                <Link key={p.id} to={`/p/${p.id}`} className="overflow-hidden rounded-[10px]">
-                  <img src={p.thumb} alt={p.name} className="size-full object-cover" />
-                </Link>
-              ))
-            ) : (
-              <div className="col-span-2 flex flex-col justify-end p-6 text-paper">
-                <p className="font-display text-2xl text-gold">{tr('أول المتاجر تفتح الآن', 'The first stores are opening now')}</p>
-                <p className="mt-2 max-w-[30ch] text-paper/80">{tr('سجّل متجرك اليوم وخلّ منتجك أول ما يشوفه الناس هنا.', 'List your store today and be the first thing people see here.')}</p>
-              </div>
-            )}
+        </div>
+        <Container className="hero-rise grid items-end gap-6 pb-24 md:grid-cols-[minmax(0,26rem)_1fr_auto] md:gap-8">
+          <div>
+            <p className="text-sm font-semibold text-gold-deep">{tr('سوق الأسر المنتجة · سلطنة عُمان', 'Home-made market · Sultanate of Oman')}</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink/80">
+              {tr('حلوى وبخور وفخار وأشغال يد من بيوت عُمان، تطلبها من صاحبها مباشرة وتوصلك لباب البيت. وإذا عندك مشروع في البيت، متجرك هنا جاهز ومجاني.', 'Halwa, incense, pottery and handwork from Omani homes, ordered straight from the maker and delivered to your door. Run a business from home? Your store here is ready, and free.')}
+            </p>
+          </div>
+          <span className="hero-rule hidden h-px bg-rule md:block" />
+          <div className="flex flex-wrap gap-3">
+            <Link to="/market" className="btn btn-primary">{tr('تسوّق الآن', 'Shop now')}</Link>
+            <Link to="/sell" className="btn btn-ghost">{tr('افتح متجرك', 'Open your store')}</Link>
           </div>
         </Container>
       </section>
 
-      {/* Categories as plain, scannable links. */}
-      <Container className="py-10">
-        <nav aria-label={tr('الأقسام', 'Categories')} className="flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => (
+      {/* Categories as a typographic index: big names on hairlines. */}
+      <Container className="pt-16 md:pt-24">
+        <SectionHead title={tr('تصفّح حسب القسم', 'Browse by category')} />
+        <nav aria-label={tr('الأقسام', 'Categories')} className="grid grid-cols-2 md:grid-cols-4">
+          {CATEGORIES.map((c, i) => (
             <Link
               key={c.id}
               to={`/market?cat=${c.id}`}
-              className="rounded-full border border-line bg-paper px-4 py-2 text-[15px] transition-colors duration-150 hover:border-petrol hover:text-petrol"
+              className="group flex items-baseline justify-between gap-3 border-t border-rule/60 py-5 pe-4 transition-colors duration-150 hover:text-petrol"
             >
-              {c[lang]}
+              <span className="font-display text-lg md:text-2xl">{c[lang]}</span>
+              <span className="text-xs tabular-nums text-muted group-hover:text-gold-deep">{String(i + 1).padStart(2, '0')}</span>
             </Link>
           ))}
         </nav>
       </Container>
 
-      <Container>
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <h2 className="font-display text-2xl text-petrol md:text-3xl">{tr('وصل حديثاً', 'Just in')}</h2>
-          <Link to="/market" className="text-petrol underline-offset-4 hover:underline">{tr('كل المنتجات', 'All products')}</Link>
-        </div>
+      <Container className="pt-16 md:pt-24">
+        <SectionHead title={tr('وصل حديثاً', 'Just in')}>
+          <Link to="/market" className="btn btn-ghost">{tr('كل المنتجات', 'All products')}</Link>
+        </SectionHead>
         {latest.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
             {latest.map((p) => <ProductCard key={p.id} p={p} />)}
           </div>
         ) : (
@@ -76,10 +88,11 @@ export default function Home() {
       </Container>
 
       {/* Seller pitch: what a seller actually gets, no invented numbers. */}
-      <section className="mt-24 bg-petrol-deep text-paper">
-        <Container className="grid gap-12 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <Container className="pt-20 md:pt-28">
+      <section className="lattice overflow-hidden rounded-[32px] text-paper">
+        <div className="grid gap-12 px-6 py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:px-14 md:py-20">
           <div>
-            <h2 className="font-display text-3xl text-gold md:text-4xl">{tr('عندك مشروع في البيت؟', 'Running a business from home?')}</h2>
+            <h2 className="font-display text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.1] text-paper">{tr('عندك مشروع في البيت؟', 'Running a business from home?')}</h2>
             <p className="mt-4 max-w-[38ch] text-paper/80">
               {tr('افتح متجرك في دقائق. نحن نتكفّل بصفحة المتجر والدفع والطلبات، وأنت تركّز على شغلك.', 'Open a store in minutes. We handle the storefront, payments and orders; you focus on your craft.')}
             </p>
@@ -99,15 +112,16 @@ export default function Home() {
               </li>
             ))}
           </ol>
-        </Container>
+        </div>
       </section>
+      </Container>
 
       {(stores.data?.length ?? 0) > 0 && (
         <Container className="pt-20">
-          <h2 className="mb-6 font-display text-2xl text-petrol md:text-3xl">{tr('متاجر على منتجي', 'Stores on Montaji')}</h2>
+          <SectionHead title={tr('متاجر على منتجي', 'Stores on Montaji')} />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
             {stores.data!.slice(0, 6).map((s) => (
-              <Link key={s.id} to={`/s/${s.id}`} className="card flex items-center gap-4 p-4 transition-[border-color] duration-150 hover:border-gold">
+              <Link key={s.id} to={`/s/${s.id}`} className="card flex items-center gap-4 p-4 transition-[border-color] duration-150 hover:border-gold-deep">
                 <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-gold-soft font-display text-xl text-petrol">
                   {s.logo ? <img src={s.logo} alt="" className="size-full object-cover" /> : s.name.slice(0, 1)}
                 </span>

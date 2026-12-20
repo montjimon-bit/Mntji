@@ -6,13 +6,13 @@ import { Container } from './ui';
 
 export function Footer() {
   const { tr } = useLang();
-  const link = 'text-paper/75 transition-colors duration-150 hover:text-gold';
+  const link = 'text-ink/70 transition-colors duration-150 hover:text-ink';
   return (
-    <footer className="lattice mt-24 text-paper">
+    <footer className="mt-28 border-t border-rule/60 text-ink">
       <Container className="grid gap-10 py-14 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="max-w-sm">
-          <Logo light />
-          <p className="mt-4 text-paper/75">
+          <Logo />
+          <p className="mt-4 text-ink/70">
             {tr('سوق عُماني للأسر المنتجة وأصحاب المشاريع المنزلية. كل منتج هنا وراه بيت وقصة.', 'An Omani market for home-based makers. Every product here has a home and a story behind it.')}
           </p>
         </div>
@@ -28,7 +28,10 @@ export function Footer() {
           <a className={link} href={PLATFORM.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
         </div>
       </Container>
-      <Container className="border-t border-paper/15 py-5 text-sm text-paper/60">
+      <Container>
+        <p aria-hidden className="select-none font-display text-[clamp(5rem,24vw,19rem)] font-extrabold leading-[0.9] tracking-tight text-[#e3e0d8]">منتجي</p>
+      </Container>
+      <Container className="border-t border-rule/60 py-5 text-sm text-muted">
         © {new Date().getFullYear()} {tr('منتجي، سلطنة عُمان', 'Montaji, Sultanate of Oman')}
       </Container>
     </footer>

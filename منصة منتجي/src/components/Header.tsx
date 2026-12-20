@@ -22,10 +22,10 @@ export function Header() {
     ...(isAdmin ? [{ to: '/admin', label: tr('الإدارة', 'Admin') }] : []),
   ];
   const navCls = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-3 py-2 transition-colors duration-150 hover:text-petrol ${isActive ? 'text-petrol font-semibold' : 'text-muted'}`;
+    `px-3 py-2 text-[15px] transition-colors duration-150 hover:text-ink ${isActive ? 'text-ink font-semibold underline decoration-gold decoration-2 underline-offset-8' : 'text-ink/65'}`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-sand/95 backdrop-blur">
+    <header className="sticky top-0 z-40 bg-sand/90 backdrop-blur">
       <Container className="flex h-16 items-center gap-4">
         <Link to="/" aria-label={tr('منتجي، الرئيسية', 'Montaji home')}>
           <Logo />
@@ -37,15 +37,15 @@ export function Header() {
         </nav>
         <div className="ms-auto flex items-center gap-2">
           <button
-            className="rounded-lg px-2.5 py-2 text-sm text-muted transition-colors duration-150 hover:text-petrol"
+            className="px-2.5 py-2 text-sm text-ink/65 transition-colors duration-150 hover:text-ink"
             onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
           >
             {lang === 'ar' ? 'English' : 'العربية'}
           </button>
-          <Link to="/cart" className="relative rounded-lg p-2 text-petrol transition-colors duration-150 hover:bg-petrol-soft" aria-label={tr(`السلة، ${count} منتج`, `Cart, ${count} items`)}>
+          <Link to="/cart" className="relative grid size-11 place-items-center rounded-full border border-rule/70 text-ink transition-colors duration-150 hover:border-ink" aria-label={tr(`السلة، ${count} منتج`, `Cart, ${count} items`)}>
             <ShoppingBag size={22} aria-hidden />
             {count > 0 && (
-              <span className="absolute -top-0.5 -end-0.5 grid min-w-5 place-items-center rounded-full bg-gold px-1 text-xs font-bold text-petrol-deep">{count}</span>
+              <span className="absolute -top-0.5 -end-0.5 grid min-w-5 place-items-center rounded-full bg-ink px-1 text-xs font-bold text-paper">{count}</span>
             )}
           </Link>
           {user ? (
@@ -53,13 +53,13 @@ export function Header() {
           ) : (
             <button className="btn btn-primary hidden md:inline-flex" onClick={openAuth}>{tr('دخول', 'Sign in')}</button>
           )}
-          <button className="rounded-lg p-2 text-petrol md:hidden" aria-expanded={open} aria-label={tr('القائمة', 'Menu')} onClick={() => setOpen(!open)}>
+          <button className="rounded-full p-2 text-ink md:hidden" aria-expanded={open} aria-label={tr('القائمة', 'Menu')} onClick={() => setOpen(!open)}>
             {open ? <X size={24} aria-hidden /> : <Menu size={24} aria-hidden />}
           </button>
         </div>
       </Container>
       {open && (
-        <nav className="border-t border-line bg-paper md:hidden" aria-label={tr('القائمة', 'Menu')}>
+        <nav className="border-t border-rule/50 bg-sand md:hidden" aria-label={tr('القائمة', 'Menu')}>
           <Container className="flex flex-col py-3">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} className={navCls}>{l.label}</NavLink>

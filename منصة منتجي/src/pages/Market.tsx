@@ -67,7 +67,7 @@ export default function Market() {
       ) : shown.length === 0 ? (
         <Empty title={tr('ما لقينا منتجات بهذا البحث', 'No products match')} />
       ) : (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
           {shown.map((p) => <ProductCard key={p.id} p={p} />)}
         </div>
       )}

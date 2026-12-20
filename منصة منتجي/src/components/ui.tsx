@@ -13,7 +13,7 @@ export function Spinner({ label }: { label?: string }) {
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center">
-      <p className="text-lg font-semibold text-petrol">{title}</p>
+      <p className="font-display text-xl text-ink">{title}</p>
       {children}
     </div>
   );
@@ -21,7 +21,7 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 
 export function Notice({ tone = 'info', children }: { tone?: 'info' | 'error' | 'ok'; children: ReactNode }) {
   const cls = { info: 'bg-gold-soft text-ink', error: 'bg-danger-soft text-danger', ok: 'bg-ok-soft text-ok' }[tone];
-  return <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-[10px] px-4 py-3 text-[15px] ${cls}`}>{children}</div>;
+  return <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-[14px] px-4 py-3 text-[15px] ${cls}`}>{children}</div>;
 }
 
 export function Stars({ value, size = 16 }: { value: number; size?: number }) {
@@ -36,8 +36,17 @@ export function Stars({ value, size = 16 }: { value: number; size?: number }) {
 
 export function PageHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-rule/60 pb-6 pt-4">
+      <h1 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.1] text-ink">{title}</h1>
+      {children}
+    </div>
+  );
+}
+
+export function SectionHead({ title, children }: { title: string; children?: ReactNode }) {
+  return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <h1 className="font-display text-3xl text-petrol md:text-4xl">{title}</h1>
+      <h2 className="font-display text-[clamp(1.8rem,3.6vw,2.8rem)] leading-[1.1] text-ink">{title}</h2>
       {children}
     </div>
   );

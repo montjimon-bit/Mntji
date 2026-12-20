@@ -23,7 +23,7 @@ export default function Saved() {
       {!data?.length ? (
         <Empty title={tr('ما حفظت أي منتج بعد', 'Nothing saved yet')}><Link to="/market" className="btn btn-primary">{tr('تصفّح السوق', 'Browse')}</Link></Empty>
       ) : (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">{data.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 md:grid-cols-3 lg:grid-cols-4">{data.map((p) => <ProductCard key={p.id} p={p} />)}</div>
       )}
     </Container>
   );
