@@ -169,7 +169,7 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
       {/* Filter and Category Pills */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
-          <span className="text-slate-500 ml-1">تصفح المشاريع:</span>
+          <span className="text-slate-500 me-1">تصفح المشاريع:</span>
           {[
             { id: 'all', label: 'كافة المشاريع المسجلة' },
             { id: 'top_rated', label: '⭐ الأعلى تقييماً استثمارياً' },
@@ -244,7 +244,7 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
               />
             </div>
 
-            <div className="lg:col-span-8 space-y-4 text-right">
+            <div className="lg:col-span-8 space-y-4 text-start">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <div>
                   <div className="flex items-center gap-2">
@@ -261,7 +261,7 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
                   </h2>
                 </div>
 
-                <div className="text-left">
+                <div className="text-end">
                   <span className="text-sm font-black text-emerald-800 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
                     {story.growthRate}
                   </span>
@@ -343,7 +343,7 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-slate-100 animate-in zoom-in-95 my-8">
             <button
               onClick={() => setShowShareModal(false)}
-              className="absolute left-6 top-6 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer"
+              className="absolute end-6 top-6 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -361,7 +361,7 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleShareSubmit} className="space-y-4 text-right">
+              <form onSubmit={handleShareSubmit} className="space-y-4 text-start">
                 <div className="border-b border-slate-100 pb-3">
                   <h3 className="text-lg font-black text-slate-900">
                     شارك قصة نجاح مشروعك
@@ -422,7 +422,7 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
                     value={storyText}
                     onChange={(e) => setStoryText(e.target.value)}
                     placeholder="كيف بدأت الفكرة، الدعم الذي تلقيته من ريادة أو بنك التنمية، وحجم نموك الحالي..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500 text-right leading-relaxed"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500 text-start leading-relaxed"
                   />
                 </div>
 

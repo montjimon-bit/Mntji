@@ -109,7 +109,7 @@ export const TrainingCoursesView: React.FC = () => {
       {/* Filters Bar */}
       <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-slate-500 ml-2">المجال:</span>
+          <span className="text-xs font-bold text-slate-500 me-2">المجال:</span>
           {categories.map((cat) => (
             <button
               key={cat}
@@ -186,10 +186,10 @@ export const TrainingCoursesView: React.FC = () => {
                   alt={course.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <span className="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded">
+                <span className="absolute top-3 start-3 bg-slate-900/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded">
                   {course.category}
                 </span>
-                <span className="absolute bottom-3 left-3 bg-emerald-600/90 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow-xs">
+                <span className="absolute bottom-3 end-3 bg-emerald-600/90 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow-xs">
                   مستوى: {course.level}
                 </span>
               </div>
@@ -218,7 +218,7 @@ export const TrainingCoursesView: React.FC = () => {
                   <span className="text-[11px] font-bold text-slate-400 block">
                     أبرز المحاور التدريبية:
                   </span>
-                  <ul className="text-xs text-slate-600 space-y-1 pr-2">
+                  <ul className="text-xs text-slate-600 space-y-1 ps-2">
                     {course.syllabus.slice(0, 2).map((item, idx) => (
                       <li key={idx} className="flex items-start gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
@@ -257,7 +257,7 @@ export const TrainingCoursesView: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-slate-100 animate-in zoom-in-95 my-8">
             <button
               onClick={() => setSelectedCourse(null)}
-              className="absolute left-6 top-6 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer"
+              className="absolute end-6 top-6 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -278,7 +278,7 @@ export const TrainingCoursesView: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="space-y-4 text-right">
+              <div className="space-y-4 text-start">
                 <div className="border-b border-slate-100 pb-3">
                   <span className="text-xs bg-emerald-50 text-[#008450] font-bold px-2 py-0.5 rounded">
                     {selectedCourse.category}
@@ -346,7 +346,7 @@ export const TrainingCoursesView: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.om"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500 text-left font-mono"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500 text-end font-mono"
                       dir="ltr"
                     />
                   </div>

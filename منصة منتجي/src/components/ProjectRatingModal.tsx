@@ -155,7 +155,7 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="absolute left-4 top-4 text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+            className="absolute end-4 top-4 text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -237,7 +237,7 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 text-right">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 text-start">
           {/* TAB 1: SUBMIT RATING */}
           {activeTab === 'submit' && (
             <div>

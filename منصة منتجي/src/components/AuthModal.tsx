@@ -251,11 +251,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto" dir="rtl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
       <div className="bg-white dark:bg-[#0d232d] text-black dark:text-white rounded-3xl max-w-md w-full p-5 sm:p-8 shadow-2xl relative border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 my-auto max-h-[92vh] overflow-y-auto">
         <button
           onClick={onClose}
-          className="absolute left-6 top-6 text-black hover:opacity-75 dark:text-white dark:hover:text-slate-200 p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+          className="absolute end-6 top-6 text-black hover:opacity-75 dark:text-white dark:hover:text-slate-200 p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
           aria-label="إغلاق"
         >
           <X className="w-5 h-5" />
@@ -287,7 +287,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               )}
               {isAdmin && (
-                <span className="absolute -top-1 -right-1 bg-amber-500 text-slate-950 p-1 rounded-full shadow-md">
+                <span className="absolute -top-1 -start-1 bg-amber-500 text-slate-950 p-1 rounded-full shadow-md">
                   <Crown className="w-4 h-4 fill-slate-950" />
                 </span>
               )}
@@ -318,7 +318,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             {/* If Customer, offer clean upgrade to seller with dedicated private store */}
             {isCustomer && !isAdmin && (
-              <div className="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-[#153e4d] dark:to-[#0d232d] rounded-2xl border border-amber-200/80 dark:border-[#c59b5f]/40 text-right space-y-2">
+              <div className="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-[#153e4d] dark:to-[#0d232d] rounded-2xl border border-amber-200/80 dark:border-[#c59b5f]/40 text-start space-y-2">
                 <div className="flex items-center gap-2 text-xs font-black text-black dark:text-[#dfba83]">
                   <Store className="w-4 h-4 text-[#c59b5f]" />
                   <span>هل ترغب في بيع منتجاتك العُمانية؟</span>
@@ -344,7 +344,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             {/* Profile Edit Drawer / Form */}
             {isEditingProfile ? (
-              <form onSubmit={handleSaveProfile} className="text-right space-y-3 p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <form onSubmit={handleSaveProfile} className="text-start space-y-3 p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700">
                 <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
                   <span className="text-xs font-bold text-black dark:text-white">تعديل بيانات الحساب</span>
                   <button
@@ -565,7 +565,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       setAccountRole('customer');
                       setErrorMessage(null);
                     }}
-                    className={`p-3 rounded-2xl border text-right transition-all cursor-pointer flex flex-col justify-between ${
+                    className={`p-3 rounded-2xl border text-start transition-all cursor-pointer flex flex-col justify-between ${
                       accountRole === 'customer'
                         ? 'border-[#1f5b70] bg-[#1f5b70]/10 dark:bg-[#1f5b70]/25 ring-2 ring-[#1f5b70]/30 shadow-xs'
                         : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -596,7 +596,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       setAccountRole('seller');
                       setErrorMessage(null);
                     }}
-                    className={`p-3 rounded-2xl border text-right transition-all cursor-pointer flex flex-col justify-between ${
+                    className={`p-3 rounded-2xl border text-start transition-all cursor-pointer flex flex-col justify-between ${
                       accountRole === 'seller'
                         ? 'border-[#c59b5f] bg-[#c59b5f]/15 dark:bg-[#c59b5f]/25 ring-2 ring-[#c59b5f]/40 shadow-xs'
                         : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -676,9 +676,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder="مثال: حذيفة بن موسى"
-                      className="w-full px-3.5 py-2.5 pr-9 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-black dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 font-bold"
+                      className="w-full px-3.5 py-2.5 ps-9 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-black dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 font-bold"
                     />
-                    <User className="w-4 h-4 text-black dark:text-white absolute right-3 top-3" />
+                    <User className="w-4 h-4 text-black dark:text-white absolute start-3 top-3" />
                   </div>
                 </div>
               )}
@@ -696,9 +696,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         value={storeName}
                         onChange={(e) => setStoreName(e.target.value)}
                         placeholder="مثال: لبان ظفار الفاخر"
-                        className="w-full px-3.5 py-2.5 pr-9 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-black dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 font-bold"
+                        className="w-full px-3.5 py-2.5 ps-9 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-black dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 font-bold"
                       />
-                      <Store className="w-4 h-4 text-[#c59b5f] absolute right-3 top-3" />
+                      <Store className="w-4 h-4 text-[#c59b5f] absolute start-3 top-3" />
                     </div>
                   </div>
 
@@ -712,9 +712,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         value={storePhone}
                         onChange={(e) => setStorePhone(e.target.value)}
                         placeholder="94842840"
-                        className="w-full px-3.5 py-2.5 pr-9 text-xs font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-black dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400"
+                        className="w-full px-3.5 py-2.5 ps-9 text-xs font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-black dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400"
                       />
-                      <Phone className="w-4 h-4 text-black dark:text-white absolute right-3 top-3" />
+                      <Phone className="w-4 h-4 text-black dark:text-white absolute start-3 top-3" />
                     </div>
                   </div>
                 </>
@@ -729,10 +729,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full px-3.5 py-2.5 pr-9 text-xs font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-black dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400"
+                    className="w-full px-3.5 py-2.5 ps-9 text-xs font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-black dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400"
                     dir="ltr"
                   />
-                  <Mail className="w-4 h-4 text-black dark:text-white absolute right-3 top-3" />
+                  <Mail className="w-4 h-4 text-black dark:text-white absolute start-3 top-3" />
                 </div>
               </div>
 
@@ -760,10 +760,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full px-3.5 py-2.5 pr-9 text-xs font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-black dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400"
+                      className="w-full px-3.5 py-2.5 ps-9 text-xs font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-black dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400"
                       dir="ltr"
                     />
-                    <Lock className="w-4 h-4 text-black dark:text-white absolute right-3 top-3" />
+                    <Lock className="w-4 h-4 text-black dark:text-white absolute start-3 top-3" />
                   </div>
                 </div>
               )}

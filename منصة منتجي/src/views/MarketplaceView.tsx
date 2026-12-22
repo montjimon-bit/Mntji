@@ -25,12 +25,12 @@ import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ProductReviewsSection } from '../components/ProductReviewsSection';
+import { getProductRating, readSavedRatings, RATINGS_STORAGE_KEY, type RatingsMap } from '../data/mockReviews';
 
 interface MarketplaceViewProps {
   onNavigate: (view: string) => void;
 }
 
-const RATINGS_STORAGE_KEY = 'montaji_product_ratings_v1';
 const LEGACY_KEYS_TO_CLEAN = ['montaji_ratings', 'ratingsMap', 'montaji_orders', 'montaji_cart'];
 
 const CATEGORY_TRANSLATIONS: Record<string, string> = {
@@ -43,13 +43,20 @@ const CATEGORY_TRANSLATIONS: Record<string, string> = {
   'مشغولات يدوية وفخار': 'Pottery & Handcrafts',
 };
 
+// أسماء قديمة محفوظة مع بعض المنتجات
+const CATEGORY_ALIASES: Record<string, string> = {
+  'حرف وفنون يدوية': 'مشغولات يدوية وفخار',
+  'عطور وبخور': 'منتجات عطرية وتراثية',
+};
+const normalizeCategory = (category: string) => CATEGORY_ALIASES[category] || category;
+
 const SUBCATEGORY_TRANSLATIONS: Record<string, string> = {
-  'منتجات عضوية وزيوت طبيعية': 'Organic Goods & Natural Oils',
-  'أعمال حرفية معاصرة': 'Contemporary Crafts',
-  'معدات تقنية وأنظمة ذكية': 'Smart Tech & Equipment',
   'اللبان الظفاري والبخور الملكي': 'Dhofari Frankincense & Royal Incense',
   'عسل عماني مفحوص': 'Lab-Tested Omani Honey',
-  'الحلوى العمانية والتمور': 'Omani Halwa & Dates',
+  'الحلوى العمانية التقليدية': 'Traditional Omani Halwa',
+  'الفضيات وأدوات الضيافة': 'Silverware & Hospitality',
+  'فخاريات بهلاء': 'Bahla Pottery',
+  'الخناجر والفضيات العمانية': 'Omani Khanjars & Silverware',
 };
 
 // قراءة معرف المنتج من الرابط سواء كان ?product=id أو داخل #marketplace.html?product=id
@@ -105,14 +112,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
   const [addedToast, setAddedToast] = useState<string | null>(null);
 
   // تحميل التقييمات المحفوظة من localStorage
-  const [ratingsMap, setRatingsMap] = useState<Record<string, { avg: number; count: number }>>(() => {
-    try {
-      const saved = localStorage.getItem(RATINGS_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
+  const [ratingsMap, setRatingsMap] = useState<RatingsMap>(readSavedRatings);
 
   const [reviewInitialRating, setReviewInitialRating] = useState<number>(5);
   const [autoOpenReviewForm, setAutoOpenReviewForm] = useState<boolean>(false);
@@ -205,24 +205,18 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
     }
   };
 
-  const subCategoriesByCategory: Record<string, string[]> = {
-    'الكل': [
-      'منتجات عضوية وزيوت طبيعية',
-      'أعمال حرفية معاصرة',
-      'معدات تقنية وأنظمة ذكية',
-      'اللبان الظفاري والبخور الملكي',
-      'عسل عماني مفحوص',
-      'الحلوى العمانية والتمور',
+  // التصنيفات الفرعية من المنتجات نفسها، فلا يظهر خيار بلا نتائج
+  const subCategories = useMemo(
+    () => [
+      ...new Set(
+        products
+          .filter((p) => selectedCategory === 'الكل' || normalizeCategory(p.category) === selectedCategory)
+          .map((p) => p.subCategory)
+          .filter((sub): sub is string => Boolean(sub))
+      ),
     ],
-    'منتجات عطرية وتراثية': ['اللبان الظفاري والبخور الملكي'],
-    'أغذية ومنتجات طبيعية': [
-      'منتجات عضوية وزيوت طبيعية',
-      'عسل عماني مفحوص',
-      'الحلوى العمانية والتمور',
-    ],
-    'حرف وفنون يدوية': ['أعمال حرفية معاصرة'],
-    'تقنية وابتكار': ['معدات تقنية وأنظمة ذكية'],
-  };
+    [products, selectedCategory]
+  );
 
   const handleRatingUpdated = (productId: string, avg: number, count: number) => {
     setRatingsMap((prev) => ({
@@ -270,7 +264,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
     'الكل',
     'منتجات عطرية وتراثية',
     'أغذية ومنتجات طبيعية',
-    'حرف وفنون يدوية',
+    'مشغولات يدوية وفخار',
     'تقنية وابتكار',
   ];
 
@@ -291,7 +285,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
           product.seller.name.toLowerCase().includes(searchQuery.toLowerCase());
 
         const matchCategory =
-          selectedCategory === 'الكل' || product.category === selectedCategory;
+          selectedCategory === 'الكل' || normalizeCategory(product.category) === selectedCategory;
 
         const matchSubCategory =
           selectedSubCategory === 'الكل' || product.subCategory === selectedSubCategory;
@@ -311,8 +305,8 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
         );
       })
       .sort((a, b) => {
-        const ratingA = ratingsMap[a.id]?.avg ?? a.seller.rating;
-        const ratingB = ratingsMap[b.id]?.avg ?? b.seller.rating;
+        const ratingA = getProductRating(a, ratingsMap).avg;
+        const ratingB = getProductRating(b, ratingsMap).avg;
         if (sortBy === 'price-asc') return a.price - b.price;
         if (sortBy === 'price-desc') return b.price - a.price;
         if (sortBy === 'rating') return ratingB - ratingA;
@@ -335,7 +329,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
     const sellerItems = products.filter((p) => p.seller.name === activeSellerStore);
     if (sellerItems.length === 0) return null;
     const avgRating =
-      sellerItems.reduce((sum, p) => sum + (ratingsMap[p.id]?.avg ?? p.seller.rating), 0) /
+      sellerItems.reduce((sum, p) => sum + getProductRating(p, ratingsMap).avg, 0) /
       sellerItems.length;
     return {
       name: activeSellerStore,
@@ -479,7 +473,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] cursor-pointer"
             >
               <option value="الكل">{t('كل التصنيفات الفرعية', 'All Subcategories')}</option>
-              {(subCategoriesByCategory[selectedCategory] || subCategoriesByCategory['الكل']).map((sub) => (
+              {subCategories.map((sub) => (
                 <option key={sub} value={sub}>
                   {translateSubCategory(sub)}
                 </option>
@@ -581,10 +575,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {filteredProducts.map((product) => {
             const hasPurchased = orders.some((o) => o.items && o.items.some((it) => it.id === product.id));
-            const ratingAvg = ratingsMap[product.id]?.avg ?? product.seller.rating;
-            const ratingCount =
-              ratingsMap[product.id]?.count ??
-              (product.id === 'prod-1' ? 3 : product.id === 'prod-2' || product.id === 'prod-3' ? 2 : 1);
+            const { avg: ratingAvg, count: ratingCount } = getProductRating(product, ratingsMap);
             const canDelete = isAdmin || (user?.displayName && user.displayName === product.seller.name);
 
             const stock = Number(product.stock) || 0;
@@ -893,7 +884,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                     </div>
                     <span className="text-xs font-bold text-amber-700 flex items-center gap-1">
                       <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                      {ratingsMap[currentSelectedProduct.id]?.avg ?? currentSelectedProduct.seller.rating}
+                      {getProductRating(currentSelectedProduct, ratingsMap).avg}
                     </span>
                   </button>
 

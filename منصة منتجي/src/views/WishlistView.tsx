@@ -17,6 +17,7 @@ import {
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { Product } from '../data/mockData';
+import { getProductRating } from '../data/mockReviews';
 
 interface WishlistViewProps {
   onNavigate: (view: string) => void;
@@ -40,7 +41,7 @@ export const WishlistView: React.FC<WishlistViewProps> = ({ onNavigate }) => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Top Banner */}
       <div className="bg-gradient-to-r from-[#122e3a] via-[#153e4d] to-[#1f5b70] rounded-3xl p-8 sm:p-10 text-white relative overflow-hidden shadow-2xl border border-[#c59b5f]/40">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-[#c59b5f]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 end-0 w-96 h-96 bg-[#c59b5f]/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 bg-[#c59b5f]/25 border border-[#c59b5f]/40 px-3 py-1 rounded-full text-xs font-bold text-[#dfba83]">
@@ -157,14 +158,14 @@ export const WishlistView: React.FC<WishlistViewProps> = ({ onNavigate }) => {
                   <button
                     type="button"
                     onClick={() => removeFromWishlist(product.id)}
-                    className="absolute top-3 left-3 p-2 rounded-xl bg-white/90 hover:bg-rose-50 text-rose-600 backdrop-blur-xs transition-colors shadow-md cursor-pointer"
+                    className="absolute top-3 end-3 p-2 rounded-xl bg-white/90 hover:bg-rose-50 text-rose-600 backdrop-blur-xs transition-colors shadow-md cursor-pointer"
                     title="إزالة من قائمة الأمنيات"
                   >
                     <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
                   </button>
 
                   {/* Governorate Badge */}
-                  <span className="absolute top-3 right-3 bg-white/90 backdrop-blur-xs text-[11px] font-bold text-slate-800 px-2.5 py-0.5 rounded-lg shadow-xs flex items-center gap-1">
+                  <span className="absolute top-3 start-3 bg-white/90 backdrop-blur-xs text-[11px] font-bold text-slate-800 px-2.5 py-0.5 rounded-lg shadow-xs flex items-center gap-1">
                     <MapPin className="w-3 h-3 text-slate-400" />
                     <span>{product.governorate}</span>
                   </span>
@@ -178,7 +179,7 @@ export const WishlistView: React.FC<WishlistViewProps> = ({ onNavigate }) => {
                     </span>
                     <div className="flex items-center gap-1 text-amber-500 font-bold">
                       <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                      <span>{product.seller.rating}</span>
+                      <span>{getProductRating(product).avg}</span>
                     </div>
                   </div>
 
@@ -239,12 +240,12 @@ export const WishlistView: React.FC<WishlistViewProps> = ({ onNavigate }) => {
           <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative border border-slate-100 animate-in zoom-in-95 my-8">
             <button
               onClick={() => setSelectedProduct(null)}
-              className="absolute left-6 top-6 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer"
+              className="absolute end-6 top-6 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start text-right">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start text-start">
               <div className="aspect-square rounded-2xl overflow-hidden bg-slate-100 shadow-inner">
                 <img
                   src={selectedProduct.image}
@@ -271,7 +272,7 @@ export const WishlistView: React.FC<WishlistViewProps> = ({ onNavigate }) => {
                   <span>•</span>
                   <span className="flex items-center gap-1 text-amber-500 font-bold">
                     <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    {selectedProduct.seller.rating}
+                    {getProductRating(selectedProduct).avg}
                   </span>
                 </div>
 

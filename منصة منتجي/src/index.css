@@ -13,8 +13,7 @@
 
 body {
   font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  direction: rtl;
-  text-align: right;
+  text-align: start;
   background-color: #f8fafb;
   color: #1e293b;
   overflow-x: hidden;
@@ -46,4 +45,37 @@ html.dark ::-webkit-scrollbar-track {
 }
 html {
   scroll-behavior: smooth;
+}
+
+/* الوضع الليلي للعناصر التي ليس لها صنف dark: خاص بها.
+   أي عنصر فيه dark:bg- أو dark:text- أو dark:border- يبقى على ألوانه. */
+html.dark {
+  color-scheme: dark;
+
+  :is(.bg-\[\#f8fafb\], .bg-\[\#f4f8fa\]):not([class*="dark:bg-"]) { background-color: #0b1922; }
+  .bg-white:not([class*="dark:bg-"]) { background-color: #0d232d; }
+  :is(.bg-white\/80, .bg-white\/90, .bg-white\/95):not([class*="dark:bg-"]) { background-color: rgb(13 35 45 / 0.9); }
+  :is(.bg-slate-50, .bg-slate-100):not([class*="dark:bg-"]) { background-color: #15303c; }
+  [class*="bg-slate-50/"]:not([class*="dark:bg-"]) { background-color: #15303c; }
+  :is([class*="from-amber-50 "], [class*="from-amber-50/"], [class*="from-emerald-50 "]):not([class*="dark:from-"]) { background-image: none; background-color: #15303c; }
+  :is([class*="bg-emerald-50/"], [class*="bg-emerald-100/"]):not([class*="dark:bg-"]) { background-color: #0c3630; }
+  :is([class*="bg-amber-50/"], [class*="bg-amber-100/"]):not([class*="dark:bg-"]) { background-color: #3a2e17; }
+  .bg-slate-200:not([class*="dark:bg-"]) { background-color: #234351; }
+  :is(.hover\:bg-white, .hover\:bg-slate-50, .hover\:bg-slate-100, .hover\:bg-slate-200):not([class*="dark:hover:bg-"]):hover { background-color: #234351; }
+  :is(.bg-emerald-50, .bg-emerald-100):not([class*="dark:bg-"]) { background-color: #0c3630; }
+  :is(.bg-amber-50, .bg-amber-100):not([class*="dark:bg-"]) { background-color: #3a2e17; }
+  :is(.bg-rose-50, .hover\:bg-rose-50:hover):not([class*="dark:bg-"]) { background-color: #421d28; }
+
+  :is(.text-slate-900, .text-slate-800):not([class*="dark:text-"]) { color: #f1f5f9; }
+  :is(.text-slate-700, .text-slate-600):not([class*="dark:text-"]) { color: #cbd5e1; }
+  .text-slate-500:not([class*="dark:text-"]) { color: #a3b3c2; }
+  :is(.text-\[\#153e4d\], .text-\[\#1f5b70\], .text-\[\#122e3a\]):not([class*="dark:text-"]) { color: #dfba83; }
+  :is(.text-\[\#008450\], .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950):not([class*="dark:text-"]) { color: #6ee7b7; }
+  :is(.text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950):not([class*="dark:text-"]) { color: #fcd34d; }
+  :is(.text-rose-600, .text-rose-700):not([class*="dark:text-"]) { color: #fda4af; }
+
+  :is(.border-slate-100, .border-slate-200, .border-slate-200\/60, .border-slate-200\/70, .border-slate-200\/80, .border-slate-200\/90, .border-slate-300):not([class*="dark:border-"]) { border-color: #234351; }
+  .border-emerald-200:not([class*="dark:border-"]) { border-color: #1b5e52; }
+  :is(.border-amber-200, .border-amber-200\/80, .border-amber-300):not([class*="dark:border-"]) { border-color: #6b5426; }
+  .border-rose-200:not([class*="dark:border-"]) { border-color: #6f3040; }
 }

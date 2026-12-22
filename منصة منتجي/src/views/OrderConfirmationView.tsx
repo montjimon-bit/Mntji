@@ -9,6 +9,7 @@ import {
   MailCheck,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useLanguage } from '../context/LanguageContext';
 
 interface OrderConfirmationViewProps {
   onNavigate: (view: string) => void;
@@ -19,6 +20,7 @@ const MERCHANT_WHATSAPP = '96894842840';
 
 export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ onNavigate }) => {
   const { lastOrder, orders } = useCart();
+  const { lang } = useLanguage();
   const [emailSentToast, setEmailSentToast] = useState(false);
 
   const currentOrder = lastOrder || (orders.length > 0 ? orders[0] : null);
@@ -155,8 +157,8 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
         <h2 className="text-sm font-bold text-slate-700">مراحل الشحن والتجهيز المباشر:</h2>
 
         <div className="grid grid-cols-4 gap-2 text-center text-xs relative">
-          <div className="absolute top-4 right-1/8 left-1/8 h-1 bg-slate-100 -z-0" />
-          <div className="absolute top-4 right-1/8 w-1/4 h-1 bg-[#008450] -z-0" />
+          <div className="absolute top-4 start-1/8 end-1/8 h-1 bg-slate-100 -z-0" />
+          <div className="absolute top-4 start-1/8 w-1/4 h-1 bg-[#008450] -z-0" />
 
           <div className="space-y-2 relative z-10 flex flex-col items-center">
             <div className="w-8 h-8 rounded-full bg-[#008450] text-white flex items-center justify-center font-bold text-xs shadow-xs">
@@ -195,7 +197,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
             <h3 className="font-black text-slate-900 text-lg">تفاصيل الفاتورة والشحن</h3>
             <p className="text-xs text-slate-500">
               تاريخ الطلب:{' '}
-              {new Date(currentOrder.createdAt).toLocaleDateString('ar-OM', {
+              {new Date(currentOrder.createdAt).toLocaleDateString(lang === 'ar' ? 'ar-OM' : 'en-GB', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
@@ -223,7 +225,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
               <MapPin className="w-3.5 h-3.5 text-[#008450]" />
               <span>بيانات العميل وعنوان التوصيل:</span>
             </div>
-            <div className="text-slate-600 pr-5 font-semibold">
+            <div className="text-slate-600 ps-5 font-semibold">
               {currentOrder.customerName} — <span dir="ltr">{currentOrder.phone}</span>
             </div>
             {currentOrder.email && (
@@ -231,18 +233,18 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
                 {currentOrder.email}
               </div>
             )}
-            <div className="text-slate-600 pr-5">
+            <div className="text-slate-600 ps-5">
               {currentOrder.governorate}، {currentOrder.wilayat}
             </div>
-            <div className="text-slate-500 pr-5">{currentOrder.address}</div>
+            <div className="text-slate-500 ps-5">{currentOrder.address}</div>
           </div>
 
-          <div className="space-y-1.5 md:border-r md:border-slate-200 md:pr-4">
+          <div className="space-y-1.5 md:border-s md:border-slate-200 md:ps-4">
             <div className="font-bold text-slate-800 flex items-center gap-1.5">
               <Truck className="w-3.5 h-3.5 text-indigo-600" />
               <span>طريقة الدفع والشحن:</span>
             </div>
-            <div className="text-slate-600 pr-5">
+            <div className="text-slate-600 ps-5">
               طريقة الدفع:{' '}
               <span className="font-bold text-slate-800">
                 {currentOrder.paymentMethod === 'thawani'
@@ -250,7 +252,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
                   : 'الدفع عند الاستلام'}
               </span>
             </div>
-            <div className="text-slate-600 pr-5">
+            <div className="text-slate-600 ps-5">
               الشحن: توصيل سريع وموثوق إلى باب المنزل
             </div>
           </div>

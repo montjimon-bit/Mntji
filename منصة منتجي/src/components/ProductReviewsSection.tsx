@@ -29,6 +29,7 @@ import { db, handleFirestoreError, OperationType } from '../services/firebase';
 import { useAuth } from '../context/AuthContext';
 import { Product, OMAN_GOVERNORATES } from '../data/mockData';
 import { Review, INITIAL_REVIEWS_DATA } from '../data/mockReviews';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ProductReviewsSectionProps {
   product: Product;
@@ -55,6 +56,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
   autoOpenForm,
 }) => {
   const { user, userProfile, isAdmin, signInWithGoogle } = useAuth();
+  const { lang } = useLanguage();
 
   const [reviews, setReviews] = useState<Review[]>(() => {
     try {
@@ -387,7 +389,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
   const formatDate = (isoString: string) => {
     try {
       const d = new Date(isoString);
-      return new Intl.DateTimeFormat('ar-OM', {
+      return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-OM' : 'en-GB', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -398,7 +400,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
   };
 
   return (
-    <div className="mt-8 pt-8 border-t border-slate-200/80 space-y-6 text-right" dir="rtl">
+    <div className="mt-8 pt-8 border-t border-slate-200/80 space-y-6">
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -491,10 +493,10 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                   />
                 </div>
 
-                <div className="w-12 text-left shrink-0 text-slate-500 font-medium">
+                <div className="w-12 text-end shrink-0 text-slate-500 font-medium">
                   {percent}%
                 </div>
-                <div className="w-8 text-left shrink-0 text-slate-400 text-[11px]">
+                <div className="w-8 text-end shrink-0 text-slate-400 text-[11px]">
                   ({count})
                 </div>
               </div>
@@ -580,7 +582,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                 value={reviewerName}
                 onChange={(e) => setReviewerName(e.target.value)}
                 placeholder="مثال: سالم العماني، أو زائر معتمد"
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] text-right"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] text-start"
               />
             </div>
 
@@ -591,7 +593,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
               <select
                 value={governorate}
                 onChange={(e) => setGovernorate(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] cursor-pointer text-right"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] cursor-pointer text-start"
               >
                 {OMAN_GOVERNORATES.map((gov) => (
                   <option key={gov} value={gov}>
@@ -644,7 +646,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
               onChange={(e) => setCommentText(e.target.value)}
               maxLength={1000}
               placeholder="اكتب ملاحظاتك عن جودة المنتج، دقة الوصف، التغليف، أو طريقة استخدامه..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] leading-relaxed text-right"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] leading-relaxed text-start"
             />
           </div>
 

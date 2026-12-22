@@ -175,3 +175,27 @@ export const INITIAL_REVIEWS_DATA: Record<string, Review[]> = {
     },
   ],
 };
+
+export const RATINGS_STORAGE_KEY = 'montaji_product_ratings_v1';
+
+export type RatingsMap = Record<string, { avg: number; count: number }>;
+
+export const readSavedRatings = (): RatingsMap => {
+  try {
+    return JSON.parse(localStorage.getItem(RATINGS_STORAGE_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+};
+
+// المصدر الوحيد لتقييم المنتج في كل الصفحات: متوسط المراجعات نفسها، وتقييم التاجر عند عدم وجودها
+export const getProductRating = (
+  product: { id: string; seller: { rating: number } },
+  saved: RatingsMap = readSavedRatings()
+): { avg: number; count: number } => {
+  if (saved[product.id]) return saved[product.id];
+  const reviews = INITIAL_REVIEWS_DATA[product.id] || [];
+  if (reviews.length === 0) return { avg: product.seller.rating, count: 0 };
+  const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
+  return { avg: Number((sum / reviews.length).toFixed(1)), count: reviews.length };
+};
