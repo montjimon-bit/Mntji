@@ -491,4 +491,4 @@ export const BoothStoreCreator: React.FC<BoothStoreCreatorProps> = ({
       )}
     </div>
   );
-};
+};

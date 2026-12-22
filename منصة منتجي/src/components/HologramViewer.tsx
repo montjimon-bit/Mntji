@@ -96,4 +96,4 @@ const HologramItem: React.FC<{ image: string; isRotating: boolean }> = ({ image,
       />
     </div>
   );
-};
+};

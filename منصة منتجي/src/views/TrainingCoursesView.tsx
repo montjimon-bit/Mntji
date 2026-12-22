@@ -1,18 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import {
   BookOpen,
-  Calendar,
-  Clock,
-  UserCheck,
   CheckCircle2,
   X,
-  Award,
-  Star,
-  ShieldCheck,
-  GraduationCap,
   Search,
 } from 'lucide-react';
 import { TRAINING_COURSES_DATA, TrainingCourse } from '../data/mockData';
+import { PageHeader } from '../components/PageHeader';
 
 export const TrainingCoursesView: React.FC = () => {
   const [selectedCourse, setSelectedCourse] = useState<TrainingCourse | null>(null);
@@ -90,34 +84,23 @@ export const TrainingCoursesView: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 rounded-3xl p-8 sm:p-10 text-white relative overflow-hidden shadow-xl border border-emerald-900/60">
-        <div className="relative z-10 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 rounded-full text-xs font-bold text-emerald-300">
-            <GraduationCap className="w-3.5 h-3.5" />
-            <span>أكاديمية مُنتجي لريادة الأعمال والتدريب المهني</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black">
-            برامج تدريبية متخصصة لتطوير مهارات الرواد
-          </h1>
-          <p className="text-sm text-slate-300 leading-relaxed">
-            ورش عمل ودورات تفاعلية معتمدة يقدمها نخبة من الخبراء والاستشاريين العمانيين في مجالات الإدارة المالية، وتراخيص الأعمال، والتسويق الرقمي الحديث.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="دورات لأصحاب المشاريع"
+        text="التراخيص والمحاسبة والتسويق، بخطوات تطبقها على مشروعك"
+      />
 
       {/* Filters Bar */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div className="border-b border-line pb-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-slate-500 me-2">المجال:</span>
+          <span className="text-xs font-medium text-ink-3 me-2">المجال:</span>
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-[#008450] text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-raised text-gold border border-line'
+                  : 'bg-raised text-ink-2 hover:bg-hover'
               }`}
             >
               {cat}
@@ -126,11 +109,11 @@ export const TrainingCoursesView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-slate-500">المستوى:</span>
+          <span className="text-xs font-medium text-ink-3">المستوى:</span>
           <select
             value={selectedLevel}
             onChange={(e) => setSelectedLevel(e.target.value)}
-            className="bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
+            className="bg-raised border border-line rounded-lg px-3 py-1.5 text-xs font-medium text-ink-2 cursor-pointer"
           >
             <option value="الكل">جميع المستويات</option>
             <option value="مبتدئ">مبتدئ</option>
@@ -142,17 +125,17 @@ export const TrainingCoursesView: React.FC = () => {
 
       {/* Active Search Indicator if searching */}
       {searchQuery && (
-        <div className="flex items-center justify-between bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-2xl text-xs">
-          <div className="flex items-center gap-2 text-emerald-900 font-bold">
-            <Search className="w-4 h-4 text-emerald-700" />
+        <div className="flex items-center justify-between bg-raised border border-line px-4 py-2.5 rounded-lg text-xs">
+          <div className="flex items-center gap-2 text-good font-medium">
+            <Search className="w-4 h-4 text-good" />
             <span>تصفية الدورات التدريبية حسب: "{searchQuery}"</span>
-            <span className="text-[11px] bg-emerald-200/60 px-2 py-0.5 rounded-full">
+            <span className="text-xs bg-raised px-2 py-0.5 rounded-md">
               {filteredCourses.length} دورة
             </span>
           </div>
           <button
             onClick={() => setSearchQuery('')}
-            className="text-emerald-700 hover:text-emerald-900 font-bold cursor-pointer"
+            className="text-good hover:text-good font-medium cursor-pointer"
           >
             إلغاء التصفية
           </button>
@@ -161,139 +144,95 @@ export const TrainingCoursesView: React.FC = () => {
 
       {/* Courses Grid */}
       {filteredCourses.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
-          <BookOpen className="w-12 h-12 text-slate-300 mx-auto" />
-          <h3 className="font-bold text-slate-800 text-base">لا توجد دورات تدريبية مطابقة لبحثك</h3>
-          <p className="text-xs text-slate-500">جرب البحث بمصطلحات أخرى أو إزالة التصفية.</p>
+        <div className="text-center py-12 bg-surface rounded-xl border border-line p-8 space-y-3">
+          <BookOpen className="w-12 h-12 text-ink-2 mx-auto" />
+          <h3 className="font-medium text-ink text-base">لا توجد دورات تدريبية مطابقة لبحثك</h3>
+          <p className="text-xs text-ink-3">جرب البحث بمصطلحات أخرى أو إزالة التصفية.</p>
           <button
             onClick={() => setSearchQuery('')}
-            className="px-4 py-2 bg-[#153e4d] text-[#e9cca0] text-xs font-bold rounded-xl hover:bg-[#122e3a] transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
           >
             عرض كافة الدورات
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <ul className="divide-y divide-line">
           {filteredCourses.map((course) => (
-          <div
-            key={course.id}
-            className="bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between group"
-          >
-            <div>
-              <div className="aspect-16/9 relative overflow-hidden bg-slate-100">
-                <img
-                  src={course.image}
-                  alt={course.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <span className="absolute top-3 start-3 bg-slate-900/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded">
-                  {course.category}
-                </span>
-                <span className="absolute bottom-3 end-3 bg-emerald-600/90 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow-xs">
-                  مستوى: {course.level}
-                </span>
-              </div>
-
-              <div className="p-5 space-y-3">
-                <h3 className="font-bold text-slate-900 text-base leading-snug group-hover:text-[#008450] transition-colors">
-                  {course.title}
-                </h3>
-
-                <p className="text-xs text-slate-600">
-                  <span className="font-bold">المحاضر:</span> {course.instructor}
+            <li key={course.id} className="py-8 first:pt-0 grid md:grid-cols-[1fr_1fr_auto] gap-x-10 gap-y-5 items-start">
+              <div className="space-y-2">
+                <h2 className="text-xl sm:text-2xl text-ink">{course.title}</h2>
+                <p className="text-sm text-ink-2">{course.instructor}</p>
+                <p className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-3">
+                  <span>{course.duration}</span>
+                  <span>مستوى: {course.level}</span>
+                  <span>المقاعد المتبقية: {course.seatsAvailable}</span>
                 </p>
-
-                <div className="flex items-center gap-4 text-xs text-slate-500 pt-1">
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-emerald-600" />
-                    {course.duration}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
-                    المقاعد المتبقية: {course.seatsAvailable}
-                  </span>
-                </div>
-
-                <div className="pt-2 border-t border-slate-100 space-y-1">
-                  <span className="text-[11px] font-bold text-slate-400 block">
-                    أبرز المحاور التدريبية:
-                  </span>
-                  <ul className="text-xs text-slate-600 space-y-1 ps-2">
-                    {course.syllabus.slice(0, 2).map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
               </div>
-            </div>
-
-            <div className="p-5 pt-0 border-t border-slate-100 mt-2 flex items-center justify-between">
-              <div>
-                <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md">
-                  {typeof course.price === 'number'
-                    ? `${course.price.toFixed(3)} ر.ع.`
-                    : course.price}
+              <ul className="text-sm text-ink-2 space-y-1.5">
+                {course.syllabus.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <div className="flex md:flex-col md:items-end items-center justify-between gap-3">
+                <span className="text-base font-medium text-gold tabular-nums">
+                  {typeof course.price === 'number' ? `${course.price.toFixed(3)} ر.ع.` : course.price}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCourse(course)}
+                  className="h-10 px-4 rounded-lg border border-line text-sm font-medium text-ink hover:border-gold hover:text-gold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  التسجيل بالدورة
+                </button>
               </div>
-
-              <button
-                onClick={() => setSelectedCourse(course)}
-                className="px-4 py-2 bg-[#008450] hover:bg-[#00683f] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-xs"
-              >
-                التسجيل بالدورة
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       {/* Registration Modal */}
       {selectedCourse && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-slate-100 animate-in zoom-in-95 my-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-page/70 p-4 overflow-y-auto">
+          <div className="bg-surface rounded-xl max-w-lg w-full p-6 sm:p-8 shadow-pop relative border border-line animate-in fade-in my-8">
             <button
               onClick={() => setSelectedCourse(null)}
-              className="absolute end-6 top-6 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer"
+              className="absolute end-6 top-6 text-ink-3 hover:text-ink-2 p-1.5 rounded-full hover:bg-raised cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             {regSuccess ? (
               <div className="text-center py-8 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-100 text-[#008450] flex items-center justify-center mx-auto animate-bounce">
+                <div className="w-16 h-16 rounded-full bg-raised text-good flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
-                <h3 className="text-xl font-black text-slate-900">
-                  تم تسجيلك بنجاح في الدورة!
+                <h3 className="text-xl font-semibold text-ink">
+                  تم تسجيلك بنجاح في الدورة
                 </h3>
-                <p className="text-sm text-slate-600 max-w-xs mx-auto">
+                <p className="text-sm text-ink-2 max-w-xs mx-auto">
                   تم إرسال تفاصيل الحضور ورابط القاعة الافتراضية إلى رقم هاتفك وبريدك الإلكتروني.
                 </p>
-                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-bold">
-                  سيتم منحك شهادة معتمدة بعد إتمام متطلبات الدورة بنجاح.
+                <div className="p-3 bg-raised border border-line rounded-lg text-xs text-good font-medium">
+                  تحصل على شهادة حضور بعد إكمال الدورة.
                 </div>
               </div>
             ) : (
               <div className="space-y-4 text-start">
-                <div className="border-b border-slate-100 pb-3">
-                  <span className="text-xs bg-emerald-50 text-[#008450] font-bold px-2 py-0.5 rounded">
+                <div className="border-b border-line pb-3">
+                  <span className="text-xs bg-raised text-good font-medium px-2 py-0.5 rounded">
                     {selectedCourse.category}
                   </span>
-                  <h2 className="text-lg font-black text-slate-900 mt-2">
+                  <h2 className="text-lg font-semibold text-ink mt-2">
                     {selectedCourse.title}
                   </h2>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-ink-3 mt-1">
                     المحاضر: {selectedCourse.instructor} • المدة: {selectedCourse.duration}
                   </p>
                 </div>
 
                 <form onSubmit={handleRegisterSubmit} className="space-y-3 pt-1">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-ink-2 mb-1">
                       الاسم الثلاثي والقبيلة:
                     </label>
                     <input
@@ -302,13 +241,13 @@ export const TrainingCoursesView: React.FC = () => {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="سالم بن خميس البلوشي"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                      className="w-full bg-raised border border-line rounded-lg px-3.5 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-gold"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-ink-2 mb-1">
                         الرقم المدني (Civil ID):
                       </label>
                       <input
@@ -316,13 +255,13 @@ export const TrainingCoursesView: React.FC = () => {
                         value={civilId}
                         onChange={(e) => setCivilId(e.target.value)}
                         placeholder="12345678"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-mono"
+                        className="w-full bg-raised border border-line rounded-lg px-3.5 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-gold tabular-nums"
                         dir="ltr"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-ink-2 mb-1">
                         رقم الهاتف النقال:
                       </label>
                       <input
@@ -331,14 +270,14 @@ export const TrainingCoursesView: React.FC = () => {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+968 9XXXXXXX"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500 font-mono"
+                        className="w-full bg-raised border border-line rounded-lg px-3.5 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-gold tabular-nums"
                         dir="ltr"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-ink-2 mb-1">
                       البريد الإلكتروني:
                     </label>
                     <input
@@ -346,17 +285,17 @@ export const TrainingCoursesView: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.om"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500 text-end font-mono"
+                      className="w-full bg-raised border border-line rounded-lg px-3.5 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-gold text-end tabular-nums"
                       dir="ltr"
                     />
                   </div>
 
-                  <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer pt-1">
+                  <label className="flex items-center gap-2 text-xs font-medium text-ink-2 cursor-pointer pt-1">
                     <input
                       type="checkbox"
                       checked={hasRiyadaCard}
                       onChange={(e) => setHasRiyadaCard(e.target.checked)}
-                      className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
+                      className="w-4 h-4 rounded text-good focus:ring-gold border-line"
                     />
                     <span>أحمل بطاقة ريادة للمؤسسات الصغيرة والمتوسطة (إعفاء من الرسوم إن وجدت)</span>
                   </label>
@@ -364,7 +303,7 @@ export const TrainingCoursesView: React.FC = () => {
                   <div className="pt-3">
                     <button
                       type="submit"
-                      className="w-full py-3 bg-[#008450] hover:bg-[#00683f] text-white font-bold rounded-xl text-sm shadow-md transition-colors cursor-pointer"
+                      className="w-full py-3 font-medium rounded-lg text-sm transition-colors cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
                     >
                       تأكيد التسجيل وحجز المقعد
                     </button>

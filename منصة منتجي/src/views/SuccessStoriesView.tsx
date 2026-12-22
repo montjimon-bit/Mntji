@@ -1,24 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import {
   Award,
-  TrendingUp,
-  MapPin,
-  Calendar,
   CheckCircle2,
   Share2,
-  Sparkles,
-  ArrowLeft,
   X,
   Search,
   Star,
-  Briefcase,
-  Users,
 } from 'lucide-react';
 import { SUCCESS_STORIES_DATA, SuccessStory } from '../data/mockData';
 import { ProjectRatingBadge } from '../components/ProjectRatingBadge';
 import { ProjectRatingModal } from '../components/ProjectRatingModal';
 import { ProjectRatingsService } from '../services/project-ratings-service';
 import { ProjectRatingStats } from '../data/mockProjectRatings';
+import { PageHeader } from '../components/PageHeader';
 
 interface SuccessStoriesViewProps {
   onNavigate: (view: string) => void;
@@ -130,49 +124,34 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      {/* Banner */}
-      <div className="bg-gradient-to-r from-emerald-950 via-slate-900 to-indigo-950 rounded-3xl p-8 sm:p-10 text-white relative overflow-hidden shadow-xl border border-emerald-900/50">
-        <div className="relative z-10 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 rounded-full text-xs font-bold text-emerald-300">
-            <Award className="w-3.5 h-3.5" />
-            <span>نماذج عمانية ملهمة</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black">
-            قصص نجاح صنعت فارقاً في الاقتصاد الوطني
-          </h1>
-          <p className="text-sm text-slate-300 leading-relaxed">
-            استكشف مسيرة شركات ومؤسسات عمانية ناشئة انطلقت من فكرة طموحة وأصبحت علامات تجارية رائدة تصدر منتجاتها للخليج والعالم بدعم وتسهيلات ريادة.
-          </p>
-          <div className="flex flex-wrap items-center gap-2.5 pt-2">
-            <button
-              onClick={() => setShowShareModal(true)}
-              className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition-colors flex items-center gap-2 cursor-pointer shadow-md"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>شارك قصة نجاح مشروعك</span>
-            </button>
-            <button
-              onClick={() => setActiveFilter(activeFilter === 'top_rated' ? 'all' : 'top_rated')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
-                activeFilter === 'top_rated'
-                  ? 'bg-amber-400 text-slate-950 border-amber-300 font-black shadow-md'
-                  : 'bg-white/10 hover:bg-white/20 text-[#e9cca0] border-white/20'
-              }`}
-            >
-              <Star className="w-4 h-4 fill-amber-300 text-amber-300" />
-              <span>المشاريع الأعلى تقييماً من المستثمرين</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      <PageHeader title="قصص النجاح" text="مشاريع عُمانية بدأت صغيرة، ويحكي أصحابها كيف كبرت">
+        <button
+          onClick={() => setShowShareModal(true)}
+          className="px-5 py-2.5 font-medium rounded-lg text-xs transition-colors flex items-center gap-2 cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
+        >
+          <Share2 className="w-4 h-4" />
+          <span>شارك قصة نجاح مشروعك</span>
+        </button>
+        <button
+          onClick={() => setActiveFilter(activeFilter === 'top_rated' ? 'all' : 'top_rated')}
+          className={`px-4 py-2.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer border ${
+            activeFilter === 'top_rated'
+              ? 'bg-gold text-on-gold border-line font-semibold'
+              : 'bg-raised hover:bg-hover text-gold border-line'
+          }`}
+        >
+          <Star className="w-4 h-4 fill-gold text-gold" />
+          <span>الأعلى تقييماً</span>
+        </button>
+      </PageHeader>
 
       {/* Filter and Category Pills */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
-        <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
-          <span className="text-slate-500 me-1">تصفح المشاريع:</span>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+          <span className="text-ink-3 me-1">تصفح المشاريع:</span>
           {[
-            { id: 'all', label: 'كافة المشاريع المسجلة' },
-            { id: 'top_rated', label: '⭐ الأعلى تقييماً استثمارياً' },
+            { id: 'all', label: 'كل المشاريع' },
+            { id: 'top_rated', label: 'الأعلى تقييماً' },
             { id: 'التقنية والابتكار', label: 'التقنية والابتكار' },
             { id: 'الصناعات التحويلية', label: 'الصناعات التحويلية والطبية' },
             { id: 'الحرف', label: 'الحرف والتراث' },
@@ -181,10 +160,10 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
               key={cat.id}
               type="button"
               onClick={() => setActiveFilter(cat.id)}
-              className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 activeFilter === cat.id
-                  ? 'bg-[#153e4d] text-white shadow-xs font-black'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-raised text-ink font-semibold'
+                  : 'bg-raised text-ink-2 hover:bg-hover'
               }`}
             >
               {cat.label}
@@ -192,24 +171,24 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
           ))}
         </div>
 
-        <div className="text-xs text-slate-500 font-semibold">
-          عدد المشاريع المعروضة: <strong className="text-slate-900 font-mono">{filteredStories.length}</strong>
+        <div className="text-xs text-ink-3 font-medium">
+          عدد المشاريع المعروضة: <strong className="text-ink tabular-nums">{filteredStories.length}</strong>
         </div>
       </div>
 
       {/* Active Search Indicator if searching */}
       {searchQuery && (
-        <div className="flex items-center justify-between bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-2xl text-xs">
-          <div className="flex items-center gap-2 text-emerald-900 font-bold">
-            <Search className="w-4 h-4 text-emerald-700" />
+        <div className="flex items-center justify-between bg-raised border border-line px-4 py-2.5 rounded-lg text-xs">
+          <div className="flex items-center gap-2 text-good font-medium">
+            <Search className="w-4 h-4 text-good" />
             <span>تصفية قصص النجاح حسب: "{searchQuery}"</span>
-            <span className="text-[11px] bg-emerald-200/60 px-2 py-0.5 rounded-full">
+            <span className="text-xs bg-raised px-2 py-0.5 rounded-md">
               {filteredStories.length} قصة
             </span>
           </div>
           <button
             onClick={() => setSearchQuery('')}
-            className="text-emerald-700 hover:text-emerald-900 font-bold cursor-pointer"
+            className="text-good hover:text-good font-medium cursor-pointer"
           >
             إلغاء التصفية
           </button>
@@ -219,112 +198,46 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
       {/* Stories Grid */}
       <div className="space-y-8">
         {filteredStories.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
-            <Award className="w-12 h-12 text-slate-300 mx-auto" />
-            <h3 className="font-bold text-slate-800 text-base">لا توجد قصص نجاح مطابقة لبحثك</h3>
-            <p className="text-xs text-slate-500">جرب البحث بكلمات مختلفة أو استعراض كافة القصص.</p>
+          <div className="text-center py-12 bg-surface rounded-xl border border-line p-8 space-y-3">
+            <Award className="w-12 h-12 text-ink-2 mx-auto" />
+            <h3 className="font-medium text-ink text-base">لا توجد قصص نجاح مطابقة لبحثك</h3>
+            <p className="text-xs text-ink-3">جرب البحث بكلمات مختلفة أو استعراض كافة القصص.</p>
             <button
               onClick={() => setSearchQuery('')}
-              className="px-4 py-2 bg-[#153e4d] text-[#e9cca0] text-xs font-bold rounded-xl hover:bg-[#122e3a] transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
             >
               عرض جميع قصص النجاح
             </button>
           </div>
         ) : (
-          filteredStories.map((story, index) => (
-          <div
-            key={story.id}
-            className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-md hover:shadow-xl transition-all grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-          >
-            <div className="lg:col-span-4 aspect-4/3 rounded-2xl overflow-hidden shadow-sm bg-slate-100">
-              <img
-                src={story.image}
-                alt={story.companyName}
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            <div className="lg:col-span-8 space-y-4 text-start">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs bg-emerald-50 text-[#008450] font-bold px-2.5 py-0.5 rounded-md">
-                      {story.sector}
-                    </span>
-                    <span className="text-xs text-slate-500 flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                      {story.governorate}
-                    </span>
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
-                    {story.companyName}
-                  </h2>
-                </div>
-
-                <div className="text-end">
-                  <span className="text-sm font-black text-emerald-800 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
-                    {story.growthRate}
-                  </span>
-                </div>
+          filteredStories.map((story) => (
+            <article key={story.id} className="grid lg:grid-cols-[1fr_2fr] gap-x-12 gap-y-6 border-b border-line pb-12 last:border-b-0">
+              <div className="space-y-2">
+                <h2 className="text-2xl sm:text-3xl text-ink">{story.companyName}</h2>
+                <p className="text-sm text-ink-2">{story.founder}</p>
+                <p className="text-xs text-ink-3">سنة التأسيس: <span className="tabular-nums">{story.yearEstablished}</span></p>
+                <p className="text-xs text-ink-3">{story.governorate}</p>
+                <p className="text-xs text-ink-3">{story.sector}</p>
+                <p className="pt-3 text-3xl font-medium text-gold tabular-nums">
+                  <bdi dir="ltr">{story.growthRate}</bdi>
+                </p>
+                <p className="text-xs text-ink-3">نمو المبيعات</p>
               </div>
 
-              <div className="text-xs font-semibold text-slate-600">
-                المؤسس: <span className="text-slate-900 font-bold">{story.founder}</span> • سنة التأسيس: {story.yearEstablished}
-              </div>
-
-              <p className="text-sm text-slate-600 leading-relaxed">
-                {story.story}
-              </p>
-
-              <div className="pt-2 space-y-2">
-                <span className="text-xs font-bold text-slate-800 block">
-                  أبرز المحطات والإنجازات:
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {story.achievements.map((ach, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs text-slate-700"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-[#008450] shrink-0 mt-0.5" />
-                      <span>{ach}</span>
-                    </div>
+              <div className="space-y-5 min-w-0">
+                <p className="text-base text-ink-2 leading-loose">{story.story}</p>
+                <ul className="divide-y divide-line border-y border-line text-sm text-ink">
+                  {story.achievements.map((achievement) => (
+                    <li key={achievement} className="py-3">{achievement}</li>
                   ))}
-                </div>
+                </ul>
+                {ratingsMap[story.id] && (
+                  <ProjectRatingBadge stats={ratingsMap[story.id]} onOpenRateModal={() => setEvaluatingProject(story)} />
+                )}
               </div>
-
-              {/* Project Rating & Investor Evaluation Section */}
-              {ratingsMap[story.id] && (
-                <div className="pt-2">
-                  <ProjectRatingBadge
-                    stats={ratingsMap[story.id]}
-                    onOpenRateModal={() => setEvaluatingProject(story)}
-                  />
-                </div>
-              )}
-
-              <div className="pt-3 flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => setEvaluatingProject(story)}
-                  className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
-                >
-                  <Star className="w-3.5 h-3.5 fill-slate-950" />
-                  <span>تقييم المشروع أو قراءة آراء المستثمرين ({ratingsMap[story.id]?.totalRatings || 0})</span>
-                </button>
-
-                <button
-                  onClick={() => onNavigate('marketplace.html')}
-                  className="text-xs font-bold text-[#008450] hover:text-[#00683f] flex items-center gap-1 cursor-pointer"
-                >
-                  <span>استكشف منتجات مشابهة في السوق</span>
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))
-      )}
+            </article>
+          ))
+        )}
       </div>
 
       {/* Project Rating & Evaluation Modal */}
@@ -339,40 +252,40 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
 
       {/* Share Story Modal */}
       {showShareModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-slate-100 animate-in zoom-in-95 my-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-page/70 p-4 overflow-y-auto">
+          <div className="bg-surface rounded-xl max-w-lg w-full p-6 sm:p-8 shadow-pop relative border border-line animate-in fade-in my-8">
             <button
               onClick={() => setShowShareModal(false)}
-              className="absolute end-6 top-6 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer"
+              className="absolute end-6 top-6 text-ink-3 hover:text-ink-2 p-1.5 rounded-full hover:bg-raised cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             {shareSuccess ? (
               <div className="text-center py-8 space-y-3">
-                <div className="w-16 h-16 rounded-full bg-emerald-100 text-[#008450] flex items-center justify-center mx-auto">
+                <div className="w-16 h-16 rounded-full bg-raised text-good flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
-                <h3 className="text-xl font-black text-slate-900">
-                  شكراً لك! تم استلام قصة نجاحك
+                <h3 className="text-xl font-semibold text-ink">
+                  شكراً لك تم استلام قصة نجاحك
                 </h3>
-                <p className="text-xs text-slate-500 max-w-xs mx-auto">
+                <p className="text-xs text-ink-3 max-w-xs mx-auto">
                   سيقوم فريق التحرير بمراجعة التفاصيل ونشرها في المنصة لإلهام مجتمع رواد الأعمال العمانيين.
                 </p>
               </div>
             ) : (
               <form onSubmit={handleShareSubmit} className="space-y-4 text-start">
-                <div className="border-b border-slate-100 pb-3">
-                  <h3 className="text-lg font-black text-slate-900">
+                <div className="border-b border-line pb-3">
+                  <h3 className="text-lg font-semibold text-ink">
                     شارك قصة نجاح مشروعك
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-3">
                     قصتك تلهم آلاف الشباب والشابات في سلطنة عمان لبدء مشاريعهم
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-ink-2 mb-1">
                     اسم الشركة / المشروع:
                   </label>
                   <input
@@ -381,12 +294,12 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="مثال: مصنع بهلاء للخزف..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500"
+                    className="w-full bg-raised border border-line rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-gold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-ink-2 mb-1">
                     اسم المؤسس / رائد الأعمال:
                   </label>
                   <input
@@ -395,12 +308,12 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
                     value={founderName}
                     onChange={(e) => setFounderName(e.target.value)}
                     placeholder="سالم بن أحمد المعمري"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500"
+                    className="w-full bg-raised border border-line rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-gold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-ink-2 mb-1">
                     المحافظة:
                   </label>
                   <input
@@ -408,12 +321,12 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
                     value={governorate}
                     onChange={(e) => setGovernorate(e.target.value)}
                     placeholder="محافظة مسقط، ظفار، الداخلية..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500"
+                    className="w-full bg-raised border border-line rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-gold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-ink-2 mb-1">
                     ملخص قصة النجاح وأهم التحديات التي تجاوزتها:
                   </label>
                   <textarea
@@ -422,14 +335,14 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
                     value={storyText}
                     onChange={(e) => setStoryText(e.target.value)}
                     placeholder="كيف بدأت الفكرة، الدعم الذي تلقيته من ريادة أو بنك التنمية، وحجم نموك الحالي..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500 text-start leading-relaxed"
+                    className="w-full bg-raised border border-line rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-gold text-start leading-relaxed"
                   />
                 </div>
 
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full py-3 bg-[#008450] hover:bg-[#00683f] text-white font-bold rounded-xl text-sm transition-colors cursor-pointer shadow-md"
+                    className="w-full py-3 font-medium rounded-lg text-sm transition-colors cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
                   >
                     إرسال القصة للمراجعة
                   </button>

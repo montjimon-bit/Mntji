@@ -1,11 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   MessageCircle,
-  Phone,
   Instagram,
-  Sparkles,
   X,
-  Headphones,
   Send,
   Mic,
   ArrowLeft,
@@ -51,7 +48,6 @@ function MainAppContent() {
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
-  const [contactMenuOpen, setContactMenuOpen] = useState(false);
   const [platformHubOpen, setPlatformHubOpen] = useState(false);
 
   // نافذة المستشار عوني العائمة في أقصى اليمين بالأسفل (متاحة للجميع وبنفس مميزات عوني الأولى)
@@ -63,7 +59,7 @@ function MainAppContent() {
     {
       id: 'awni-welcome',
       from: 'awni',
-      text: 'يا هلا والله! أنا عوني رفيقك الاستشاري 🇴🇲✨ أرافقك خطوة بخطوة في اختيار المنتجات العُمانية، بطاقة ريادة، تسعير المنتجات بالريال العماني، والدورات التدريبية.',
+      text: 'يا هلا والله أنا عوني، مساعدك في منتجي أرافقك خطوة بخطوة في اختيار المنتجات العُمانية، بطاقة ريادة، تسعير المنتجات بالريال العماني، والدورات التدريبية.',
     },
   ]);
 
@@ -178,20 +174,20 @@ function MainAppContent() {
 
     if (q.includes('دور') || q.includes('تدريب') || q.includes('course')) {
       return t(
-        'أكاديمية مُنتَجي توفر دورات مجانية ومعتمدة في التراخيص التجارية، المحاسبة المالية، والتسويق الرقمي للمشاريع العُمانية. ادخل قسم "الدورات التدريبية" وسجّل مقعدك الحين.',
-        'Montaji Academy provides certified workshops in business licensing, financial accounting, and digital marketing. Head to Training Courses to reserve your seat.'
+        'أكاديمية مُنتَجي توفر دورات مجانية في التراخيص التجارية، المحاسبة المالية، والتسويق الرقمي للمشاريع العُمانية. ادخل قسم "الدورات التدريبية" وسجّل مقعدك الحين.',
+        'Montaji Academy offers free workshops in business licensing, financial accounting, and digital marketing. Head to Training Courses to reserve your seat.'
       );
     }
 
     if (q.includes('هدي') || q.includes('لبان') || q.includes('عسل') || q.includes('سوق') || q.includes('منتج') || q.includes('gift') || q.includes('market')) {
       return t(
-        'أبشر طال عمرك! في سوق مُنتَجي بتحصل أفخم الهدايا العُمانية: اللبان الحوجري الظفاري الأخضر، عسل السدر الجبلي المفحوص، والحلوى العُمانية الأصيلة. تقدر تضغط على اسم أي تاجر تحت المنتج وتشوف كل منتجاته وتقييمه.',
+        'أبشر طال عمرك في سوق مُنتَجي بتحصل أفخم الهدايا العُمانية: اللبان الحوجري الظفاري الأخضر، عسل السدر الجبلي المفحوص، والحلوى العُمانية الأصيلة. تقدر تضغط على اسم أي تاجر تحت المنتج وتشوف كل منتجاته وتقييمه.',
         'In Montaji Marketplace you will find luxury Omani gifts: Royal Green Hojari Frankincense, lab-tested Jabal Akhdar Sidr honey, and Omani Halwa. Click any seller name under a product to view their full store.'
       );
     }
 
     return t(
-      'حاضرين طال عمرك! اسألني عن: اقتراح هدايا ومنتجات عُمانية، شروط بطاقة ريادة، طريقة تسعير المنتجات بالريال العُماني، أو الدورات التدريبية المتاحة في المنصة.',
+      'حاضرين طال عمرك اسألني عن: اقتراح هدايا ومنتجات عُمانية، شروط بطاقة ريادة، طريقة تسعير المنتجات بالريال العُماني، أو الدورات التدريبية المتاحة في المنصة.',
       'At your service! Ask me about Omani gift recommendations, Riyada card requirements, OMR product pricing, or available training courses.'
     );
   };
@@ -225,6 +221,9 @@ function MainAppContent() {
           'How do I get the Riyada card?',
           'How to price products in OMR?',
         ];
+
+  // صفحات البائع لها مقاساتها الحالية، وبقية الصفحات تأخذ مقاسات المتجر
+  const isSellerView = canAccessSellerTools && /ai-|business-idea|dashboard|admin|analytics/.test(currentView);
 
   const renderCurrentView = () => {
     const normalized = currentView.toLowerCase().trim();
@@ -273,96 +272,43 @@ function MainAppContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8fafb] text-slate-800 antialiased selection:bg-[#1f5b70] selection:text-white font-sans relative">
+    <div className="min-h-screen flex flex-col bg-page text-ink antialiased selection:bg-gold selection:text-on-gold font-sans relative">
       <Navbar
         currentView={currentView}
         onNavigate={navigateTo}
         onOpenAuth={handleOpenAuth}
-        onOpenHub={() => setPlatformHubOpen(true)}
       />
 
-      <PlatformBreadcrumbs currentView={currentView} onNavigate={navigateTo} />
+      <div className="shop">
+        <PlatformBreadcrumbs currentView={currentView} onNavigate={navigateTo} />
+      </div>
 
-      <main className="flex-1 pb-28 sm:pb-24 lg:pb-8">
+      <main className={`flex-1 pb-16 md:pb-0 ${isSellerView ? '' : 'shop'}`}>
         {renderCurrentView()}
       </main>
 
-      {/* 1. زر السماعة في أقصى اليسار بالأسفل */}
-      <div className="fixed bottom-20 left-4 lg:bottom-6 lg:left-6 z-30 flex flex-col items-start gap-2 print:hidden">
-        {contactMenuOpen && (
-          <div className="bg-[#122e3a] border border-[#1f5b70] text-white p-3 rounded-2xl shadow-2xl space-y-2 text-xs font-semibold animate-in slide-in-from-bottom-3 w-56">
-            <div className="text-[11px] text-[#dfba83] border-b border-slate-700 pb-1.5 font-bold flex items-center justify-between">
-              <span>{t('تواصل مباشر مع المنصة', 'Direct Platform Support')}</span>
-              <button
-                onClick={() => setContactMenuOpen(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <a
-              href="https://www.instagram.com/montji_/?hl=ar"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 p-2 hover:bg-white/10 rounded-xl transition-colors text-pink-400"
-            >
-              <Instagram className="w-4 h-4" />
-              <span className="text-white" dir="ltr">@montji_</span>
-            </a>
-
-            <a
-              href="https://wa.me/96894842840"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 p-2 hover:bg-white/10 rounded-xl transition-colors text-emerald-400"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span className="text-white">{t('واتساب الدعم المباشر', 'WhatsApp Support')}</span>
-            </a>
-
-            <a
-              href="tel:+96894842840"
-              className="flex items-center gap-2 p-2 hover:bg-white/10 rounded-xl transition-colors text-[#c59b5f]"
-            >
-              <Phone className="w-4 h-4" />
-              <span className="text-white font-mono" dir="ltr">+968 9484 2840</span>
-            </a>
-          </div>
-        )}
-
-        <button
-          onClick={() => setContactMenuOpen(!contactMenuOpen)}
-          className="bg-gradient-to-r from-[#153e4d] to-[#1f5b70] hover:from-[#122e3a] hover:to-[#153e4d] text-[#e9cca0] border border-[#c59b5f]/50 p-3 rounded-full shadow-2xl flex items-center gap-2 cursor-pointer hover:scale-105 transition-all"
-          title={t('تواصل مباشر ودعم فني', 'Direct Support')}
-        >
-          <Headphones className="w-5 h-5 text-[#c59b5f]" />
-          <span className="text-xs font-bold hidden sm:inline">{t('تواصل معنا', 'Contact Us')}</span>
-        </button>
-      </div>
-
       {/* 2. المستشار عوني العائم في أقصى اليمين بالأسفل بمحاذاة السماعة (للجميع وبنفس مميزات عوني الأولى) */}
-      <div className={`fixed bottom-20 right-4 lg:bottom-6 lg:right-6 ${awniOpen ? 'z-50' : 'z-30'} flex flex-col items-end gap-2 print:hidden`}>
+      <div className={`fixed bottom-20 end-4 md:bottom-6 md:end-6 ${awniOpen ? 'z-50' : 'z-30'} flex flex-col items-end gap-2 print:hidden shop`}>
         {awniOpen && (
-          <div className="bg-[#122e3a] border border-[#1f5b70] text-white p-4 rounded-3xl shadow-2xl flex flex-col gap-3 text-xs w-80 sm:w-96 max-h-[calc(100dvh-9rem)] lg:max-h-[calc(100dvh-5.5rem)] animate-in slide-in-from-bottom-3">
+          <div className="bg-raised border border-line text-ink p-4 rounded-xl shadow-pop flex flex-col gap-3 text-xs w-80 sm:w-96 max-h-[calc(100dvh-9rem)] lg:max-h-[calc(100dvh-5.5rem)] animate-in fade-in">
             {/* رأس نافذة عوني */}
-            <div className="flex items-center justify-between border-b border-slate-700/80 pb-2.5 shrink-0">
+            <div className="flex items-center justify-between border-b border-line pb-2.5 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#1f5b70] border border-[#c59b5f]/40 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-[#dfba83]" />
+                <div className="w-9 h-9 rounded-lg bg-raised border border-line flex items-center justify-center">
+                  <MessageCircle className="w-4 h-4 text-gold" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <div className="font-black text-sm text-white">
-                    {t('المستشار الاقتصادي "عوني"', 'Advisor "Awni"')}
+                  <div className="font-semibold text-sm text-ink">
+                    {t('عوني', 'Awni')}
                   </div>
-                  <div className="text-[10px] text-[#dfba83]">
-                    {t('مستشارك الذكي في منصة مُنتَجي 🇴🇲', 'Your Smart Omani Advisor 🇴🇲')}
+                  <div className="text-xs text-gold">
+                    {t('يجاوبك عن المنتجات والتسعير والدورات', 'Answers about products, pricing and courses')}
                   </div>
                 </div>
               </div>
               <button
                 onClick={() => setAwniOpen(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer"
+                className="text-ink-3 hover:text-ink p-1 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -375,10 +321,10 @@ function MainAppContent() {
                 <div
                   key={m.id}
                   ref={index === awniMessages.length - 1 && index > 0 ? lastReplyRef : undefined}
-                  className={`p-3 rounded-2xl leading-relaxed ${
+                  className={`p-3 rounded-lg leading-relaxed ${
                     m.from === 'user'
-                      ? 'bg-[#c59b5f] text-slate-950 font-bold ms-6'
-                      : 'bg-[#153e4d] text-slate-100 border border-[#1f5b70]/70 me-4'
+                      ? 'bg-gold text-on-gold font-medium ms-6'
+                      : 'bg-raised text-ink-3 border border-line me-4'
                   }`}
                 >
                   {m.text}
@@ -387,8 +333,8 @@ function MainAppContent() {
             </div>
 
             {/* أسئلة عوني السريعة */}
-            <div className="space-y-1.5 pt-1 border-t border-slate-700/60">
-              <span className="text-[10px] text-slate-400 block">
+            <div className="space-y-1.5 pt-1 border-t border-line">
+              <span className="text-xs text-ink-3 block">
                 {t('جرّب تسأل عوني:', 'Ask Awni:')}
               </span>
               {awniQuickPrompts.map((prompt) => (
@@ -396,10 +342,10 @@ function MainAppContent() {
                   key={prompt}
                   type="button"
                   onClick={() => handleAwniSend(prompt)}
-                  className="w-full text-start text-[11px] bg-[#153e4d]/70 hover:bg-[#1f5b70] text-[#e9cca0] px-2.5 py-1.5 rounded-xl border border-[#1f5b70]/60 transition flex items-center justify-between cursor-pointer"
+                  className="w-full text-start text-xs bg-raised hover:bg-hover text-gold px-2.5 py-1.5 rounded-lg border border-line transition-colors flex items-center justify-between cursor-pointer"
                 >
                   <span className="truncate">{prompt}</span>
-                  <ArrowIcon className="w-3 h-3 text-[#c59b5f] shrink-0" />
+                  <ArrowIcon className="w-3 h-3 text-gold shrink-0" />
                 </button>
               ))}
             </div>
@@ -416,10 +362,10 @@ function MainAppContent() {
               <button
                 type="button"
                 onClick={handleAwniMic}
-                className={`p-2 rounded-xl transition cursor-pointer shrink-0 ${
+                className={`p-2 rounded-lg transition-colors cursor-pointer shrink-0 ${
                   isListeningAwni
-                    ? 'bg-red-600 text-white animate-pulse'
-                    : 'bg-[#1f5b70] text-[#dfba83] hover:bg-[#153e4d]'
+                    ? 'bg-bad text-ink'
+                    : 'bg-raised text-gold hover:bg-hover'
                 }`}
                 title={t('تحدث صوتياً مع عوني', 'Speak to Awni')}
               >
@@ -435,17 +381,30 @@ function MainAppContent() {
                     ? t('عوني يستمع لصوتك...', 'Awni is listening...')
                     : t('اكتب لعوني سؤالك بلهجتك...', 'Ask Awni...')
                 }
-                className="flex-1 bg-[#153e4d] text-white placeholder-slate-400 px-3 py-2 rounded-xl border border-[#1f5b70] focus:outline-hidden focus:border-[#c59b5f] text-xs"
+                className="flex-1 bg-raised text-ink placeholder-slate-400 px-3 py-2 rounded-lg border border-line focus:outline-hidden focus:border-gold text-xs"
               />
 
               <button
                 type="submit"
-                className="p-2 bg-[#c59b5f] hover:bg-[#b58b4f] text-slate-950 rounded-xl font-bold cursor-pointer shrink-0"
+                className="p-2 bg-gold hover:bg-gold text-on-gold rounded-lg font-medium cursor-pointer shrink-0"
                 title={t('إرسال', 'Send')}
               >
                 <Send className="w-4 h-4" />
               </button>
             </form>
+
+            <div className="flex flex-wrap gap-x-5 gap-y-1 pt-3 border-t border-line text-ink-3 shrink-0">
+              <span>{t('أو كلّم الفريق:', 'Or reach the team:')}</span>
+              <a href="https://wa.me/96894842840" target="_blank" rel="noopener noreferrer" className="text-ink-2 hover:text-gold">
+                {t('واتساب', 'WhatsApp')}
+              </a>
+              <a href="tel:+96894842840" className="text-ink-2 hover:text-gold">
+                {t('اتصال', 'Call')}
+              </a>
+              <a href="https://www.instagram.com/montji_/?hl=ar" target="_blank" rel="noopener noreferrer" className="text-ink-2 hover:text-gold">
+                {t('إنستغرام', 'Instagram')}
+              </a>
+            </div>
 
             {/* رابط فتح صفحة عوني الكاملة عند تسجيل الدخول كبائع */}
             {canAccessSellerTools && (
@@ -455,9 +414,9 @@ function MainAppContent() {
                   setAwniOpen(false);
                   navigateTo('ai-platform.html');
                 }}
-                className="w-full py-2 rounded-xl bg-[#c59b5f]/20 hover:bg-[#c59b5f]/30 text-[#dfba83] border border-[#c59b5f]/40 text-[11px] font-bold transition cursor-pointer"
+                className="w-full py-2 rounded-lg bg-raised hover:bg-hover text-gold border border-line text-xs font-medium transition-colors cursor-pointer"
               >
-                {t('فتح صفحة المستشار عوني الكاملة ↗', 'Open Full Awni Advisor Page ↗')}
+                {t('فتح صفحة المستشار عوني الكاملة', 'Open Full Awni Advisor Page')}
               </button>
             )}
           </div>
@@ -465,13 +424,12 @@ function MainAppContent() {
 
         <button
           onClick={() => setAwniOpen(!awniOpen)}
-          className="bg-gradient-to-r from-[#153e4d] to-[#1f5b70] hover:from-[#122e3a] hover:to-[#153e4d] text-[#e9cca0] border border-[#c59b5f]/50 p-3 rounded-full shadow-2xl flex items-center gap-2 cursor-pointer hover:scale-105 transition-all"
+          aria-expanded={awniOpen}
+          className="h-11 px-4 rounded-lg bg-raised text-ink border border-line hover:border-gold transition-colors flex items-center gap-2 text-sm cursor-pointer"
           title={t('المستشار عوني', 'Advisor Awni')}
         >
-          <Sparkles className="w-5 h-5 text-[#c59b5f]" />
-          <span className="text-xs font-bold hidden sm:inline">
-            {t('المستشار عوني', 'Advisor Awni')}
-          </span>
+          <MessageCircle className="w-[18px] h-[18px] text-gold" strokeWidth={1.5} />
+          <span>{t('اسأل عوني', 'Ask Awni')}</span>
         </button>
       </div>
 

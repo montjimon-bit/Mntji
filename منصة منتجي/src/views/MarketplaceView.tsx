@@ -7,25 +7,21 @@ import {
   CheckCircle2,
   X,
   MapPin,
-  Heart,
-  MessageSquarePlus,
-  ChevronLeft,
-  ChevronRight,
   Store,
   Award,
   Share2,
-  Trash2,
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
 import { Product, OMAN_GOVERNORATES } from '../data/mockData';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
 import { useCart } from '../context/CartContext';
-import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ProductReviewsSection } from '../components/ProductReviewsSection';
 import { getProductRating, readSavedRatings, RATINGS_STORAGE_KEY, type RatingsMap } from '../data/mockReviews';
+import { PageHeader } from '../components/PageHeader';
+import { ProductCard } from '../components/ProductCard';
 
 interface MarketplaceViewProps {
   onNavigate: (view: string) => void;
@@ -78,12 +74,10 @@ const extractProductIdFromUrl = (): string | null => {
 
 export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) => {
   const { products, items, addToCart, cartCount, orders, deleteProduct } = useCart();
-  const { isInWishlist, toggleWishlist } = useWishlist();
   const { isAdmin, user } = useAuth();
   const { lang, t } = useLanguage();
 
   const currencyLabel = lang === 'ar' ? PLATFORM_CONFIG.currencyAr : PLATFORM_CONFIG.currencyEn;
-  const ChevronIcon = lang === 'ar' ? ChevronLeft : ChevronRight;
   const BackArrowIcon = lang === 'ar' ? ArrowRight : ArrowLeft;
 
   // تنظيف المفاتيح القديمة المتعارضة في المتصفح مرة واحدة لتوفير المساحة
@@ -104,7 +98,12 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
   });
   const [selectedCategory, setSelectedCategory] = useState<string>('الكل');
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('الكل');
-  const [selectedGovernorate, setSelectedGovernorate] = useState<string>('الكل');
+  const [selectedGovernorate, setSelectedGovernorate] = useState<string>(() => {
+    // محافظة مختارة من الصفحة الرئيسية
+    const picked = sessionStorage.getItem('montaji_governorate');
+    sessionStorage.removeItem('montaji_governorate');
+    return picked || 'الكل';
+  });
   const [onlyRiyada, setOnlyRiyada] = useState(false);
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'rating'>('featured');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -178,7 +177,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
     try {
       await navigator.clipboard.writeText(shareText);
       setAddedToast(
-        t(`تم نسخ رابط "${product.title}" للمشاركة!`, `Copied direct link for "${product.title}"!`)
+        t(`تم نسخ رابط "${product.title}" للمشاركة`, `Copied direct link for "${product.title}"`)
       );
       setTimeout(() => setAddedToast(null), 2500);
     } catch {
@@ -197,7 +196,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
         if (selectedProduct?.id === product.id) {
           handleCloseProductModal();
         }
-        setAddedToast(t(`تم حذف "${product.title}" بنجاح!`, `Deleted "${product.title}"!`));
+        setAddedToast(t(`تم حذف "${product.title}" بنجاح`, `Deleted "${product.title}"`));
         setTimeout(() => setAddedToast(null), 2500);
       } catch (err) {
         console.error('Error deleting product:', err);
@@ -347,7 +346,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
     if (stock <= 0 || inCart >= stock) return;
 
     addToCart(product, quantity);
-    setAddedToast(t(`تمت إضافة "${product.title}" إلى السلة!`, `Added "${product.title}" to cart!`));
+    setAddedToast(t(`تمت إضافة "${product.title}" إلى السلة`, `Added "${product.title}" to cart`));
     setTimeout(() => setAddedToast(null), 2500);
   };
 
@@ -359,19 +358,19 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {addedToast && (
-        <div className="fixed bottom-24 end-6 z-50 bg-[#153e4d] text-[#e9cca0] border border-[#c59b5f]/50 px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2 text-sm font-semibold animate-in slide-in-from-bottom-5">
-          <CheckCircle2 className="w-5 h-5 text-[#c59b5f] shrink-0" />
+        <div className="fixed bottom-24 end-6 z-50 px-5 py-3 rounded-lg flex items-center gap-2 text-sm font-medium animate-in fade-in bg-gold text-on-gold hover:bg-gold-hover">
+          <CheckCircle2 className="w-5 h-5 text-gold shrink-0" />
           <span>{addedToast}</span>
         </div>
       )}
 
       {/* واجهة متجر التاجر المستقل */}
       {activeSellerStats ? (
-        <div className="bg-gradient-to-r from-[#122e3a] via-[#153e4d] to-[#0f242e] rounded-3xl p-7 sm:p-9 text-white shadow-xl border border-[#c59b5f]/40 space-y-4">
+        <div className="rounded-xl p-7 sm:p-9 text-ink border border-line space-y-4 bg-surface">
           <button
             type="button"
             onClick={() => setActiveSellerStore(null)}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#e9cca0] text-xs font-bold transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-raised hover:bg-hover text-gold text-xs font-medium transition-colors cursor-pointer"
           >
             <BackArrowIcon className="w-4 h-4" />
             <span>{t('العودة إلى جميع المتاجر والمنتجات', 'Back to All Stores & Products')}</span>
@@ -379,26 +378,26 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
 
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#c59b5f]/20 border border-[#c59b5f]/50 flex items-center justify-center text-[#dfba83]">
+              <div className="w-14 h-14 rounded-lg bg-raised border border-line flex items-center justify-center text-gold">
                 <Store className="w-7 h-7" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-2xl sm:text-3xl font-black">{activeSellerStats.name}</h1>
+                  <h1 className="text-2xl sm:text-3xl font-semibold">{activeSellerStats.name}</h1>
                   {activeSellerStats.isRiyada && (
-                    <span className="inline-flex items-center gap-1 bg-[#c59b5f]/20 border border-[#c59b5f]/40 px-2.5 py-0.5 rounded-full text-xs font-bold text-[#dfba83]">
+                    <span className="inline-flex items-center gap-1 bg-raised border border-line px-2.5 py-0.5 rounded-md text-xs font-medium text-gold">
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      {t('متجر معتمد · ريادة', 'Riyada Certified')}
+                      {t('بطاقة ريادة', 'Riyada card')}
                     </span>
                   )}
                 </div>
-                <p className="text-xs sm:text-sm text-slate-300 mt-1 flex items-center gap-3">
+                <p className="text-xs sm:text-sm text-ink-2 mt-1 flex items-center gap-3">
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#c59b5f]" />
+                    <MapPin className="w-3.5 h-3.5 text-gold" />
                     {activeSellerStats.governorate}
                   </span>
-                  <span className="flex items-center gap-1 text-amber-400 font-bold">
-                    <Star className="w-3.5 h-3.5 fill-amber-400" />
+                  <span className="flex items-center gap-1 text-gold font-medium">
+                    <Star className="w-3.5 h-3.5 fill-gold" />
                     {activeSellerStats.rating}
                   </span>
                   <span>
@@ -410,41 +409,28 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
           </div>
         </div>
       ) : (
-        <div className="bg-gradient-to-r from-[#122e3a] via-[#153e4d] to-[#0f242e] rounded-3xl p-8 sm:p-10 text-white relative overflow-hidden shadow-xl border border-[#1f5b70]/40">
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 bg-[#c59b5f]/20 border border-[#c59b5f]/40 px-3 py-1 rounded-full text-xs font-bold text-[#dfba83]">
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span>{t('السوق الوطني الموحد للمنتجات العمانية', 'National Omani Products Marketplace')}</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black">
-              {t('تسوق إبداعات رواد الأعمال العمانيين', 'Shop Authentic Omani Creations')}
-            </h1>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              {t(
-                'منتجات عمانية أصيلة وابتكارات تقنية حديثة من مشاريع معتمدة ومسجلة في ريادة من كافة محافظات السلطنة.',
-                'Authentic Omani goods and innovations from licensed Riyada entrepreneurs across all governorates.'
-              )}
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          title={t('السوق', 'Market')}
+          text={t('منتجات من أصحاب مشاريع عُمانيين، والتوصيل لكل المحافظات', 'Products from Omani small businesses, delivered to every governorate')}
+        />
       )}
 
       {/* Search and Filters Bar */}
-      <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+      <div className="space-y-4 border-b border-line pb-5">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-4 relative">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('ابحث عن منتج وطني، صانع، أو نوع الحرفة...', 'Search product, seller, or craft...')}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] ps-10"
+              placeholder={t('ابحث عن منتج أو تاجر', 'Search products or sellers')}
+              className="w-full bg-raised border border-line rounded-lg px-4 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-gold ps-10"
             />
-            <Search className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5" />
+            <Search className="w-4 h-4 text-ink-3 absolute start-3.5 top-3.5" />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute end-3 top-3.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="absolute end-3 top-3.5 text-ink-3 hover:text-ink-2 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -455,7 +441,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
             <select
               value={selectedGovernorate}
               onChange={(e) => setSelectedGovernorate(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] cursor-pointer"
+              className="w-full bg-raised border border-line rounded-lg px-4 py-3 text-sm text-ink-2 focus:outline-hidden focus:ring-2 focus:ring-gold cursor-pointer"
             >
               <option value="الكل">{t('كل المحافظات (عُمان)', 'All Governorates (Oman)')}</option>
               {OMAN_GOVERNORATES.map((gov) => (
@@ -470,7 +456,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
             <select
               value={selectedSubCategory}
               onChange={(e) => setSelectedSubCategory(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] cursor-pointer"
+              className="w-full bg-raised border border-line rounded-lg px-4 py-3 text-sm text-ink-2 focus:outline-hidden focus:ring-2 focus:ring-gold cursor-pointer"
             >
               <option value="الكل">{t('كل التصنيفات الفرعية', 'All Subcategories')}</option>
               {subCategories.map((sub) => (
@@ -485,7 +471,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] cursor-pointer"
+              className="w-full bg-raised border border-line rounded-lg px-4 py-3 text-sm text-ink-2 focus:outline-hidden focus:ring-2 focus:ring-gold cursor-pointer"
             >
               <option value="featured">{t('الترتيب: المميز', 'Sort: Featured')}</option>
               <option value="price-asc">{t('السعر: تصاعدي', 'Price: Low to High')}</option>
@@ -495,7 +481,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 ">
           <div className="flex flex-wrap items-center gap-1.5">
             {categories.map((cat) => (
               <button
@@ -504,10 +490,10 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                   setSelectedCategory(cat);
                   setSelectedSubCategory('الكل');
                 }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-[#153e4d] text-[#e9cca0] border border-[#c59b5f]/40 shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-raised text-gold border border-line'
+                    : 'bg-raised text-ink-2 hover:bg-hover'
                 }`}
               >
                 {translateCategory(cat)}
@@ -515,15 +501,15 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
             ))}
           </div>
 
-          <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 select-none">
+          <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-ink-2 select-none">
             <input
               type="checkbox"
               checked={onlyRiyada}
               onChange={(e) => setOnlyRiyada(e.target.checked)}
-              className="w-4 h-4 rounded text-[#1f5b70] focus:ring-[#1f5b70] border-slate-300"
+              className="w-4 h-4 rounded text-ink focus:ring-gold border-line"
             />
-            <span className="flex items-center gap-1 text-[#153e4d]">
-              <ShieldCheck className="w-4 h-4 text-[#c59b5f]" />
+            <span className="flex items-center gap-1 text-ink">
+              <ShieldCheck className="w-4 h-4 text-gold" />
               {t('حاملو بطاقة ريادة فقط', 'Riyada Card Holders Only')}
             </span>
           </label>
@@ -531,18 +517,18 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
       </div>
 
       {/* Results Count & Cart quick trigger */}
-      <div className="flex items-center justify-between text-xs text-slate-500">
+      <div className="flex items-center justify-between text-xs text-ink-3">
         <div>
           {t('تم العثور على', 'Found')}{' '}
-          <span className="font-bold text-slate-900">{filteredProducts.length}</span>{' '}
+          <span className="font-medium text-ink">{filteredProducts.length}</span>{' '}
           {t('منتج', 'products')}
         </div>
         {cartCount > 0 && (
           <button
             onClick={() => onNavigate('cart.html')}
-            className="flex items-center gap-1.5 text-[#1f5b70] font-bold hover:underline cursor-pointer"
+            className="flex items-center gap-1.5 text-ink font-medium hover:underline cursor-pointer"
           >
-            <ShoppingBag className="w-4 h-4 text-[#c59b5f]" />
+            <ShoppingBag className="w-4 h-4 text-gold" />
             <span>{t(`عرض السلة (${cartCount} عناصر)`, `View Cart (${cartCount} items)`)}</span>
           </button>
         )}
@@ -550,11 +536,11 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
 
       {/* Products Grid */}
       {filteredProducts.length === 0 ? (
-        <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 space-y-3">
-          <div className="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
+        <div className="bg-surface rounded-xl p-12 text-center border border-line space-y-3">
+          <div className="w-12 h-12 bg-raised text-ink-3 rounded-full flex items-center justify-center mx-auto">
             <Search className="w-6 h-6" />
           </div>
-          <h3 className="font-bold text-slate-800 text-lg">
+          <h3 className="font-medium text-ink text-lg">
             {t('لم يتم العثور على منتجات مطابقة', 'No matching products found')}
           </h3>
           <button
@@ -566,233 +552,35 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
               setOnlyRiyada(false);
               setActiveSellerStore(null);
             }}
-            className="px-4 py-2 bg-[#1f5b70]/10 text-[#1f5b70] font-bold rounded-xl text-xs hover:bg-[#1f5b70]/20 transition-colors cursor-pointer"
+            className="px-4 py-2 bg-raised text-ink font-medium rounded-lg text-xs hover:bg-hover transition-colors cursor-pointer"
           >
             {t('إعادة تعيين الفلاتر', 'Reset Filters')}
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 sm:gap-x-8 gap-y-12">
           {filteredProducts.map((product) => {
             const hasPurchased = orders.some((o) => o.items && o.items.some((it) => it.id === product.id));
-            const { avg: ratingAvg, count: ratingCount } = getProductRating(product, ratingsMap);
             const canDelete = isAdmin || (user?.displayName && user.displayName === product.seller.name);
 
-            const stock = Number(product.stock) || 0;
-            const inCartQty = getCartQuantity(product.id);
-            const isOutOfStock = stock <= 0;
-            const isMaxReached = !isOutOfStock && inCartQty >= stock;
-
             return (
-              <div
+              <ProductCard
                 key={product.id}
-                onClick={() => {
+                product={product}
+                ratings={ratingsMap}
+                inCart={getCartQuantity(product.id)}
+                hasPurchased={hasPurchased}
+                onOpen={() => {
                   setSelectedProduct(product);
                   setDetailQuantity(1);
                   setAutoOpenReviewForm(false);
                 }}
-                className="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group cursor-pointer"
-              >
-                <div>
-                  <div className="relative aspect-4/3 overflow-hidden bg-slate-100">
-                    <img
-                      src={product.image}
-                      alt={product.title}
-                      className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${
-                        isOutOfStock ? 'grayscale opacity-70' : ''
-                      }`}
-                      loading="lazy"
-                    />
-
-                    {isOutOfStock && (
-                      <div className="absolute inset-0 bg-slate-950/45 flex items-center justify-center pointer-events-none">
-                        <span className="bg-rose-600 text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-lg">
-                          {t('نفدت الكمية', 'Out of Stock')}
-                        </span>
-                      </div>
-                    )}
-
-                    <div className="absolute top-3 end-3 flex items-center gap-1.5 z-10">
-                      {canDelete && (
-                        <button
-                          type="button"
-                          onClick={(e) => handleDeleteProduct(product, e)}
-                          className="p-2 rounded-xl backdrop-blur-md bg-rose-600/90 hover:bg-rose-700 text-white transition-all shadow-md cursor-pointer hover:scale-110"
-                          title={t('حذف المنتج', 'Delete product')}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={(e) => handleDirectShareProduct(product, e)}
-                        className="p-2 rounded-xl backdrop-blur-md bg-white/80 hover:bg-white text-slate-600 hover:text-[#1f5b70] transition-all shadow-md cursor-pointer"
-                        title={t('مشاركة رابط المنتج', 'Share product link')}
-                      >
-                        <Share2 className="w-4 h-4" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleWishlist(product);
-                        }}
-                        className={`p-2 rounded-xl backdrop-blur-md transition-all shadow-md cursor-pointer ${
-                          isInWishlist(product.id)
-                            ? 'bg-rose-500 text-white scale-110 shadow-rose-200'
-                            : 'bg-white/80 hover:bg-white text-slate-600 hover:text-rose-500'
-                        }`}
-                        title={t('المفضلة', 'Wishlist')}
-                      >
-                        <Heart
-                          className={`w-4 h-4 transition-transform ${
-                            isInWishlist(product.id) ? 'fill-white text-white' : ''
-                          }`}
-                        />
-                      </button>
-                    </div>
-
-                    <span className="absolute top-3 start-3 bg-white/90 backdrop-blur-xs text-[11px] font-bold text-slate-800 px-2 py-0.5 rounded-lg shadow-xs">
-                      {product.governorate}
-                    </span>
-                    {product.seller.isRiyadaCertified && (
-                      <span className="absolute bottom-3 start-3 bg-[#153e4d] text-[#e9cca0] border border-[#c59b5f]/40 text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1">
-                        <ShieldCheck className="w-3 h-3 text-[#c59b5f]" />
-                        {t('ريادة', 'Riyada')}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="p-4 space-y-2.5">
-                    <div className="flex items-center justify-between gap-1.5 flex-wrap">
-                      <span className="text-[11px] font-bold text-[#1f5b70]">
-                        {translateCategory(product.category)}
-                      </span>
-
-                      {isOutOfStock ? (
-                        <span className="text-[10px] font-black text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
-                          {t('نفدت الكمية', 'Out of stock')}
-                        </span>
-                      ) : stock <= 5 ? (
-                        <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                          {t(`متبقي ${stock} فقط`, `Only ${stock} left`)}
-                        </span>
-                      ) : (
-                        <span className="text-[10px] font-semibold text-emerald-700">
-                          {t(`متوفر (${stock})`, `In stock (${stock})`)}
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="font-bold text-slate-900 text-sm line-clamp-2 group-hover:text-[#1f5b70] transition-colors leading-snug">
-                      {product.title}
-                    </h3>
-
-                    {/* بطاقة التاجر + التقييم */}
-                    <div
-                      onClick={(e) => handleOpenSellerStore(product.seller.name, e)}
-                      className="flex items-center justify-between bg-[#f4f8fa] hover:bg-[#153e4d]/10 border border-[#1f5b70]/20 rounded-xl px-2.5 py-2 transition cursor-pointer"
-                      title={t(
-                        `اضغط لعرض كل منتجات ${product.seller.name}`,
-                        `Click to view all products by ${product.seller.name}`
-                      )}
-                    >
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Store className="w-3.5 h-3.5 text-[#153e4d] shrink-0" />
-                        <span className="text-xs font-bold text-[#153e4d] underline truncate">
-                          {product.seller.name}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1 font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200/70 shrink-0 text-[11px]">
-                        <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                        <span>{ratingAvg}</span>
-                      </div>
-                    </div>
-
-                    {/* تقييم المنتج المحفوظ بالنجوم */}
-                    <div className="bg-slate-50/80 p-2.5 rounded-xl border border-slate-200/70 space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-slate-600 font-bold flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
-                          <span>{t('التقييم:', 'Rating:')}</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={(e) => openProductReview(product, 5, e)}
-                          className="text-[#1f5b70] hover:text-[#153e4d] font-bold hover:underline flex items-center gap-0.5 cursor-pointer text-[11px]"
-                        >
-                          <span>{t(`${ratingCount} مراجعات`, `${ratingCount} reviews`)}</span>
-                          <ChevronIcon className="w-3 h-3" />
-                        </button>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-1 pt-0.5">
-                        <div className="flex items-center gap-1">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <button
-                              key={star}
-                              type="button"
-                              onClick={(e) => openProductReview(product, star, e)}
-                              className="p-0.5 rounded hover:scale-125 transition-transform cursor-pointer"
-                            >
-                              <Star
-                                className={`w-4 h-4 ${
-                                  star <= Math.round(ratingAvg)
-                                    ? 'fill-amber-400 text-amber-400'
-                                    : 'text-slate-300 hover:text-amber-400'
-                                }`}
-                              />
-                            </button>
-                          ))}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={(e) => openProductReview(product, 5, e)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[#1f5b70] hover:bg-[#1f5b70] hover:text-white text-[11px] font-bold shadow-2xs transition cursor-pointer"
-                        >
-                          <MessageSquarePlus className="w-3 h-3 text-[#c59b5f]" />
-                          <span>{hasPurchased ? t('قيّم طلبك', 'Rate Order') : t('مراجعة', 'Review')}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-4 pt-0 border-t border-slate-100 mt-2 flex items-center justify-between gap-2">
-                  <div>
-                    <span className="text-lg font-black text-slate-900 font-mono">
-                      {product.price.toFixed(3)}
-                    </span>
-                    <span className="text-xs text-slate-500 font-bold ms-1">{currencyLabel}</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={isOutOfStock || isMaxReached}
-                    onClick={(e) => handleAddToCart(product, 1, e)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs ${
-                      isOutOfStock
-                        ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                        : isMaxReached
-                        ? 'bg-amber-100 text-amber-800 border border-amber-300 cursor-not-allowed'
-                        : 'bg-[#1f5b70]/10 text-[#1f5b70] hover:bg-[#1f5b70] hover:text-white cursor-pointer'
-                    }`}
-                  >
-                    <ShoppingBag className="w-3.5 h-3.5" />
-                    <span>
-                      {isOutOfStock
-                        ? t('نفدت الكمية', 'Out of stock')
-                        : isMaxReached
-                        ? t('الحد الأقصى', 'Max')
-                        : t('أضف للسلة', 'Add')}
-                    </span>
-                  </button>
-                </div>
-              </div>
+                onAdd={(e) => handleAddToCart(product, 1, e)}
+                onOpenSeller={(e) => handleOpenSellerStore(product.seller.name, e)}
+                onReview={(e) => openProductReview(product, 5, e)}
+                onShare={(e) => handleDirectShareProduct(product, e)}
+                onDelete={canDelete ? (e) => handleDeleteProduct(product, e) : undefined}
+              />
             );
           })}
         </div>
@@ -808,29 +596,29 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
         return (
           <div
             onClick={handleCloseProductModal}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-page/70 p-3 sm:p-4 overflow-y-auto"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl relative border border-slate-100 animate-in zoom-in-95 my-8 max-h-[92vh] overflow-y-auto"
+              className="bg-surface rounded-xl max-w-4xl w-full p-6 sm:p-8 shadow-pop relative border border-line animate-in fade-in my-8 max-h-[92vh] overflow-y-auto"
             >
               <button
                 onClick={handleCloseProductModal}
-                className="sticky top-0 float-end text-slate-400 hover:text-slate-700 p-2 rounded-full hover:bg-slate-100 cursor-pointer z-20 bg-white/90 backdrop-blur-xs shadow-xs"
+                className="sticky top-0 float-end text-ink-3 hover:text-ink-2 p-2 rounded-full hover:bg-raised cursor-pointer z-20 bg-surface"
               >
                 <X className="w-5 h-5" />
               </button>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
-                <div className="sm:col-span-5 aspect-square rounded-2xl overflow-hidden bg-slate-100 shadow-md relative">
+                <div className="sm:col-span-5 aspect-square rounded-lg overflow-hidden bg-raised relative">
                   <img
                     src={currentSelectedProduct.image}
                     alt={currentSelectedProduct.title}
                     className={`w-full h-full object-cover ${isModalOutOfStock ? 'grayscale opacity-75' : ''}`}
                   />
                   {isModalOutOfStock && (
-                    <div className="absolute inset-0 bg-slate-950/45 flex items-center justify-center">
-                      <span className="bg-rose-600 text-white text-sm font-black px-4 py-1.5 rounded-full shadow-lg">
+                    <div className="absolute inset-0 bg-page/70 flex items-center justify-center">
+                      <span className="bg-bad text-ink text-sm font-semibold px-4 py-1.5 rounded-md">
                         {t('نفدت الكمية', 'Out of Stock')}
                       </span>
                     </div>
@@ -839,18 +627,18 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
 
                 <div className="sm:col-span-7 space-y-4">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs bg-[#1f5b70]/10 text-[#1f5b70] font-bold px-2.5 py-1 rounded-md">
+                    <span className="text-xs bg-raised text-ink font-medium px-2.5 py-1 rounded-md">
                       {translateCategory(currentSelectedProduct.category)}
                     </span>
-                    <span className="text-xs text-slate-500 flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-slate-400" />
+                    <span className="text-xs text-ink-3 flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-ink-3" />
                       {currentSelectedProduct.governorate}
                     </span>
                     <span
-                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                      className={`text-xs font-medium px-2.5 py-0.5 rounded-md ${
                         isModalOutOfStock
-                          ? 'bg-rose-50 text-rose-600 border border-rose-200'
-                          : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          ? 'bg-raised text-bad border border-line'
+                          : 'bg-raised text-good border border-line'
                       }`}
                     >
                       {isModalOutOfStock
@@ -859,11 +647,11 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                     </span>
                   </div>
 
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-ink leading-snug">
                     {currentSelectedProduct.title}
                   </h2>
 
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-ink-2 leading-relaxed">
                     {currentSelectedProduct.description}
                   </p>
 
@@ -871,29 +659,29 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                   <button
                     type="button"
                     onClick={() => handleOpenSellerStore(currentSelectedProduct.seller.name)}
-                    className="w-full p-3.5 bg-[#f4f8fa] hover:bg-[#153e4d]/10 rounded-xl border border-[#1f5b70]/25 flex items-center justify-between transition cursor-pointer"
+                    className="w-full p-3.5 bg-raised hover:bg-hover rounded-lg border border-line flex items-center justify-between transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2">
-                      <Award className="w-4 h-4 text-[#c59b5f]" />
-                      <span className="text-xs font-bold text-[#153e4d] underline">
+                      <Award className="w-4 h-4 text-gold" />
+                      <span className="text-xs font-medium text-ink underline">
                         {t(
                           `متجر: ${currentSelectedProduct.seller.name}`,
                           `Store: ${currentSelectedProduct.seller.name}`
                         )}
                       </span>
                     </div>
-                    <span className="text-xs font-bold text-amber-700 flex items-center gap-1">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                    <span className="text-xs font-medium text-gold flex items-center gap-1">
+                      <Star className="w-3.5 h-3.5 fill-gold text-gold" />
                       {getProductRating(currentSelectedProduct, ratingsMap).avg}
                     </span>
                   </button>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                     <div>
-                      <div className="text-xs text-slate-400">{t('السعر الإجمالي', 'Total Price')}</div>
-                      <div className="text-2xl font-black text-slate-900 font-mono">
+                      <div className="text-xs text-ink-3">{t('السعر الإجمالي', 'Total Price')}</div>
+                      <div className="text-2xl font-semibold text-ink tabular-nums">
                         {(currentSelectedProduct.price * detailQuantity).toFixed(3)}{' '}
-                        <span className="text-xs font-sans font-bold text-slate-500">{currencyLabel}</span>
+                        <span className="text-xs font-sans font-medium text-ink-3">{currencyLabel}</span>
                       </div>
                     </div>
 
@@ -901,29 +689,29 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                       <button
                         type="button"
                         onClick={(e) => handleDirectShareProduct(currentSelectedProduct, e)}
-                        className="p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer"
+                        className="p-3 rounded-lg border border-line bg-raised hover:bg-hover text-ink-2 cursor-pointer"
                         title={t('مشاركة رابط المنتج', 'Share product link')}
                       >
-                        <Share2 className="w-4 h-4 text-[#c59b5f]" />
+                        <Share2 className="w-4 h-4 text-gold" />
                       </button>
 
                       {!isModalOutOfStock && remainingAddable > 0 && (
-                        <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 px-2 py-1">
+                        <div className="flex items-center border border-line rounded-lg bg-raised px-2 py-1">
                           <button
                             type="button"
                             onClick={() => setDetailQuantity(Math.max(1, detailQuantity - 1))}
-                            className="px-2 text-slate-600 font-bold hover:text-slate-900 cursor-pointer"
+                            className="px-2 text-ink-2 font-medium hover:text-ink cursor-pointer"
                           >
                             -
                           </button>
-                          <span className="px-3 font-bold text-sm text-slate-800">{detailQuantity}</span>
+                          <span className="px-3 font-medium text-sm text-ink">{detailQuantity}</span>
                           <button
                             type="button"
                             disabled={detailQuantity >= remainingAddable}
                             onClick={() =>
                               setDetailQuantity(Math.min(remainingAddable, detailQuantity + 1))
                             }
-                            className="px-2 text-slate-600 font-bold hover:text-slate-900 disabled:opacity-40 cursor-pointer"
+                            className="px-2 text-ink-2 font-medium hover:text-ink disabled:opacity-40 cursor-pointer"
                           >
                             +
                           </button>
@@ -937,9 +725,9 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                           handleAddToCart(currentSelectedProduct, detailQuantity);
                           handleCloseProductModal();
                         }}
-                        className="px-5 py-3 bg-[#153e4d] hover:bg-[#1f5b70] disabled:bg-slate-300 disabled:text-slate-500 text-[#e9cca0] border border-[#c59b5f]/40 rounded-xl font-bold text-sm shadow-md transition-colors flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+                        className="px-5 py-3 disabled:bg-raised disabled:text-ink-3 rounded-lg font-medium text-sm transition-colors flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed bg-gold text-on-gold hover:bg-gold-hover"
                       >
-                        <ShoppingBag className="w-4 h-4 text-[#c59b5f]" />
+                        <ShoppingBag className="w-4 h-4 text-gold" />
                         <span>
                           {isModalOutOfStock
                             ? t('نفدت الكمية', 'Out of stock')

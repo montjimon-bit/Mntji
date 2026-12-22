@@ -646,7 +646,7 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
             className="px-2.5 py-1 bg-[#c59b5f]/15 hover:bg-[#c59b5f]/25 text-[#735323] font-bold text-xs rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5 text-[#c59b5f]" />
-            <span>تصفح سوق المنتجات الوطنية 🛍️</span>
+            <span>تصفّح السوق 🛍️</span>
           </button>
         )}
         {hasCourses && (

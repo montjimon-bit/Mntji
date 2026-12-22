@@ -282,4 +282,4 @@ export const AwniPrototypeView: React.FC = () => {
       `}</style>
     </div>
   );
-};
+};
