@@ -2,46 +2,154 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ألوان منتجي: كل صفحات العميل تأخذ ألوانها من هنا */
 :root {
-  --color-primary: #1f5b70;
-  --color-primary-dark: #153e4d;
-  --color-secondary: #c59b5f;
-  --color-secondary-light: #dfba83;
-  --color-teal-accent: #2d7994;
-  --color-sand-bg: #f8fafb;
+  --m-page: #f6f5f1;
+  --m-surface: #ffffff;
+  --m-raised: #eceeeb;
+  --m-hover: #dfe3df;
+  --m-line: rgb(16 38 47 / 0.14);
+  --m-ink: #10262f;
+  --m-ink-2: #405660;
+  --m-ink-3: #5a6d75;
+  --m-gold: #80591f;
+  --m-gold-hover: #69481a;
+  --m-on-gold: #ffffff;
+  --m-good: #1c6b48;
+  --m-bad: #b3342d;
+  --logo-main: #1f5b70;
+  --logo-cut: #ffffff;
+}
+
+html.dark {
+  --m-page: #081a22;
+  --m-surface: #0e2530;
+  --m-raised: #163340;
+  --m-hover: #1f4252;
+  --m-line: rgb(226 238 242 / 0.13);
+  --m-ink: #eef2f1;
+  --m-ink-2: #b9c7cc;
+  --m-ink-3: #93a6ae;
+  --m-gold: #d9b57c;
+  --m-gold-hover: #e6c793;
+  --m-on-gold: #1a1307;
+  --m-good: #7fcfa6;
+  --m-bad: #f39c93;
+  --logo-main: #dfe9ec;
+  --logo-cut: #0e2530;
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'Newsreader', 'Noto Naskh Arabic', serif;
+  --color-page: var(--m-page);
+  --color-surface: var(--m-surface);
+  --color-raised: var(--m-raised);
+  --color-hover: var(--m-hover);
+  --color-line: var(--m-line);
+  --color-ink: var(--m-ink);
+  --color-ink-2: var(--m-ink-2);
+  --color-ink-3: var(--m-ink-3);
+  --color-gold: var(--m-gold);
+  --color-gold-hover: var(--m-gold-hover);
+  --color-on-gold: var(--m-on-gold);
+  --color-good: var(--m-good);
+  --color-bad: var(--m-bad);
+  --shadow-pop: 0 24px 60px -20px rgb(0 0 0 / 0.55);
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
-  font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
   text-align: start;
-  background-color: #f8fafb;
-  color: #1e293b;
-  overflow-x: hidden;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  background-color: var(--m-page);
+  color: var(--m-ink);
 }
 
-html.dark body {
-  background-color: #0b1922;
-  color: #f1f5f9;
+/* العربية أصغر بصرياً من اللاتينية، فنكبّر النصوص الصغيرة في صفحات العميل */
+.shop {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.6;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.7;
 }
 
-/* Custom scrollbars */
+.shop input:is([type='checkbox'], [type='radio']) {
+  accent-color: var(--m-gold);
+}
+
+.shop :is(.bg-gold, .bg-good),
+.shop :is(.bg-gold, .bg-good) * {
+  color: var(--m-on-gold);
+}
+
+.shop .bg-gold .fill-gold {
+  fill: currentColor;
+}
+
+.shop :is(h1, h2) {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--m-gold);
+  outline-offset: 2px;
+}
+
+[dir='ltr'] .shop :is(h1, h2) {
+  line-height: 1.15;
+}
+
+/* شريط معيّنات منسوج، مستوحى من حزام الخنجر */
+.weave {
+  height: 10px;
+  background-color: var(--m-gold);
+  opacity: 0.55;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 .5h20M0 9.5h20M10 2l4 3-4 3-4-3zM0 3.5 2 5 0 6.5M20 3.5 18 5l2 1.5' fill='none' stroke='%23000'/%3E%3C/svg%3E") repeat-x center;
+}
+
+/* صورة الواجهة تذوب في الخلفية بدل صندوق منفصل */
+.hero-photo {
+  mask-image: linear-gradient(to top, transparent, #000 35%);
+}
+@media (width >= 48rem) {
+  .hero-photo {
+    mask-image: linear-gradient(to left, transparent, #000 45%);
+  }
+  [dir='ltr'] .hero-photo {
+    mask-image: linear-gradient(to right, transparent, #000 45%);
+  }
+}
+html.dark .hero-photo img {
+  filter: brightness(0.78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-html.dark ::-webkit-scrollbar-track {
-  background: #0f2733;
+  background: var(--m-page);
 }
 ::-webkit-scrollbar-thumb {
-  background: #c59b5f;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #1f5b70;
+  background: var(--m-hover);
 }
 html {
   scroll-behavior: smooth;
@@ -68,6 +176,8 @@ html.dark {
 
   :is(.text-slate-900, .text-slate-800):not([class*="dark:text-"]) { color: #f1f5f9; }
   :is(.text-slate-700, .text-slate-600):not([class*="dark:text-"]) { color: #cbd5e1; }
+  :is(.bg-purple-50, .bg-blue-50, .bg-indigo-50):not([class*="dark:bg-"]) { background-color: #234351; }
+  :is(.text-purple-600, .text-purple-700, .text-blue-600, .text-blue-700, .text-indigo-600):not([class*="dark:text-"]) { color: #cbd5e1; }
   .text-slate-500:not([class*="dark:text-"]) { color: #a3b3c2; }
   :is(.text-\[\#153e4d\], .text-\[\#1f5b70\], .text-\[\#122e3a\]):not([class*="dark:text-"]) { color: #dfba83; }
   :is(.text-\[\#008450\], .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950):not([class*="dark:text-"]) { color: #6ee7b7; }

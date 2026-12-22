@@ -40,23 +40,23 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 text-right font-sans" dir="rtl">
-          <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl space-y-6 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto shadow-sm">
+        <div className="min-h-screen bg-page flex items-center justify-center p-4 text-right font-sans" dir="rtl">
+          <div className="max-w-md w-full bg-surface rounded-xl p-8 border border-line space-y-6 text-center">
+            <div className="w-16 h-16 rounded-lg bg-raised text-gold flex items-center justify-center mx-auto">
               <ShieldAlert className="w-8 h-8" />
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900">
+              <h1 className="text-xl sm:text-2xl font-semibold text-ink">
                 حدث خطأ غير متوقع في الصفحة
               </h1>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
                 نعتذر عن هذا الخطأ التقني. المنظومة تعمل بأمان وتم حماية بياناتك المحفوظة. يرجى تجربة إعادة التحميل أو العودة للرئيسية.
               </p>
             </div>
 
             {this.state.error?.message && (
-              <div className="bg-slate-100 p-3 rounded-xl text-left font-mono text-[11px] text-slate-600 truncate border border-slate-200" dir="ltr">
+              <div className="bg-raised p-3 rounded-lg text-left tabular-nums text-xs text-ink-2 truncate border border-line" dir="ltr">
                 {this.state.error.message}
               </div>
             )}
@@ -65,7 +65,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="w-full sm:flex-1 py-3 bg-[#153e4d] hover:bg-[#122e3a] text-[#e9cca0] font-black rounded-xl text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                className="w-full sm:flex-1 py-3 font-semibold rounded-lg text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>إعادة تحميل الصفحة</span>
@@ -74,7 +74,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleGoHome}
-                className="w-full sm:flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer border border-slate-200"
+                className="w-full sm:flex-1 py-3 bg-raised hover:bg-hover text-ink-2 font-medium rounded-lg text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer border border-line"
               >
                 <Home className="w-4 h-4" />
                 <span>العودة للرئيسية</span>

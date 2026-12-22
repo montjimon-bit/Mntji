@@ -3,16 +3,10 @@ import {
   X,
   Star,
   CheckCircle2,
-  Briefcase,
   Users,
   Award,
-  Sparkles,
-  TrendingUp,
   ThumbsUp,
   Filter,
-  ShieldCheck,
-  Building2,
-  Calendar,
 } from 'lucide-react';
 import {
   ProjectRating,
@@ -148,58 +142,58 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl relative border border-slate-200 overflow-hidden animate-in zoom-in-95 my-auto max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-page/70 p-3 sm:p-5 overflow-y-auto">
+      <div className="bg-surface rounded-xl max-w-2xl w-full shadow-pop relative border border-line overflow-hidden animate-in fade-in my-auto max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#122e3a] via-[#153e4d] to-[#1f5b70] p-5 sm:p-6 text-white relative">
+        <div className="p-5 sm:p-6 text-ink relative bg-surface">
           <button
             type="button"
             onClick={onClose}
-            className="absolute end-4 top-4 text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+            className="absolute end-4 top-4 text-ink hover:text-ink p-2 rounded-full hover:bg-raised transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="flex items-center gap-2 text-xs font-bold text-[#e9cca0] mb-1">
+          <div className="flex items-center gap-2 text-xs font-medium text-gold mb-1">
             <Award className="w-4 h-4" />
-            <span>منظومة تقييم المشاريع العمانية المعتمدة</span>
+            <span>تقييم المشاريع</span>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-black text-white">{project.companyName}</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold text-ink">{project.companyName}</h2>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-200 mt-2">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-ink-2 mt-2">
             <span>
-              المؤسس: <strong className="text-white">{project.founder}</strong>
+              المؤسس: <strong className="text-ink">{project.founder}</strong>
             </span>
             <span>•</span>
-            <span className="bg-white/10 px-2 py-0.5 rounded-md font-semibold">{project.sector}</span>
+            <span className="bg-raised px-2 py-0.5 rounded-md font-medium">{project.sector}</span>
             <span>•</span>
             <span>{project.governorate}</span>
           </div>
 
           {stats && (
-            <div className="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="mt-4 pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2">
-                <span className="text-2xl font-black text-amber-300 font-mono">
+                <span className="text-2xl font-semibold text-gold tabular-nums">
                   {stats.averageRating.toFixed(1)}
                 </span>
-                <div className="flex items-center gap-0.5 text-amber-400">
+                <div className="flex items-center gap-0.5 text-gold">
                   {[1, 2, 3, 4, 5].map((s) => (
                     <Star
                       key={s}
                       className={`w-3.5 h-3.5 ${
                         stats.averageRating >= s
-                          ? 'fill-amber-400 text-amber-400'
-                          : 'fill-white/20 text-white/40'
+                          ? 'fill-gold text-gold'
+                          : 'fill-ink text-ink'
                       }`}
                     />
                   ))}
                 </div>
-                <span className="text-white/80 font-bold">({stats.totalRatings} تقييم مسجل)</span>
+                <span className="text-ink font-medium">({stats.totalRatings} تقييم مسجل)</span>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-lg font-bold">
+                <span className="bg-raised text-good border border-line px-2.5 py-1 rounded-lg font-medium">
                   {stats.recommendationRate}% يوصون بالاستثمار
                 </span>
               </div>
@@ -208,30 +202,30 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex border-b border-slate-200 bg-slate-50 px-4 pt-2">
+        <div className="flex border-b border-line bg-raised px-4 pt-2">
           <button
             type="button"
             onClick={() => setActiveTab('submit')}
-            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+            className={`py-3 px-4 font-medium text-xs sm:text-sm border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
               activeTab === 'submit'
-                ? 'border-emerald-600 text-emerald-800 bg-white rounded-t-xl shadow-2xs font-black'
-                : 'border-transparent text-slate-500 hover:text-slate-900'
+                ? 'border-line text-good bg-surface rounded-t-lg font-semibold'
+                : 'border-transparent text-ink-3 hover:text-ink'
             }`}
           >
-            <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+            <Star className="w-4 h-4 fill-gold text-gold" />
             <span>إضافة تقييم مستثمر / زائر</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('list')}
-            className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+            className={`py-3 px-4 font-medium text-xs sm:text-sm border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
               activeTab === 'list'
-                ? 'border-emerald-600 text-emerald-800 bg-white rounded-t-xl shadow-2xs font-black'
-                : 'border-transparent text-slate-500 hover:text-slate-900'
+                ? 'border-line text-good bg-surface rounded-t-lg font-semibold'
+                : 'border-transparent text-ink-3 hover:text-ink'
             }`}
           >
-            <Users className="w-4 h-4 text-slate-600" />
+            <Users className="w-4 h-4 text-ink-2" />
             <span>استعراض كافة التقييمات ({ratings.length})</span>
           </button>
         </div>
@@ -243,50 +237,50 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
             <div>
               {isSubmittedSuccess ? (
                 <div className="text-center py-12 space-y-4 animate-in fade-in">
-                  <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto shadow-md">
+                  <div className="w-16 h-16 rounded-full bg-raised text-good flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-10 h-10" />
                   </div>
-                  <h3 className="text-2xl font-black text-slate-900">
-                    تم استلام تقييمك للمشروع بنجاح!
+                  <h3 className="text-2xl font-semibold text-ink">
+                    تم استلام تقييمك للمشروع بنجاح
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-                    شكراً لمساهمتك القيمة في دعم المشاريع الوطنية العمانية ورفد مجتمع المستثمرين والزوار بآراء دقيقة وموثوقة.
+                  <p className="text-xs sm:text-sm text-ink-2 max-w-md mx-auto">
+                    شكراً لك، تقييمك يساعد أصحاب المشاريع والزوار.
                   </p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
                   {/* Evaluator Role Selector */}
                   <div className="space-y-2">
-                    <label className="block text-xs font-black text-slate-800">
+                    <label className="block text-xs font-semibold text-ink">
                       صفتك في التقييم: *
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {[
-                        { id: 'investor', label: 'مستثمر 💼', desc: 'صناديق ومستثمرون' },
-                        { id: 'visitor', label: 'زائر / مهتم 👁️', desc: 'مستهلك ومتذوق' },
-                        { id: 'business_partner', label: 'شريك أعمال 🤝', desc: 'موزعون وتجار' },
-                        { id: 'expert', label: 'خبير اقتصادي 🎓', desc: 'مستشار وريادة' },
+                        { id: 'investor', label: 'مستثمر', desc: 'صناديق ومستثمرون' },
+                        { id: 'visitor', label: 'زائر / مهتم', desc: 'مستهلك ومتذوق' },
+                        { id: 'business_partner', label: 'شريك أعمال', desc: 'موزعون وتجار' },
+                        { id: 'expert', label: 'خبير اقتصادي', desc: 'مستشار وريادة' },
                       ].map((item) => (
                         <button
                           key={item.id}
                           type="button"
                           onClick={() => setEvaluatorRole(item.id as EvaluatorRole)}
-                          className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
+                          className={`p-2.5 rounded-lg border text-center transition-colors cursor-pointer ${
                             evaluatorRole === item.id
-                              ? 'bg-emerald-50/90 border-emerald-500 text-emerald-950 font-black shadow-xs ring-1 ring-emerald-500'
-                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                              ? 'bg-raised border-line text-good font-semibold ring-1 ring-gold'
+                              : 'bg-surface border-line text-ink-2 hover:bg-raised'
                           }`}
                         >
-                          <div className="text-xs font-bold">{item.label}</div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">{item.desc}</div>
+                          <div className="text-xs font-medium">{item.label}</div>
+                          <div className="text-xs text-ink-3 mt-0.5">{item.desc}</div>
                         </button>
                       ))}
                     </div>
                   </div>
 
                   {/* Star Rating Picker */}
-                  <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 text-center space-y-2">
-                    <label className="block text-xs font-black text-amber-950">
+                  <div className="bg-raised border border-line rounded-lg p-4 text-center space-y-2">
+                    <label className="block text-xs font-semibold text-gold">
                       التقييم العام للمشروع (من 1 إلى 5 نجوم): *
                     </label>
                     <div className="flex items-center justify-center gap-2 py-1" dir="ltr">
@@ -300,20 +294,20 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
                             onMouseEnter={() => setHoverRating(starVal)}
                             onMouseLeave={() => setHoverRating(0)}
                             onClick={() => setRating(starVal)}
-                            className="p-1 cursor-pointer transition-transform hover:scale-125 focus:outline-none"
+                            className="p-1 cursor-pointer transition-colors focus:outline-none"
                           >
                             <Star
                               className={`w-7 h-7 sm:w-8 sm:h-8 transition-colors ${
                                 isFilled
-                                  ? 'fill-amber-400 text-amber-400 drop-shadow-sm'
-                                  : 'fill-slate-200 text-slate-300'
+                                  ? 'fill-gold text-gold'
+                                  : 'fill-ink-2 text-ink-2'
                               }`}
                             />
                           </button>
                         );
                       })}
                     </div>
-                    <div className="text-xs font-bold text-amber-900 font-mono">
+                    <div className="text-xs font-medium text-gold tabular-nums">
                       {getRatingLabel(hoverRating || rating)}
                     </div>
                   </div>
@@ -321,7 +315,7 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
                   {/* Name & Organization */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-ink-2 mb-1">
                         اسمك الكريم: *
                       </label>
                       <input
@@ -330,12 +324,12 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
                         value={evaluatorName}
                         onChange={(e) => setEvaluatorName(e.target.value)}
                         placeholder="سالم بن عبدالله الخروصي"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 font-sans"
+                        className="w-full bg-raised border border-line rounded-lg px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-gold font-sans"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-ink-2 mb-1">
                         الجهة أو المؤسسة (اختياري للمستثمرين):
                       </label>
                       <input
@@ -343,33 +337,33 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
                         value={evaluatorOrg}
                         onChange={(e) => setEvaluatorOrg(e.target.value)}
                         placeholder="مستثمر ملائكي / صندوق استثماري"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 font-sans"
+                        className="w-full bg-raised border border-line rounded-lg px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-gold font-sans"
                       />
                     </div>
                   </div>
 
                   {/* Detailed Criteria Scores */}
-                  <div className="space-y-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                  <div className="space-y-3 bg-raised p-3.5 rounded-lg border border-line">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-slate-800">
+                      <span className="text-xs font-semibold text-ink">
                         معايير التقييم المتخصصة (اختياري للمستثمرين والخبراء):
                       </span>
-                      <span className="text-[10px] text-slate-500 font-bold">1 - 5 درجات</span>
+                      <span className="text-xs text-ink-3 font-medium">1 - 5 درجات</span>
                     </div>
 
                     {/* Criteria 1 */}
                     <div className="flex items-center justify-between text-xs gap-3">
-                      <span className="text-slate-700 font-medium">1. الجدوى الاستثمارية والربحية المتوقعة:</span>
+                      <span className="text-ink-2 font-medium">1. الجدوى الاستثمارية والربحية المتوقعة:</span>
                       <div className="flex items-center gap-1" dir="ltr">
                         {[1, 2, 3, 4, 5].map((v) => (
                           <button
                             key={v}
                             type="button"
                             onClick={() => setInvestmentScore(v)}
-                            className={`w-6 h-6 rounded-md font-bold text-[11px] transition-all cursor-pointer ${
+                            className={`w-6 h-6 rounded-md font-medium text-xs transition-colors cursor-pointer ${
                               investmentScore >= v
-                                ? 'bg-amber-400 text-slate-950 font-black'
-                                : 'bg-slate-200 text-slate-500'
+                                ? 'bg-gold text-on-gold font-semibold'
+                                : 'bg-raised text-ink-3'
                             }`}
                           >
                             {v}
@@ -380,17 +374,17 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
 
                     {/* Criteria 2 */}
                     <div className="flex items-center justify-between text-xs gap-3">
-                      <span className="text-slate-700 font-medium">2. الابتكار والقيمة المضافة بالسوق:</span>
+                      <span className="text-ink-2 font-medium">2. الابتكار والقيمة المضافة بالسوق:</span>
                       <div className="flex items-center gap-1" dir="ltr">
                         {[1, 2, 3, 4, 5].map((v) => (
                           <button
                             key={v}
                             type="button"
                             onClick={() => setInnovationScore(v)}
-                            className={`w-6 h-6 rounded-md font-bold text-[11px] transition-all cursor-pointer ${
+                            className={`w-6 h-6 rounded-md font-medium text-xs transition-colors cursor-pointer ${
                               innovationScore >= v
-                                ? 'bg-amber-400 text-slate-950 font-black'
-                                : 'bg-slate-200 text-slate-500'
+                                ? 'bg-gold text-on-gold font-semibold'
+                                : 'bg-raised text-ink-3'
                             }`}
                           >
                             {v}
@@ -401,17 +395,17 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
 
                     {/* Criteria 3 */}
                     <div className="flex items-center justify-between text-xs gap-3">
-                      <span className="text-slate-700 font-medium">3. الجاهزية التشغيلية والتوسع التجاري:</span>
+                      <span className="text-ink-2 font-medium">3. الجاهزية التشغيلية والتوسع التجاري:</span>
                       <div className="flex items-center gap-1" dir="ltr">
                         {[1, 2, 3, 4, 5].map((v) => (
                           <button
                             key={v}
                             type="button"
                             onClick={() => setMarketScore(v)}
-                            className={`w-6 h-6 rounded-md font-bold text-[11px] transition-all cursor-pointer ${
+                            className={`w-6 h-6 rounded-md font-medium text-xs transition-colors cursor-pointer ${
                               marketScore >= v
-                                ? 'bg-amber-400 text-slate-950 font-black'
-                                : 'bg-slate-200 text-slate-500'
+                                ? 'bg-gold text-on-gold font-semibold'
+                                : 'bg-raised text-ink-3'
                             }`}
                           >
                             {v}
@@ -423,7 +417,7 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
 
                   {/* Comment */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-medium text-ink-2 mb-1">
                       ملاحظات وتوصيات التقييم: *
                     </label>
                     <textarea
@@ -432,20 +426,20 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       placeholder="شاركنا تحليلك لنقاط قوة المشروع، جودة المنتجات، والفرص الاستثمارية التي تراها في السوق..."
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-emerald-500 leading-relaxed font-sans"
+                      className="w-full bg-raised border border-line rounded-lg px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-gold leading-relaxed font-sans"
                     />
                   </div>
 
                   {/* Recommendation Checkbox */}
-                  <label className="flex items-center gap-2 cursor-pointer bg-emerald-50/60 p-3 rounded-xl border border-emerald-200/70 text-xs">
+                  <label className="flex items-center gap-2 cursor-pointer bg-raised p-3 rounded-lg border border-line text-xs">
                     <input
                       type="checkbox"
                       checked={recommendToInvestors}
                       onChange={(e) => setRecommendToInvestors(e.target.checked)}
-                      className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500"
+                      className="w-4 h-4 rounded text-good focus:ring-gold"
                     />
-                    <span className="font-bold text-emerald-950">
-                      أوصي المستثمرين ورواد الأعمال والجهات التمويلية بدعم هذا المشروع 💼
+                    <span className="font-medium text-good">
+                      أوصي المستثمرين ورواد الأعمال والجهات التمويلية بدعم هذا المشروع
                     </span>
                   </label>
 
@@ -453,9 +447,9 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3 bg-[#008450] hover:bg-[#00683f] text-white font-black rounded-xl text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="w-full py-3 font-semibold rounded-lg text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 bg-gold text-on-gold hover:bg-gold-hover"
                   >
-                    <Star className="w-4 h-4 fill-white" />
+                    <Star className="w-4 h-4 fill-ink" />
                     <span>{isSubmitting ? 'جاري إرسال التقييم...' : 'اعتماد ونشر تقييم المشروع'}</span>
                   </button>
                 </form>
@@ -467,9 +461,9 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
           {activeTab === 'list' && (
             <div className="space-y-5">
               {/* Filter Row */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                <div className="flex items-center gap-1.5 text-xs text-slate-600 font-bold">
-                  <Filter className="w-3.5 h-3.5 text-slate-400" />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                <div className="flex items-center gap-1.5 text-xs text-ink-2 font-medium">
+                  <Filter className="w-3.5 h-3.5 text-ink-3" />
                   <span>تصفية التقييمات:</span>
                 </div>
 
@@ -477,10 +471,10 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setFilterRole('all')}
-                    className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
                       filterRole === 'all'
-                        ? 'bg-slate-900 text-white shadow-2xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-surface text-ink'
+                        : 'bg-raised text-ink-2 hover:bg-hover'
                     }`}
                   >
                     الكل ({ratings.length})
@@ -488,69 +482,69 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setFilterRole('investor')}
-                    className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
                       filterRole === 'investor'
-                        ? 'bg-amber-500 text-slate-950 shadow-2xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-gold text-on-gold'
+                        : 'bg-raised text-ink-2 hover:bg-hover'
                     }`}
                   >
-                    المستثمرون 💼
+                    المستثمرون
                   </button>
                   <button
                     type="button"
                     onClick={() => setFilterRole('visitor')}
-                    className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
                       filterRole === 'visitor'
-                        ? 'bg-emerald-600 text-white shadow-2xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-good text-ink'
+                        : 'bg-raised text-ink-2 hover:bg-hover'
                     }`}
                   >
-                    الزوار 👁️
+                    الزوار
                   </button>
                 </div>
               </div>
 
               {/* Reviews List */}
               {filteredRatings.length === 0 ? (
-                <div className="text-center py-10 space-y-2 bg-slate-50 rounded-2xl border border-slate-200">
-                  <Star className="w-10 h-10 text-slate-300 mx-auto" />
-                  <p className="text-xs text-slate-500 font-bold">لا توجد تقييمات مطابقة لهذا الفلتر بعد.</p>
+                <div className="text-center py-10 space-y-2 bg-raised rounded-lg border border-line">
+                  <Star className="w-10 h-10 text-ink-2 mx-auto" />
+                  <p className="text-xs text-ink-3 font-medium">لا توجد تقييمات مطابقة لهذا الفلتر بعد.</p>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {filteredRatings.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-slate-50 hover:bg-white rounded-2xl p-4 border border-slate-200/80 transition-all space-y-2.5 shadow-2xs"
+                      className="bg-raised hover:bg-surface rounded-lg p-4 border border-line transition-colors space-y-2.5"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/60 pb-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-black text-slate-900 text-xs sm:text-sm">
+                            <span className="font-semibold text-ink text-xs sm:text-sm">
                               {item.evaluatorName}
                             </span>
                             <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                              className={`text-xs font-medium px-2 py-0.5 rounded-md border ${
                                 item.evaluatorRole === 'investor'
-                                  ? 'bg-amber-100 text-amber-900 border-amber-300/60'
+                                  ? 'bg-raised text-gold border-line'
                                   : item.evaluatorRole === 'expert'
-                                  ? 'bg-indigo-100 text-indigo-900 border-indigo-300/60'
+                                  ? 'bg-raised text-ink-2 border-line'
                                   : item.evaluatorRole === 'business_partner'
-                                  ? 'bg-blue-100 text-blue-900 border-blue-300/60'
-                                  : 'bg-emerald-100 text-emerald-900 border-emerald-300/60'
+                                  ? 'bg-raised text-ink-2 border-line'
+                                  : 'bg-raised text-good border-line'
                               }`}
                             >
                               {item.evaluatorRole === 'investor'
-                                ? 'مستثمر معتمد 💼'
+                                ? 'مستثمر'
                                 : item.evaluatorRole === 'expert'
-                                ? 'خبير اقتصادي 🎓'
+                                ? 'خبير اقتصادي'
                                 : item.evaluatorRole === 'business_partner'
-                                ? 'شريك أعمال 🤝'
-                                : 'زائر المنصة 👁️'}
+                                ? 'شريك أعمال'
+                                : 'زائر المنصة'}
                             </span>
                           </div>
                           {item.evaluatorOrganization && (
-                            <div className="text-[11px] text-slate-500 font-semibold mt-0.5">
+                            <div className="text-xs text-ink-3 font-medium mt-0.5">
                               {item.evaluatorOrganization}
                             </div>
                           )}
@@ -558,33 +552,33 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
 
                         {/* Stars and Date */}
                         <div className="flex items-center gap-2">
-                          <div className="flex items-center gap-0.5 text-amber-400" dir="ltr">
+                          <div className="flex items-center gap-0.5 text-gold" dir="ltr">
                             {[1, 2, 3, 4, 5].map((s) => (
                               <Star
                                 key={s}
                                 className={`w-3.5 h-3.5 ${
                                   item.rating >= s
-                                    ? 'fill-amber-400 text-amber-400'
-                                    : 'fill-slate-200 text-slate-200'
+                                    ? 'fill-gold text-gold'
+                                    : 'fill-ink-2 text-ink-2'
                                 }`}
                               />
                             ))}
                           </div>
-                          <span className="text-[10px] text-slate-400">
+                          <span className="text-xs text-ink-3">
                             {new Date(item.createdAt).toLocaleDateString('ar-OM')}
                           </span>
                         </div>
                       </div>
 
-                      <p className="text-xs text-slate-700 leading-relaxed font-sans">
+                      <p className="text-xs text-ink-2 leading-relaxed font-sans">
                         {item.comment}
                       </p>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/50 text-[11px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line text-xs">
                         <div className="flex items-center gap-2">
                           {item.recommendToInvestors && (
-                            <span className="text-emerald-700 font-bold flex items-center gap-1">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                            <span className="text-good font-medium flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-good" />
                               <span>يوصي بالاستثمار</span>
                             </span>
                           )}
@@ -593,7 +587,7 @@ export const ProjectRatingModal: React.FC<ProjectRatingModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleHelpful(item.id)}
-                          className="flex items-center gap-1 text-slate-500 hover:text-emerald-700 font-bold transition-colors cursor-pointer bg-white border border-slate-200 px-2 py-0.5 rounded-md hover:border-emerald-300"
+                          className="flex items-center gap-1 text-ink-3 hover:text-good font-medium transition-colors cursor-pointer bg-surface border border-line px-2 py-0.5 rounded-md hover:border-line"
                         >
                           <ThumbsUp className="w-3 h-3" />
                           <span>مفيد ({item.helpfulCount || 0})</span>

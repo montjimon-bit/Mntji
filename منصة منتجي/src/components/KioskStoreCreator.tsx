@@ -105,7 +105,7 @@ export const KioskStoreCreator: React.FC<KioskStoreCreatorProps> = ({ onBack, on
         productTitle: `ابتكار ${ownerName.trim()}`,
         category: 'تقنية وابتكار',
         priceOMR: '15.000',
-        description: `منتج ابتكاري واعد تم تصميمه بواسطة ${ownerName.trim()} عبر منصة مُنتجي الوطنية.`,
+        description: `منتج ابتكاري واعد تم تصميمه بواسطة ${ownerName.trim()} عبر منصة مُنتجي.`,
         storeSuggestedName: `متجر ${ownerName.trim()}`,
       };
 
@@ -429,4 +429,4 @@ export const KioskStoreCreator: React.FC<KioskStoreCreatorProps> = ({ onBack, on
       </div>
     </div>
   );
-};
+};

@@ -66,7 +66,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         },
         {
           id: 'marketplace.html',
-          label: t('سوق المنتجات', 'Market'),
+          label: t('السوق', 'Market'),
           icon: ShoppingBag,
           active: normalized.includes('marketplace'),
         },
@@ -86,7 +86,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       ];
 
   return (
-    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0d232d]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-2 py-1.5 print:hidden">
+    <nav className="shop md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-line px-2 py-1.5 print:hidden">
       <div className="grid grid-cols-5 items-center gap-1 max-w-md mx-auto">
         {navItems.map((item) => {
           const IconComponent = item.icon;
@@ -95,25 +95,25 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all cursor-pointer ${
+              className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-lg transition-colors cursor-pointer ${
                 item.active
-                  ? 'bg-[#153e4d] text-[#e9cca0] font-bold shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-raised text-gold font-medium'
+                  : 'text-ink-2 hover:bg-raised'
               }`}
             >
               <div className="relative">
                 <IconComponent
                   className={`w-5 h-5 ${
-                    item.active ? 'text-[#c59b5f]' : 'text-slate-500 dark:text-slate-400'
+                    item.active ? 'text-gold' : 'text-ink-3'
                   }`}
                 />
                 {item.badge && item.badge > 0 ? (
-                  <span className="absolute -top-1.5 -end-2 bg-[#c59b5f] text-slate-950 text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1.5 -end-2 bg-gold text-on-gold text-xs font-semibold w-4 h-4 rounded-full flex items-center justify-center">
                     {item.badge}
                   </span>
                 ) : null}
               </div>
-              <span className="text-[10px] mt-1 truncate max-w-full leading-none">
+              <span className="text-xs mt-1 truncate max-w-full leading-none">
                 {item.label}
               </span>
             </button>
@@ -124,10 +124,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         <button
           type="button"
           onClick={onOpenHub}
-          className="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+          className="flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-ink-2 hover:bg-raised transition-colors cursor-pointer"
         >
-          <LayoutGrid className="w-5 h-5 text-[#1f5b70] dark:text-[#dfba83]" />
-          <span className="text-[10px] mt-1 truncate max-w-full leading-none">
+          <LayoutGrid className="w-5 h-5 text-ink" />
+          <span className="text-xs mt-1 truncate max-w-full leading-none">
             {t('المزيد', 'More')}
           </span>
         </button>

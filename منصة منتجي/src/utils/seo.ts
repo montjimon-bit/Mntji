@@ -8,7 +8,7 @@ export function updateProductSEO(product: Product) {
   if (typeof document === 'undefined') return;
 
   const pageTitle = `${product.title} (${product.price.toFixed(3)} ر.ع.) - منصة مُنتجي`;
-  const pageDescription = `اطلب ${product.title} مباشرة من ${product.seller.name} في ${product.governorate}. منتج عماني معتمد من منصة مُنتجي مع توصيل لكافة المحافظات والدفع الإلكتروني.`;
+  const pageDescription = `اطلب ${product.title} مباشرة من ${product.seller.name} في ${product.governorate}. منتج عماني على منصة مُنتجي مع توصيل لكافة المحافظات والدفع الإلكتروني.`;
   const pageUrl = window.location.href.split('#')[0] + `#product-${product.id}`;
 
   document.title = pageTitle;
@@ -41,11 +41,11 @@ export function updateProductSEO(product: Product) {
  */
 export function getWhatsAppShareUrl(product: Product): string {
   const url = window.location.href.split('#')[0] + `#product-${product.id}`;
-  const message = `✨ *${product.title}* 🇴🇲\n\n` +
-    `🏷️ *السعر:* ${product.price.toFixed(3)} ريال عماني\n` +
-    `📍 *المصدر:* ${product.governorate} (${product.seller.name})\n` +
-    `📦 *التوصيل:* متاح لكافة محافظات سلطنة عُمان الـ 11.\n\n` +
-    `🔗 *رابط الطلب المباشر عبر منصة مُنتجي:*\n${url}`;
+  const message = ` *${product.title}*\n\n` +
+    ` *السعر:* ${product.price.toFixed(3)} ريال عماني\n` +
+    ` *المصدر:* ${product.governorate} (${product.seller.name})\n` +
+    ` *التوصيل:* متاح لكافة محافظات سلطنة عُمان الـ 11.\n\n` +
+    ` *رابط الطلب المباشر عبر منصة مُنتجي:*\n${url}`;
 
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
@@ -55,6 +55,6 @@ export function getWhatsAppShareUrl(product: Product): string {
  */
 export function getTwitterShareUrl(product: Product): string {
   const url = window.location.href.split('#')[0] + `#product-${product.id}`;
-  const text = `تسوّق "${product.title}" من خيرات سلطنة عُمان عبر منصة مُنتجي الوطنية 🇴🇲✨`;
+  const text = `تسوّق "${product.title}" من خيرات سلطنة عُمان عبر منصة مُنتجي`;
   return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&hashtags=صنع_في_عمان,منصة_منتجي,رواد_الاعمال`;
 }

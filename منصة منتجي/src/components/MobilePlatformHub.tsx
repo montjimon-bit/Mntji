@@ -70,22 +70,22 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 lg:hidden flex flex-col justify-end bg-slate-950/70 backdrop-blur-xs animate-in fade-in">
+    <div className="shop fixed inset-0 z-50 md:hidden flex flex-col justify-end bg-page/70 animate-in fade-in">
       {/* خلفية للإغلاق */}
       <div className="flex-1" onClick={onClose} />
 
       {/* جسم القائمة المنبثقة */}
-      <div className="bg-white dark:bg-[#0d232d] rounded-t-3xl border-t border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto p-5 space-y-5 shadow-2xl">
+      <div className="bg-surface rounded-t-xl border-t border-line max-h-[85vh] overflow-y-auto p-5 space-y-5 shadow-pop">
         {/* رأس القائمة */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-line">
           <div className="flex items-center gap-2.5">
             <MontajiLogo size={34} />
             <div>
-              <h3 className="font-black text-base text-[#153e4d] dark:text-white">
+              <h3 className="font-semibold text-base text-ink">
                 {t('منصة مُنتَجي', 'Montaji Platform')}
               </h3>
-              <span className="text-[11px] text-[#c59b5f] font-bold">
-                {t('القائمة الشاملة للجوال', 'Mobile Navigation')}
+              <span className="text-xs text-gold font-medium">
+                {t('القائمة', 'Mobile Navigation')}
               </span>
             </div>
           </div>
@@ -95,16 +95,16 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
             <button
               type="button"
               onClick={toggleLanguage}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#153e4d]/10 dark:bg-slate-800 text-[#153e4d] dark:text-[#dfba83] text-xs font-bold cursor-pointer"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-raised text-ink text-xs font-medium cursor-pointer"
             >
-              <Globe className="w-3.5 h-3.5 text-[#c59b5f]" />
+              <Globe className="w-3.5 h-3.5 text-gold" />
               <span>{lang === 'ar' ? 'English' : 'عربي'}</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+              className="p-2 rounded-full bg-raised text-ink-2 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -113,10 +113,10 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
 
         {/* بطاقة الحساب */}
         {user ? (
-          <div className="bg-[#153e4d] text-white rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div className="bg-raised text-ink rounded-lg p-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-sm font-black truncate">{user.displayName || t('عضو المنصة', 'Member')}</div>
-              <div className="text-xs text-[#dfba83] flex items-center gap-1 mt-0.5">
+              <div className="text-sm font-semibold truncate">{user.displayName || t('عضو المنصة', 'Member')}</div>
+              <div className="text-xs text-gold flex items-center gap-1 mt-0.5">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>
                   {isAdmin
@@ -133,7 +133,7 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
                 onClose();
                 logout();
               }}
-              className="px-3 py-2 rounded-xl bg-rose-600/90 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="px-3 py-2 rounded-lg bg-raised text-ink text-xs font-medium flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{t('خروج', 'Logout')}</span>
@@ -147,9 +147,9 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
                 onClose();
                 onOpenAuth('login');
               }}
-              className="py-3 px-4 rounded-xl bg-[#153e4d] text-[#e9cca0] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+              className="py-3 px-4 rounded-lg text-xs font-medium flex items-center justify-center gap-2 cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
             >
-              <LogIn className="w-4 h-4 text-[#c59b5f]" />
+              <LogIn className="w-4 h-4 text-gold" />
               <span>{t('تسجيل الدخول', 'Sign In')}</span>
             </button>
             <button
@@ -158,7 +158,7 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
                 onClose();
                 onOpenAuth('register');
               }}
-              className="py-3 px-4 rounded-xl bg-[#c59b5f] text-slate-950 text-xs font-black flex items-center justify-center gap-2 cursor-pointer"
+              className="py-3 px-4 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
             >
               <span>{t('إنشاء حساب', 'Register')}</span>
             </button>
@@ -168,7 +168,7 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
         {/* قسم أدوات البائع والتاجر (يظهر فقط عند تسجيل الدخول كبائع) */}
         {canAccessSellerTools && (
           <div className="space-y-2">
-            <div className="text-xs font-black text-[#c59b5f] px-1">
+            <div className="text-xs font-semibold text-gold px-1">
               {t('أدوات البائع والمستشار الذكي', 'Seller & Advisor Tools')}
             </div>
             <div className="grid grid-cols-1 gap-2">
@@ -179,12 +179,12 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleGo(item.id)}
-                    className="w-full p-3 rounded-xl bg-[#153e4d]/10 dark:bg-slate-800/90 border border-[#c59b5f]/30 flex items-center gap-3 text-start cursor-pointer"
+                    className="w-full p-3 rounded-lg bg-raised border border-line flex items-center gap-3 text-start cursor-pointer"
                   >
-                    <div className="p-2 rounded-lg bg-[#153e4d] text-[#dfba83]">
+                    <div className="p-2 rounded-lg bg-raised text-gold">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="text-xs font-bold text-slate-900 dark:text-white">
+                    <span className="text-xs font-medium text-ink">
                       {item.label}
                     </span>
                   </button>
@@ -196,7 +196,7 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
 
         {/* الأقسام العامة (متاحة للعميل والبائع) */}
         <div className="space-y-2">
-          <div className="text-xs font-bold text-slate-400 px-1">
+          <div className="text-xs font-medium text-ink-3 px-1">
             {t('أقسام المنصة', 'Platform Sections')}
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -208,14 +208,14 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => handleGo(item.id)}
-                  className={`p-3 rounded-xl border flex items-center gap-2.5 text-start transition cursor-pointer ${
+                  className={`p-3 rounded-lg border flex items-center gap-2.5 text-start transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#153e4d] text-[#e9cca0] border-[#153e4d]'
-                      : 'bg-slate-50 dark:bg-slate-800/60 text-slate-800 dark:text-slate-200 border-slate-200/70 dark:border-slate-700'
+                      ? 'bg-raised text-gold border-line'
+                      : 'bg-raised text-ink border-line'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#c59b5f]' : 'text-[#1f5b70] dark:text-[#dfba83]'}`} />
-                  <span className="text-xs font-bold truncate">{item.label}</span>
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-gold' : 'text-ink'}`} />
+                  <span className="text-xs font-medium truncate">{item.label}</span>
                 </button>
               );
             })}

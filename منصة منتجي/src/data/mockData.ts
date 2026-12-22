@@ -26,7 +26,7 @@ export interface TrainingCourse {
   instructor: string;
   duration: string;
   seatsAvailable: number;
-  price: number | 'مجاناً برعاية ريادة';
+  price: number | 'مجاناً';
   rating: number;
   level: 'مبتدئ' | 'متوسط' | 'متقدم';
   image: string;
@@ -191,7 +191,7 @@ export const TRAINING_COURSES_DATA: TrainingCourse[] = [
     instructor: 'د. سالم بن ناصر الحارثي',
     duration: '4 أسابيع (16 ساعة)',
     seatsAvailable: 18,
-    price: 'مجاناً برعاية ريادة',
+    price: 'مجاناً',
     rating: 4.9,
     level: 'مبتدئ',
     image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80',
@@ -199,7 +199,7 @@ export const TRAINING_COURSES_DATA: TrainingCourse[] = [
       'تحديد القيمة المحلية المضافة (ICV) للمشروع',
       'بناء نموذج العمل التجاري وتوليد الإيرادات',
       'إدارة التدفقات النقدية وهوامش الأرباح بالريال العماني',
-      'الاستفادة من التسهيلات والتمويلات الوطنية',
+      'الاستفادة من برامج التمويل المتاحة',
     ],
   },
   {
@@ -209,7 +209,7 @@ export const TRAINING_COURSES_DATA: TrainingCourse[] = [
     instructor: 'أ. مريم بنت عبدالله البلوشية',
     duration: '3 أسابيع (12 ساعة)',
     seatsAvailable: 24,
-    price: 'مجاناً برعاية ريادة',
+    price: 'مجاناً',
     rating: 4.8,
     level: 'متوسط',
     image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
@@ -227,7 +227,7 @@ export const TRAINING_COURSES_DATA: TrainingCourse[] = [
     instructor: 'م. خالد بن راشد المعمري',
     duration: 'أسبوعان (8 ساعات)',
     seatsAvailable: 12,
-    price: 'مجاناً برعاية ريادة',
+    price: 'مجاناً',
     rating: 5.0,
     level: 'متوسط',
     image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80',

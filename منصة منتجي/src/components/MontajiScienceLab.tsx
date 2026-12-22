@@ -626,4 +626,4 @@ const HoloPiece: React.FC<{ image: string; isRotating: boolean }> = ({ image, is
       }}
     />
   </div>
-);
+);

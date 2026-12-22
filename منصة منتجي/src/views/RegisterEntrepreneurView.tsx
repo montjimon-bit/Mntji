@@ -1,20 +1,15 @@
 import React, { useState } from 'react';
 import {
   ShieldCheck,
-  Building2,
   User,
   CheckCircle2,
-  Sparkles,
   ArrowRight,
   Award,
-  Zap,
   Lock,
   ShoppingBag,
   Store,
-  TrendingUp,
   Mail,
   Crown,
-  BarChart3,
   Phone,
   KeyRound,
   Trash2,
@@ -261,17 +256,12 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 text-slate-900 dark:text-white" dir="rtl">
-      {/* Hero Badge */}
-      <div className="text-center space-y-3 mb-8">
-        <div className="inline-flex items-center gap-2 bg-[#c59b5f]/15 border border-[#c59b5f]/30 text-[#9e763b] dark:text-[#dfba83] px-3.5 py-1 rounded-full text-xs font-bold">
-          <Sparkles className="w-3.5 h-3.5 text-[#c59b5f]" />
-          <span>منظومة التسجيل الرسمية - منصة مُنتجي 🇴🇲</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-ink" dir="rtl">
+      <div className="space-y-3 mb-10">
+        <h1 className="text-3xl sm:text-4xl text-ink">
           {authMode === 'register' ? 'إنشاء حساب جديد في منصة مُنتجي' : 'تسجيل الدخول إلى حسابك'}
         </h1>
-        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto leading-relaxed">
+        <p className="text-xs sm:text-sm text-ink-2 max-w-xl leading-relaxed">
           سجّل دخولك إما عبر حساب Google الموحد بنقرة واحدة، أو باستخدام بريدك الإلكتروني وكلمة المرور.
         </p>
       </div>
@@ -279,71 +269,62 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column (Benefits & Ecosystem Overview) */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="bg-radial from-[#153e4d] to-[#0d232d] text-white p-6 sm:p-8 rounded-3xl border border-[#1f5b70]/40 shadow-xl space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-700/60 pb-4">
+          <div className="text-ink p-6 sm:p-8 rounded-xl border border-line space-y-6 bg-surface">
+            <div className="flex items-center justify-between border-b border-line pb-4">
               <div className="space-y-1">
-                <span className="text-xs font-bold text-[#dfba83]">عضوية منصة مُنتجي الوطنية</span>
-                <h3 className="text-lg font-black text-white">مميزات حسابك الرقمي</h3>
+                <span className="text-xs font-medium text-gold">الحساب المجاني</span>
+                <h3 className="text-lg font-semibold text-ink">ماذا يعطيك الحساب</h3>
               </div>
-              <div className="w-10 h-10 rounded-2xl bg-[#c59b5f]/20 border border-[#c59b5f]/40 flex items-center justify-center text-[#dfba83]">
+              <div className="w-10 h-10 rounded-lg bg-raised border border-line flex items-center justify-center text-gold">
                 <Award className="w-5 h-5" />
               </div>
             </div>
 
             <div className="space-y-4 text-xs">
               <div className="flex items-start gap-3">
-                <div className="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                  ✓
-                </div>
                 <div>
-                  <h4 className="font-bold text-white text-xs">سوق المنتجات العمانية الفاخرة</h4>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
+                  <h4 className="font-medium text-ink text-xs">الشراء من السوق</h4>
+                  <p className="text-xs text-ink-2 mt-0.5">
                     تصفح وتسوق اللبان الظفاري، العسل الجبلي، الحلوى، والمشغولات الحرفية والتقنية.
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                  ✓
-                </div>
                 <div>
-                  <h4 className="font-bold text-white text-xs">لوحة تحكم ريادية ومؤشرات Recharts</h4>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
+                  <h4 className="font-medium text-ink text-xs">لوحة متجرك</h4>
+                  <p className="text-xs text-ink-2 mt-0.5">
                     متابعة نمو المبيعات الشهرية وتوقعات الربحية وهوامش الأرباح وإدارة المنتجات والطلبات.
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                  ✓
-                </div>
                 <div>
-                  <h4 className="font-bold text-white text-xs">المستشار الاقتصادي "عوني"</h4>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
-                    دراسات جدوى استثمارية وحساب نقطة التعادل المتوافقة مع قروض بنك التنمية ورؤية 2040.
+                  <h4 className="font-medium text-ink text-xs">المستشار الاقتصادي "عوني"</h4>
+                  <p className="text-xs text-ink-2 mt-0.5">
+                    دراسات جدوى أولية وحساب نقطة التعادل لمشروعك.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="p-3 bg-white/5 border border-white/10 rounded-2xl flex items-center gap-3 text-xs text-slate-300">
-              <ShieldCheck className="w-5 h-5 text-[#dfba83] shrink-0" />
-              <span>تسجيل فوري وآمن بضمان معايير المصادقة المعتمدة.</span>
+            <div className="p-3 bg-raised border border-line rounded-lg flex items-center gap-3 text-xs text-ink-2">
+              <ShieldCheck className="w-5 h-5 text-gold shrink-0" />
+              <span>التسجيل يتم عبر Google أو بريدك الإلكتروني.</span>
             </div>
           </div>
         </div>
 
         {/* Right Column (Standard Auth Form: Google OR Email/Password) */}
-        <div className="lg:col-span-6 bg-white dark:bg-[#0d232d] rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-xl space-y-6">
+        <div className="lg:col-span-6 bg-surface rounded-xl p-6 sm:p-8 border border-line space-y-6">
           {isSuccess ? (
-            <div className="text-center py-8 space-y-4 animate-in zoom-in-95">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-[#008450] flex items-center justify-center mx-auto animate-bounce">
+            <div className="text-center py-8 space-y-4 animate-in fade-in">
+              <div className="w-16 h-16 rounded-full bg-raised text-good flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-10 h-10" />
               </div>
-              <h2 className="text-xl font-black text-slate-900 dark:text-white">تم تسجيل الدخول بنجاح!</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">جاري نقلك إلى المنصة...</p>
+              <h2 className="text-xl font-semibold text-ink">تم تسجيل الدخول بنجاح</h2>
+              <p className="text-xs text-ink-3">جاري نقلك إلى المنصة...</p>
             </div>
           ) : user ? (
             /* Logged in state & Account Management */
@@ -353,45 +334,45 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                   <img
                     src={user.photoURL}
                     alt={user.displayName || 'User'}
-                    className="w-16 h-16 rounded-2xl object-cover border-2 border-[#1f5b70]/30 mx-auto shadow-sm"
+                    className="w-16 h-16 rounded-lg object-cover border-2 border-line mx-auto"
                   />
                 ) : (
-                  <div className="w-16 h-16 rounded-2xl bg-[#153e4d] text-[#dfba83] flex items-center justify-center mx-auto text-2xl font-black shadow-md">
+                  <div className="w-16 h-16 rounded-lg bg-raised text-gold flex items-center justify-center mx-auto text-2xl font-semibold">
                     {user.displayName ? user.displayName.slice(0, 1) : 'ع'}
                   </div>
                 )}
                 {isAdmin && (
-                  <span className="absolute -top-1 -right-1 bg-amber-500 text-slate-950 p-1 rounded-full shadow-md">
-                    <Crown className="w-4 h-4 fill-slate-950" />
+                  <span className="absolute -top-1 -right-1 bg-gold text-on-gold p-1 rounded-full">
+                    <Crown className="w-4 h-4 fill-on-gold" />
                   </span>
                 )}
               </div>
 
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-750">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium border border-line">
                   {isAdmin ? (
-                    <span className="text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border-amber-200">المشرف العام (Admin 👑)</span>
+                    <span className="text-gold bg-raised border-line">المشرف العام (Admin)</span>
                   ) : isSeller ? (
-                    <span className="text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border-amber-200 flex items-center gap-1">
-                      <Store className="w-3.5 h-3.5 text-[#c59b5f]" />
-                      <span>بائع معتمد 🏪 • يمتلك متجراً خاصاً</span>
+                    <span className="text-gold bg-raised border-line flex items-center gap-1">
+                      <Store className="w-3.5 h-3.5 text-gold" />
+                      <span>حساب بائع</span>
                     </span>
                   ) : (
-                    <span className="text-blue-800 dark:text-cyan-300 bg-blue-50 dark:bg-blue-950/50 border-blue-200 flex items-center gap-1">
-                      <ShoppingBag className="w-3.5 h-3.5 text-[#1f5b70] dark:text-cyan-400" />
-                      <span>حساب عميل (مشتري) 🛒 • تصفح وشراء بدون متجر</span>
+                    <span className="text-ink-2 bg-raised border-line flex items-center gap-1">
+                      <ShoppingBag className="w-3.5 h-3.5 text-ink" />
+                      <span>حساب عميل</span>
                     </span>
                   )}
                 </div>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white pt-1">{user.displayName || 'مستخدم مسجل'}</h3>
-                <p className="text-xs font-mono text-slate-500 dark:text-slate-400">{user.email}</p>
+                <h3 className="text-lg font-semibold text-ink pt-1">{user.displayName || 'مستخدم مسجل'}</h3>
+                <p className="text-xs tabular-nums text-ink-3">{user.email}</p>
                 {userProfile?.phone && (
-                  <p className="text-xs font-mono text-emerald-700 font-bold" dir="ltr">
+                  <p className="text-xs tabular-nums text-good font-medium" dir="ltr">
                     +968 {userProfile.phone}
                   </p>
                 )}
                 {userProfile?.commercialRegNumber && (
-                  <p className="text-[11px] text-slate-500 font-mono">
+                  <p className="text-xs text-ink-3 tabular-nums">
                     السجل التجاري: {userProfile.commercialRegNumber}
                   </p>
                 )}
@@ -399,12 +380,12 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
 
               {/* If customer, offer upgrade to seller */}
               {isCustomer && !isAdmin && (
-                <div className="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-200/80 text-right space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-black text-amber-900">
-                    <Store className="w-4 h-4 text-[#c59b5f]" />
+                <div className="p-3.5 rounded-lg border border-line text-right space-y-2 bg-surface">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-gold">
+                    <Store className="w-4 h-4 text-gold" />
                     <span>هل تود بيع منتجاتك في المنصة؟</span>
                   </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                  <p className="text-xs text-ink-2 leading-relaxed">
                     يمكنك ترقية حسابك إلى <strong>بائع</strong> في أي وقت لفتح متجرك الخاص وإضافة منتجاتك.
                   </p>
                   <button
@@ -415,7 +396,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                       await switchUserRole('seller');
                       setSwitchingRole(false);
                     }}
-                    className="w-full py-2 bg-[#c59b5f] hover:bg-[#b58b4f] text-slate-950 font-black rounded-xl text-xs transition shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
+                    className="w-full py-2 font-semibold rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 bg-gold text-on-gold hover:bg-gold-hover"
                   >
                     <Store className="w-3.5 h-3.5" />
                     <span>{switchingRole ? 'جارٍ الترقية...' : 'ترقية الحساب إلى بائع والحصول على متجر خاص'}</span>
@@ -424,53 +405,53 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
               )}
 
               {profileUpdateToast && (
-                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-bold flex items-center justify-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>تم حفظ وتحديث بيانات حسابك بنجاح!</span>
+                <div className="p-3 bg-raised border border-line rounded-lg text-xs text-good font-medium flex items-center justify-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-good" />
+                  <span>تم حفظ وتحديث بيانات حسابك بنجاح</span>
                 </div>
               )}
 
               {/* Profile details editor */}
               {isEditing ? (
-                <form onSubmit={handleSaveProfile} className="space-y-3 text-right bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                  <div className="font-bold text-xs text-slate-800 border-b border-slate-200 pb-1.5">
+                <form onSubmit={handleSaveProfile} className="space-y-3 text-right bg-raised p-4 rounded-lg border border-line">
+                  <div className="font-medium text-xs text-ink border-b border-line pb-1.5">
                     تعديل بيانات الحساب
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">رقم الهاتف العماني</label>
+                    <label className="block text-xs font-medium text-ink-2 mb-1">رقم الهاتف العماني</label>
                     <input
                       type="tel"
                       value={editPhone}
                       onChange={(e) => setEditPhone(e.target.value)}
                       placeholder="94842840"
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 font-mono font-bold"
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-line tabular-nums font-medium"
                       dir="ltr"
                     />
-                    {phoneError && <p className="text-[10px] text-rose-600 mt-0.5">{phoneError}</p>}
+                    {phoneError && <p className="text-xs text-bad mt-0.5">{phoneError}</p>}
                   </div>
 
                   {isSeller && (
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">رقم السجل التجاري / ريادة</label>
+                      <label className="block text-xs font-medium text-ink-2 mb-1">رقم السجل التجاري / ريادة</label>
                       <input
                         type="text"
                         value={editCr}
                         onChange={(e) => setEditCr(e.target.value)}
                         placeholder="1428590"
-                        className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 font-mono"
+                        className="w-full px-3 py-2 text-xs rounded-lg border border-line tabular-nums"
                         dir="ltr"
                       />
-                      {crError && <p className="text-[10px] text-rose-600 mt-0.5">{crError}</p>}
+                      {crError && <p className="text-xs text-bad mt-0.5">{crError}</p>}
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">المحافظة</label>
+                    <label className="block text-xs font-medium text-ink-2 mb-1">المحافظة</label>
                     <select
                       value={editGov}
                       onChange={(e) => setEditGov(e.target.value)}
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 font-medium"
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-line font-medium"
                     >
                       <option value="محافظة مسقط">محافظة مسقط</option>
                       <option value="محافظة ظفار">محافظة ظفار</option>
@@ -490,14 +471,14 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                     <button
                       type="button"
                       onClick={() => setIsEditing(false)}
-                      className="flex-1 py-2 bg-slate-200 text-slate-700 font-bold rounded-xl text-xs"
+                      className="flex-1 py-2 bg-raised text-ink-2 font-medium rounded-lg text-xs"
                     >
                       إلغاء
                     </button>
                     <button
                       type="submit"
                       disabled={loading}
-                      className="flex-2 py-2 bg-[#153e4d] text-[#dfba83] font-bold rounded-xl text-xs shadow-xs"
+                      className="flex-2 py-2 bg-raised text-gold font-medium rounded-lg text-xs"
                     >
                       {loading ? 'جاري الحفظ...' : 'حفظ التعديلات'}
                     </button>
@@ -507,9 +488,9 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                 <button
                   type="button"
                   onClick={() => setIsEditing(true)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 mx-auto cursor-pointer"
+                  className="px-4 py-2 bg-raised hover:bg-hover text-ink-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 mx-auto cursor-pointer"
                 >
-                  <Edit2 className="w-3.5 h-3.5 text-[#1f5b70]" />
+                  <Edit2 className="w-3.5 h-3.5 text-ink" />
                   <span>تعديل بيانات الهاتف والسجل</span>
                 </button>
               )}
@@ -519,18 +500,18 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                   <button
                     type="button"
                     onClick={() => onNavigate('dashboard.html')}
-                    className="w-full py-3.5 bg-[#153e4d] hover:bg-[#1f5b70] text-[#dfba83] font-black rounded-2xl text-xs transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 font-semibold rounded-lg text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
                   >
-                    <Store className="w-4 h-4 text-[#c59b5f]" />
+                    <Store className="w-4 h-4 text-gold" />
                     <span>الانتقال لمتجري ولوحة التحكم والإدارة</span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => onNavigate('orders.html')}
-                    className="w-full py-3.5 bg-[#153e4d] hover:bg-[#1f5b70] text-[#dfba83] font-black rounded-2xl text-xs transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 font-semibold rounded-lg text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
                   >
-                    <PackageCheck className="w-4 h-4 text-[#c59b5f]" />
+                    <PackageCheck className="w-4 h-4 text-gold" />
                     <span>متابعة مشترياتي وطلباتي</span>
                   </button>
                 )}
@@ -538,16 +519,16 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                 <button
                   type="button"
                   onClick={() => onNavigate('marketplace.html')}
-                  className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-2xl text-xs transition cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-2.5 bg-raised hover:bg-hover text-ink font-medium rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <ShoppingBag className="w-4 h-4 text-[#1f5b70]" />
-                  <span>تصفح سوق المنتجات الوطنية</span>
+                  <ShoppingBag className="w-4 h-4 text-ink" />
+                  <span>تصفّح السوق</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => logout()}
-                  className="w-full py-2.5 bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 font-bold rounded-2xl text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 bg-surface hover:bg-raised text-ink-2 hover:text-bad border border-line font-medium rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <KeyRound className="w-4 h-4" />
                   <span>تسجيل الخروج الفوري من هذا الحساب</span>
@@ -556,7 +537,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                 <button
                   type="button"
                   onClick={handleDeleteMyAccount}
-                  className="w-full py-2 text-rose-500 hover:text-rose-700 text-[11px] font-bold transition cursor-pointer flex items-center justify-center gap-1"
+                  className="w-full py-2 text-bad hover:text-bad text-xs font-medium transition-colors cursor-pointer flex items-center justify-center gap-1"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>حذف الحساب نهائياً</span>
@@ -567,7 +548,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
             /* Register / Login / Forgot Password Form */
             <div className="space-y-5">
               {/* Tab Selector */}
-              <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl text-xs font-bold">
+              <div className="flex items-center p-1 bg-raised rounded-lg text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => {
@@ -575,10 +556,10 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                     setErrorMessage(null);
                     setResetEmailSent(false);
                   }}
-                  className={`flex-1 py-2 rounded-xl transition cursor-pointer ${
+                  className={`flex-1 py-2 rounded-lg transition-colors cursor-pointer ${
                     authMode === 'register'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-black'
-                      : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                      ? 'bg-surface text-ink font-semibold'
+                      : 'text-ink-2 hover:text-on-gold'
                   }`}
                 >
                   إنشاء حساب جديد
@@ -590,10 +571,10 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                     setErrorMessage(null);
                     setResetEmailSent(false);
                   }}
-                  className={`flex-1 py-2 rounded-xl transition cursor-pointer ${
+                  className={`flex-1 py-2 rounded-lg transition-colors cursor-pointer ${
                     authMode === 'login'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-black'
-                      : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                      ? 'bg-surface text-ink font-semibold'
+                      : 'text-ink-2 hover:text-on-gold'
                   }`}
                 >
                   تسجيل الدخول
@@ -605,10 +586,10 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                     setErrorMessage(null);
                     setResetEmailSent(false);
                   }}
-                  className={`flex-1 py-2 rounded-xl transition cursor-pointer ${
+                  className={`flex-1 py-2 rounded-lg transition-colors cursor-pointer ${
                     authMode === 'forgot'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-black'
-                      : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                      ? 'bg-surface text-ink font-semibold'
+                      : 'text-ink-2 hover:text-on-gold'
                   }`}
                 >
                   استعادة كلمة المرور
@@ -618,9 +599,9 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
               {/* تحديد نوع الحساب: عميل (زبون) أو تاجر (بائع) */}
               {authMode !== 'forgot' && (
                 <div className="space-y-2 pt-1">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white">
+                  <div className="flex items-center justify-between text-xs font-medium text-ink">
                     <span>تحديد نوع الحساب في المنصة:</span>
-                    <span className="text-[11px] text-slate-600 dark:text-slate-300 font-normal">اختر صفتك للمتابعة</span>
+                    <span className="text-xs text-ink-2 font-normal">اختر صفتك للمتابعة</span>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     {/* عميل (زبون) */}
@@ -630,23 +611,23 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                         setAccountRole('customer');
                         setErrorMessage(null);
                       }}
-                      className={`p-3.5 rounded-2xl border text-right transition-all cursor-pointer flex flex-col justify-between ${
+                      className={`p-3.5 rounded-lg border text-right transition-colors cursor-pointer flex flex-col justify-between ${
                         accountRole === 'customer'
-                          ? 'border-[#1f5b70] bg-[#1f5b70]/10 dark:bg-[#1f5b70]/25 ring-2 ring-[#1f5b70]/30 shadow-xs'
-                          : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          ? 'border-line bg-raised ring-2 ring-gold'
+                          : 'border-line bg-raised hover:bg-hover'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <div className={`p-2 rounded-xl ${accountRole === 'customer' ? 'bg-[#153e4d] text-[#dfba83]' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'}`}>
+                        <div className={`p-2 rounded-lg ${accountRole === 'customer' ? 'bg-raised text-gold' : 'bg-raised text-ink-2'}`}>
                           <ShoppingBag className="w-5 h-5" />
                         </div>
                         {accountRole === 'customer' && (
-                          <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">✓ مفعّل</span>
+                          <span className="text-xs font-medium text-good"> مفعّل</span>
                         )}
                       </div>
                       <div>
-                        <div className="text-base font-black text-slate-900 dark:text-white">عميل (زبون)</div>
-                        <div className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-snug">
+                        <div className="text-base font-semibold text-ink">عميل (زبون)</div>
+                        <div className="text-xs text-ink-2 mt-1 leading-snug">
                           تصفح المنتجات والشراء، السلة، والمفضلة (بدون متجر)
                         </div>
                       </div>
@@ -659,23 +640,23 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                         setAccountRole('seller');
                         setErrorMessage(null);
                       }}
-                      className={`p-3.5 rounded-2xl border text-right transition-all cursor-pointer flex flex-col justify-between ${
+                      className={`p-3.5 rounded-lg border text-right transition-colors cursor-pointer flex flex-col justify-between ${
                         accountRole === 'seller'
-                          ? 'border-[#c59b5f] bg-[#c59b5f]/15 dark:bg-[#c59b5f]/25 ring-2 ring-[#c59b5f]/40 shadow-xs'
-                          : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          ? 'border-gold bg-raised ring-2 ring-gold'
+                          : 'border-line bg-raised hover:bg-hover'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <div className={`p-2 rounded-xl ${accountRole === 'seller' ? 'bg-[#c59b5f] text-slate-950 font-black' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'}`}>
+                        <div className={`p-2 rounded-lg ${accountRole === 'seller' ? 'bg-gold text-on-gold font-semibold' : 'bg-raised text-ink-2'}`}>
                           <Store className="w-5 h-5" />
                         </div>
                         {accountRole === 'seller' && (
-                          <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">✓ مفعّل</span>
+                          <span className="text-xs font-medium text-gold"> مفعّل</span>
                         )}
                       </div>
                       <div>
-                        <div className="text-base font-black text-slate-900 dark:text-white">تاجر (بائع)</div>
-                        <div className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-snug">
+                        <div className="text-base font-semibold text-ink">تاجر (بائع)</div>
+                        <div className="text-xs text-ink-2 mt-1 leading-snug">
                           متجر إلكتروني خاص بك، إضافة المنتجات، وإدارة المبيعات
                         </div>
                       </div>
@@ -685,8 +666,8 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
               )}
 
               {errorMessage && (
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 font-medium flex items-center gap-1.5">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <div className="p-3 bg-raised border border-line rounded-lg text-xs text-bad font-medium flex items-center gap-1.5">
+                  <AlertCircle className="w-4 h-4 text-bad shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
               )}
@@ -695,21 +676,21 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
               {authMode === 'forgot' ? (
                 <form onSubmit={handleEmailAuth} className="space-y-4">
                   <div className="text-right space-y-1">
-                    <h3 className="font-black text-sm text-[#153e4d]">استعادة كلمة المرور وحسابك</h3>
-                    <p className="text-xs text-slate-500">
+                    <h3 className="font-semibold text-sm text-ink">استعادة كلمة المرور وحسابك</h3>
+                    <p className="text-xs text-ink-3">
                       أدخل بريدك الإلكتروني المسجل وسنرسل لك رابطاً مباشراً لتعيين كلمة مرور جديدة فوراً.
                     </p>
                   </div>
 
                   {resetEmailSent && (
-                    <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-bold flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني بنجاح!</span>
+                    <div className="p-3 bg-raised border border-line rounded-lg text-xs text-good font-medium flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-good shrink-0" />
+                      <span>تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني بنجاح</span>
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                    <label className="block text-xs font-medium text-ink-2 mb-1">البريد الإلكتروني</label>
                     <div className="relative">
                       <input
                         type="email"
@@ -717,17 +698,17 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@example.com"
-                        className="w-full pr-9 pl-3 py-2 text-xs rounded-xl border border-slate-300 font-semibold focus:border-[#1f5b70] text-left"
+                        className="w-full pr-9 pl-3 py-2 text-xs rounded-lg border border-line font-medium focus:border-line text-left"
                         dir="ltr"
                       />
-                      <Mail className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                      <Mail className="w-4 h-4 text-ink-3 absolute right-3 top-2.5 pointer-events-none" />
                     </div>
                   </div>
 
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3 bg-[#153e4d] hover:bg-[#1f5b70] text-[#dfba83] font-bold rounded-2xl text-xs transition shadow-md cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-3 font-medium rounded-lg text-xs transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 bg-gold text-on-gold hover:bg-gold-hover"
                   >
                     <span>{loading ? 'جاري الإرسال...' : 'إرسال رابط إعادة التعيين'}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -737,7 +718,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                     <button
                       type="button"
                       onClick={() => setAuthMode('login')}
-                      className="text-xs text-[#1f5b70] hover:underline font-bold"
+                      className="text-xs text-ink hover:underline font-medium"
                     >
                       العودة إلى تسجيل الدخول
                     </button>
@@ -750,7 +731,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                     type="button"
                     onClick={handleGoogleAuth}
                     disabled={loading}
-                    className="w-full py-3 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-[#1f5b70] text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-750 rounded-2xl text-xs font-bold shadow-2xs transition-all flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50"
+                    className="w-full py-3 bg-surface border-2 border-line hover:border-line text-ink hover:bg-raised rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50"
                   >
                     <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                       <path
@@ -776,9 +757,9 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                   {/* Divider */}
                   <div className="relative text-center my-2">
                     <div className="absolute inset-0 flex items-center">
-                      <div className="w-full border-t border-slate-200 dark:border-slate-700"></div>
+                      <div className="w-full border-t border-line"></div>
                     </div>
-                    <span className="relative bg-white dark:bg-[#0d232d] px-3 text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    <span className="relative bg-surface px-3 text-xs text-ink-2 font-medium">
                       أو كتابة البريد الإلكتروني وكلمة المرور
                     </span>
                   </div>
@@ -788,16 +769,16 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                     {authMode === 'register' && (
                       <>
                         <div>
-                          <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">الاسم الكامل</label>
+                          <label className="block text-xs font-medium text-ink mb-1">الاسم الكامل</label>
                           <div className="relative">
                             <input
                               type="text"
                               value={displayName}
                               onChange={(e) => setDisplayName(e.target.value)}
                               placeholder="مثال: سعيد بن أحمد"
-                              className="w-full pr-9 pl-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 font-semibold focus:border-[#1f5b70]"
+                              className="w-full pr-9 pl-3 py-2 text-xs rounded-lg border border-line bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line"
                             />
-                            <User className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                            <User className="w-4 h-4 text-ink-3 absolute right-3 top-2.5 pointer-events-none" />
                           </div>
                         </div>
 
@@ -805,7 +786,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                         {accountRole === 'seller' && (
                           <>
                             <div>
-                              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                              <label className="block text-xs font-medium text-ink mb-1">
                                 اسم المتجر الخاص / المشروع
                               </label>
                               <div className="relative">
@@ -814,14 +795,14 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                                   value={storeName}
                                   onChange={(e) => setStoreName(e.target.value)}
                                   placeholder="مثال: لبان ظفار الفاخر"
-                                  className="w-full pr-9 pl-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 font-semibold focus:border-[#1f5b70]"
+                                  className="w-full pr-9 pl-3 py-2 text-xs rounded-lg border border-line bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line"
                                 />
-                                <Store className="w-4 h-4 text-[#c59b5f] absolute right-3 top-2.5 pointer-events-none" />
+                                <Store className="w-4 h-4 text-gold absolute right-3 top-2.5 pointer-events-none" />
                               </div>
                             </div>
 
                             <div>
-                              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                              <label className="block text-xs font-medium text-ink mb-1">
                                 رقم الهاتف العُماني (يبدأ بـ 9 أو 7)
                               </label>
                               <div className="relative">
@@ -833,20 +814,20 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                                     setPhoneError(null);
                                   }}
                                   placeholder="94842840"
-                                  className={`w-full pr-9 pl-3 py-2 text-xs rounded-xl border ${
-                                    phoneError ? 'border-rose-500' : 'border-slate-300 dark:border-slate-600'
-                                  } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 font-semibold focus:border-[#1f5b70] text-left font-mono font-bold`}
+                                  className={`w-full pr-9 pl-3 py-2 text-xs rounded-lg border ${
+                                    phoneError ? 'border-bad' : 'border-line'
+                                  } bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line text-left tabular-nums`}
                                   dir="ltr"
                                 />
-                                <Phone className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                                <Phone className="w-4 h-4 text-ink-3 absolute right-3 top-2.5 pointer-events-none" />
                               </div>
                               {phoneError && (
-                                <p className="text-[10px] text-rose-600 font-bold mt-1">{phoneError}</p>
+                                <p className="text-xs text-bad font-medium mt-1">{phoneError}</p>
                               )}
                             </div>
 
                             <div>
-                              <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">
+                              <label className="block text-xs font-medium text-ink mb-1">
                                 رقم السجل التجاري (CR) أو بطاقة ريادة (اختياري)
                               </label>
                               <div className="relative">
@@ -858,15 +839,15 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                                     setCrError(null);
                                   }}
                                   placeholder="مثال: 1428590 أو OM-RIYADA-XXXX"
-                                  className={`w-full pr-9 pl-3 py-2 text-xs rounded-xl border ${
-                                    crError ? 'border-rose-500' : 'border-slate-300 dark:border-slate-600'
-                                  } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 font-semibold focus:border-[#1f5b70] text-left font-mono`}
+                                  className={`w-full pr-9 pl-3 py-2 text-xs rounded-lg border ${
+                                    crError ? 'border-bad' : 'border-line'
+                                  } bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line text-left tabular-nums`}
                                   dir="ltr"
                                 />
-                                <Building className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                                <Building className="w-4 h-4 text-ink-3 absolute right-3 top-2.5 pointer-events-none" />
                               </div>
                               {crError && (
-                                <p className="text-[10px] text-rose-600 font-bold mt-1">{crError}</p>
+                                <p className="text-xs text-bad font-medium mt-1">{crError}</p>
                               )}
                             </div>
                           </>
@@ -875,7 +856,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                     )}
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-900 dark:text-white mb-1">البريد الإلكتروني</label>
+                      <label className="block text-xs font-medium text-ink mb-1">البريد الإلكتروني</label>
                       <div className="relative">
                         <input
                           type="email"
@@ -883,16 +864,16 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="name@example.com"
-                          className="w-full pr-9 pl-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 font-semibold focus:border-[#1f5b70] text-left"
+                          className="w-full pr-9 pl-3 py-2 text-xs rounded-lg border border-line bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line text-left"
                           dir="ltr"
                         />
-                        <Mail className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                        <Mail className="w-4 h-4 text-ink-3 absolute right-3 top-2.5 pointer-events-none" />
                       </div>
                     </div>
 
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="block text-xs font-bold text-slate-900 dark:text-white">كلمة المرور</label>
+                        <label className="block text-xs font-medium text-ink">كلمة المرور</label>
                         {authMode === 'login' && (
                           <button
                             type="button"
@@ -900,7 +881,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                               setAuthMode('forgot');
                               setErrorMessage(null);
                             }}
-                            className="text-[10px] text-[#1f5b70] dark:text-[#dfba83] hover:underline font-bold cursor-pointer"
+                            className="text-xs text-ink hover:underline font-medium cursor-pointer"
                           >
                             نسيت كلمة المرور؟
                           </button>
@@ -913,17 +894,17 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="••••••••"
-                          className="w-full pr-9 pl-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400 font-semibold focus:border-[#1f5b70] text-left font-mono"
+                          className="w-full pr-9 pl-3 py-2 text-xs rounded-lg border border-line bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line text-left tabular-nums"
                           dir="ltr"
                         />
-                        <Lock className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                        <Lock className="w-4 h-4 text-ink-3 absolute right-3 top-2.5 pointer-events-none" />
                       </div>
                     </div>
 
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full mt-2 py-3 bg-[#153e4d] hover:bg-[#1f5b70] text-[#dfba83] font-bold rounded-2xl text-xs transition shadow-md cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                      className="w-full mt-2 py-3 font-medium rounded-lg text-xs transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 bg-gold text-on-gold hover:bg-gold-hover"
                     >
                       <span>
                         {loading
@@ -938,9 +919,6 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                 </>
               )}
 
-              <div className="text-[11px] text-slate-400 text-center">
-                * البريد <span dir="ltr">hudifamoosa2007@gmail.com</span> يمتلك صلاحيات المشرف العام (Admin).
-              </div>
             </div>
           )}
         </div>

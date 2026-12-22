@@ -2,17 +2,13 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Star,
   ThumbsUp,
-  MessageSquare,
   CheckCircle2,
   ShieldCheck,
   Send,
   MapPin,
-  Sparkles,
   Trash2,
   User,
   Filter,
-  ArrowUpDown,
-  ChevronDown,
   AlertCircle,
 } from 'lucide-react';
 import {
@@ -39,14 +35,14 @@ interface ProductReviewsSectionProps {
 }
 
 const AVAILABLE_TAGS = [
-  'جودة عالية 🌿',
-  'منتج أصلي 🇴🇲',
-  'تغليف ممتاز 📦',
-  'توصيل سريع ⚡',
-  'رائحة زكية ✨',
-  'دعم للمنتج العماني 🇴🇲',
-  'سعر مناسب 💰',
-  'خدمة راقية 👏',
+  'جودة عالية',
+  'منتج أصلي',
+  'تغليف ممتاز',
+  'توصيل سريع',
+  'رائحة زكية',
+  'دعم للمنتج العماني',
+  'سعر مناسب',
+  'خدمة راقية',
 ];
 
 export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
@@ -87,7 +83,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
   const [governorate, setGovernorate] = useState(
     userProfile?.governorate || product.governorate || 'محافظة مسقط'
   );
-  const [selectedTags, setSelectedTags] = useState<string[]>(['منتج أصلي 🇴🇲', 'جودة عالية 🌿']);
+  const [selectedTags, setSelectedTags] = useState<string[]>(['منتج أصلي', 'جودة عالية']);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formSuccessMessage, setFormSuccessMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -311,14 +307,14 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         // ignore
       }
 
-      setFormSuccessMessage('شكراً لك! تم نشر تقييمك ومشاركته مع مجتمع منصة مُنتجي 🇴🇲✨');
+      setFormSuccessMessage('شكراً لك تم نشر تقييمك ومشاركته مع مجتمع منصة مُنتجي');
       setCommentText('');
       setIsFormOpen(false);
       setTimeout(() => setFormSuccessMessage(null), 4000);
     } catch (error) {
       console.error('Failed to submit review to Firestore:', error);
       // Even if Firestore write fails due to network/rules, our local optimistic state keeps it active for this session
-      setFormSuccessMessage('تم حفظ تقييمك محلياً بنجاح! شكراً لمشاركتك.');
+      setFormSuccessMessage('تم حفظ تقييمك محلياً بنجاح شكراً لمشاركتك.');
       setIsFormOpen(false);
       setTimeout(() => setFormSuccessMessage(null), 4000);
     } finally {
@@ -372,15 +368,15 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
   const getRatingLabel = (stars: number) => {
     switch (stars) {
       case 5:
-        return 'ممتاز جداً ⭐️⭐️⭐️⭐️⭐️';
+        return 'ممتاز جداً';
       case 4:
-        return 'جيد جداً ⭐️⭐️⭐️⭐️';
+        return 'جيد جداً';
       case 3:
-        return 'جيد ⭐️⭐️⭐️';
+        return 'جيد';
       case 2:
-        return 'مقبول ⭐️⭐️';
+        return 'مقبول';
       case 1:
-        return 'يحتاج تحسين ⭐️';
+        return 'يحتاج تحسين';
       default:
         return '';
     }
@@ -400,51 +396,50 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
   };
 
   return (
-    <div className="mt-8 pt-8 border-t border-slate-200/80 space-y-6">
+    <div className="mt-8 pt-8 border-t border-line space-y-6">
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-xl font-black text-slate-900 flex items-center gap-2">
-              <Star className="w-5 h-5 text-amber-500 fill-amber-400" />
+            <h3 className="text-xl font-semibold text-ink flex items-center gap-2">
+              <Star className="w-5 h-5 text-gold fill-gold" />
               <span>تقييمات وتجارب المشترين</span>
             </h3>
-            <span className="bg-[#153e4d]/10 text-[#153e4d] font-bold text-xs px-2.5 py-0.5 rounded-full">
+            <span className="bg-raised text-ink font-medium text-xs px-2.5 py-0.5 rounded-md">
               {reviews.length} تقييم
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            آراء موثقة من عملاء قاموا بتجربة وشراء هذا المنتج العماني
+          <p className="text-xs text-ink-3 mt-1">
+            ما كتبه الناس عن هذا المنتج
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setIsFormOpen(!isFormOpen)}
-          className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-xs self-start sm:self-auto ${
+          className={`px-4 py-2.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer self-start sm:self-auto ${
             isFormOpen
-              ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              : 'bg-[#153e4d] hover:bg-[#1f5b70] text-[#e9cca0] border border-[#c59b5f]/40'
+              ? 'bg-raised text-ink-2 hover:bg-hover'
+              : 'bg-raised hover:bg-hover text-gold border border-line'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-[#c59b5f]" />
           <span>{isFormOpen ? 'إغلاق نموذج التقييم' : 'أضف تقييمك وتجربتك'}</span>
         </button>
       </div>
 
       {/* Success alert message */}
       {formSuccessMessage && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl flex items-center gap-3 text-sm animate-in fade-in">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-          <span className="font-semibold">{formSuccessMessage}</span>
+        <div className="bg-raised border border-line text-good p-4 rounded-lg flex items-center gap-3 text-sm animate-in fade-in">
+          <CheckCircle2 className="w-5 h-5 text-good shrink-0" />
+          <span className="font-medium">{formSuccessMessage}</span>
         </div>
       )}
 
       {/* Rating Overview & Breakdown Card */}
-      <div className="bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-200/70 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
         {/* Left/Main Score Block */}
-        <div className="md:col-span-4 flex flex-col items-center justify-center text-center p-4 bg-white rounded-xl border border-slate-100 shadow-2xs">
-          <div className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight">
+        <div className="md:col-span-4 flex flex-col items-center justify-center text-center">
+          <div className="text-4xl sm:text-5xl font-semibold text-ink">
             {ratingStats.average}
           </div>
           <div className="flex items-center gap-1 my-2">
@@ -453,17 +448,17 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                 key={star}
                 className={`w-5 h-5 ${
                   star <= Math.round(ratingStats.average)
-                    ? 'text-amber-400 fill-amber-400'
-                    : 'text-slate-200'
+                    ? 'text-gold fill-gold'
+                    : 'text-ink-2'
                 }`}
               />
             ))}
           </div>
-          <div className="text-xs text-slate-500 font-medium">
-            بناءً على {ratingStats.total} تقييم وتجربة حقيقية
+          <div className="text-xs text-ink-3 font-medium">
+            بناءً على {ratingStats.total} تقييم
           </div>
-          <div className="mt-3 inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-[11px] font-bold">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+          <div className="mt-3 inline-flex items-center gap-1.5 bg-raised text-good border border-line px-3 py-1 rounded-md text-xs font-medium">
+            <CheckCircle2 className="w-3.5 h-3.5 text-good" />
             <span>{ratingStats.recommendationRate}% يوصون بالشراء</span>
           </div>
         </div>
@@ -478,25 +473,25 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                 key={stars}
                 onClick={() => setFilterStar(filterStar === stars ? 'all' : stars)}
                 className={`flex items-center gap-3 text-xs cursor-pointer p-1.5 rounded-lg transition-colors ${
-                  filterStar === stars ? 'bg-amber-50 text-amber-900 font-bold' : 'hover:bg-white/80'
+                  filterStar === stars ? 'bg-raised text-gold font-medium' : 'hover:bg-surface'
                 }`}
               >
-                <div className="flex items-center gap-1 w-14 shrink-0 font-semibold text-slate-700">
+                <div className="flex items-center gap-1 w-14 shrink-0 font-medium text-ink-2">
                   <span>{stars}</span>
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  <Star className="w-3.5 h-3.5 fill-gold text-gold" />
                 </div>
 
-                <div className="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div className="flex-1 h-1.5 bg-hover rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-amber-400 rounded-full transition-all duration-500"
+                    className="h-full bg-gold rounded-full transition-colors"
                     style={{ width: `${percent}%` }}
                   />
                 </div>
 
-                <div className="w-12 text-end shrink-0 text-slate-500 font-medium">
+                <div className="w-12 text-end shrink-0 text-ink-3 font-medium">
                   {percent}%
                 </div>
-                <div className="w-8 text-end shrink-0 text-slate-400 text-[11px]">
+                <div className="w-8 text-end shrink-0 text-ink-3 text-xs">
                   ({count})
                 </div>
               </div>
@@ -509,14 +504,14 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
       {isFormOpen && (
         <form
           onSubmit={handleSubmitReview}
-          className="bg-white rounded-2xl p-6 border-2 border-[#153e4d]/20 shadow-lg space-y-5 animate-in slide-in-from-top-4"
+          className="bg-surface rounded-lg p-6 border border-line space-y-5 animate-in fade-in"
         >
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="flex items-center justify-between pb-3 border-b border-line">
             <div>
-              <h4 className="font-black text-slate-900 text-base">
+              <h4 className="font-semibold text-ink text-base">
                 شاركنا تجربتك وتقييمك للمنتج
               </h4>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-ink-3 mt-0.5">
                 مشاركتك تدعم رواد الأعمال العمانيين وتساعد المشترين الآخرين في اتخاذ القرار
               </p>
             </div>
@@ -524,16 +519,16 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => signInWithGoogle()}
-                className="text-xs font-bold text-[#1f5b70] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-medium text-ink hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <User className="w-3.5 h-3.5" />
-                <span>تسجيل الدخول كعميل موثق</span>
+                <span>تسجيل الدخول</span>
               </button>
             )}
           </div>
 
           {formError && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2 font-medium">
+            <div className="p-3 bg-raised border border-line text-bad text-xs rounded-lg flex items-center gap-2 font-medium">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{formError}</span>
             </div>
@@ -541,11 +536,11 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
           {/* Interactive Star Rating Selector */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-slate-700">
-              تقييمك الإجمالي للمنتج <span className="text-rose-500">*</span>
+            <label className="block text-xs font-medium text-ink-2">
+              تقييمك الإجمالي للمنتج <span className="text-bad">*</span>
             </label>
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 p-2 bg-slate-50 border border-slate-200 rounded-xl">
+              <div className="flex items-center gap-1.5 p-2 bg-raised border border-line rounded-lg">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     type="button"
@@ -553,19 +548,19 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                     onClick={() => setSelectedRating(star)}
                     onMouseEnter={() => setHoverRating(star)}
                     onMouseLeave={() => setHoverRating(0)}
-                    className="p-1 text-slate-300 hover:scale-125 transition-transform cursor-pointer"
+                    className="p-1 text-ink-2 transition-colors cursor-pointer"
                   >
                     <Star
                       className={`w-7 h-7 ${
                         star <= (hoverRating || selectedRating)
-                          ? 'text-amber-400 fill-amber-400 drop-shadow-xs'
-                          : 'text-slate-300'
+                          ? 'text-gold fill-gold'
+                          : 'text-ink-2'
                       }`}
                     />
                   </button>
                 ))}
               </div>
-              <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+              <span className="text-xs font-medium text-gold bg-raised border border-line px-3 py-1.5 rounded-lg">
                 {getRatingLabel(hoverRating || selectedRating)}
               </span>
             </div>
@@ -574,26 +569,26 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
           {/* Reviewer Details Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">
                 اسم المراجع / كنية التقييم
               </label>
               <input
                 type="text"
                 value={reviewerName}
                 onChange={(e) => setReviewerName(e.target.value)}
-                placeholder="مثال: سالم العماني، أو زائر معتمد"
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] text-start"
+                placeholder="مثال: سالم العماني"
+                className="w-full bg-raised border border-line rounded-lg px-4 py-2.5 text-xs text-ink focus:outline-hidden focus:ring-2 focus:ring-gold text-start"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">
                 المحافظة (السلطنة)
               </label>
               <select
                 value={governorate}
                 onChange={(e) => setGovernorate(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] cursor-pointer text-start"
+                className="w-full bg-raised border border-line rounded-lg px-4 py-2.5 text-xs text-ink focus:outline-hidden focus:ring-2 focus:ring-gold cursor-pointer text-start"
               >
                 {OMAN_GOVERNORATES.map((gov) => (
                   <option key={gov} value={gov}>
@@ -606,7 +601,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
           {/* Tags Selector */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">
+            <label className="block text-xs font-medium text-ink-2">
               اختر وسوماً تعبر عن تجربتك (اختياري)
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -617,10 +612,10 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                     type="button"
                     key={tag}
                     onClick={() => toggleTag(tag)}
-                    className={`px-3 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                    className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#153e4d] text-[#e9cca0] border border-[#c59b5f]/50'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-raised text-gold border border-line'
+                        : 'bg-raised text-ink-2 hover:bg-hover'
                     }`}
                   >
                     {tag}
@@ -632,11 +627,11 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
           {/* Comment Text Area */}
           <div className="space-y-1.5">
-            <div className="flex justify-between items-center text-xs font-bold text-slate-700">
+            <div className="flex justify-between items-center text-xs font-medium text-ink-2">
               <label>
-                نص التقييم والملاحظات <span className="text-rose-500">*</span>
+                نص التقييم والملاحظات <span className="text-bad">*</span>
               </label>
-              <span className="text-[11px] text-slate-400 font-normal">
+              <span className="text-xs text-ink-3 font-normal">
                 {commentText.length} / 1000 حرف
               </span>
             </div>
@@ -646,7 +641,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
               onChange={(e) => setCommentText(e.target.value)}
               maxLength={1000}
               placeholder="اكتب ملاحظاتك عن جودة المنتج، دقة الوصف، التغليف، أو طريقة استخدامه..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#1f5b70] leading-relaxed text-start"
+              className="w-full bg-raised border border-line rounded-lg p-3 text-xs text-ink focus:outline-hidden focus:ring-2 focus:ring-gold leading-relaxed text-start"
             />
           </div>
 
@@ -655,14 +650,14 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
             <button
               type="button"
               onClick={() => setIsFormOpen(false)}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-lg text-xs font-medium text-ink-2 hover:bg-raised transition-colors cursor-pointer"
             >
               إلغاء
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 bg-[#008450] hover:bg-[#00683f] text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 bg-gold text-on-gold hover:bg-gold-hover"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{isSubmitting ? 'جارٍ النشر...' : 'نشر التقييم الآن'}</span>
@@ -678,10 +673,10 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
           <button
             type="button"
             onClick={() => setFilterStar('all')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
               filterStar === 'all'
-                ? 'bg-[#153e4d] text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-raised text-ink'
+                : 'bg-raised text-ink-2 hover:bg-hover'
             }`}
           >
             جميع التقييمات ({reviews.length})
@@ -691,15 +686,15 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
               type="button"
               key={star}
               onClick={() => setFilterStar(star)}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1 cursor-pointer ${
                 filterStar === star
-                  ? 'bg-amber-500 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-gold text-ink'
+                  : 'bg-raised text-ink-2 hover:bg-hover'
               }`}
             >
               <span>{star}</span>
               <Star className="w-3 h-3 fill-current" />
-              <span className="text-[10px] opacity-80">
+              <span className="text-xs opacity-80">
                 ({ratingStats.distribution[star as 5 | 4 | 3] || 0})
               </span>
             </button>
@@ -708,11 +703,11 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
         {/* Sort Dropdown */}
         <div className="flex items-center gap-2 text-xs">
-          <span className="text-slate-400 font-medium">ترتيب حسب:</span>
+          <span className="text-ink-3 font-medium">ترتيب حسب:</span>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-700 font-bold focus:outline-hidden cursor-pointer"
+            className="bg-raised border border-line rounded-lg px-3 py-1.5 text-xs text-ink-2 font-medium focus:outline-hidden cursor-pointer"
           >
             <option value="newest">الأحدث تاريخاً</option>
             <option value="highest">الأعلى تقييماً</option>
@@ -724,14 +719,14 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
       {/* Reviews List */}
       <div className="space-y-4">
         {filteredAndSortedReviews.length === 0 ? (
-          <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-8 text-center space-y-3">
-            <div className="w-12 h-12 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto">
-              <Star className="w-6 h-6 fill-amber-400 text-amber-400" />
+          <div className="bg-raised border border-line rounded-lg p-8 text-center space-y-3">
+            <div className="w-12 h-12 bg-raised text-gold rounded-full flex items-center justify-center mx-auto">
+              <Star className="w-6 h-6 fill-gold text-gold" />
             </div>
-            <h4 className="font-bold text-slate-800 text-sm">
+            <h4 className="font-medium text-ink text-sm">
               لا توجد تقييمات مطابقة لهذا الفلتر
             </h4>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <p className="text-xs text-ink-3 max-w-sm mx-auto">
               كن أول من يقيّم هذا المنتج العماني وشارك المشترين رأيك في جودته وأصالته.
             </p>
             <button
@@ -740,7 +735,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                 setFilterStar('all');
                 setIsFormOpen(true);
               }}
-              className="px-4 py-2 bg-[#153e4d] text-[#e9cca0] rounded-xl text-xs font-bold hover:bg-[#1f5b70] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
             >
               كتابة أول تقييم الآن
             </button>
@@ -754,29 +749,29 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
             return (
               <div
                 key={review.id}
-                className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-all space-y-3"
+                className="border-t border-line pt-5 space-y-3"
               >
                 {/* Reviewer Header */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#153e4d] to-[#1f5b70] text-[#e9cca0] flex items-center justify-center font-black text-sm shadow-xs shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-raised text-gold flex items-center justify-center text-sm shrink-0">
                       {review.userName.charAt(0) || 'م'}
                     </div>
 
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-black text-slate-900 text-sm">
+                        <span className="font-semibold text-ink text-sm">
                           {review.userName}
                         </span>
                         {review.isVerifiedPurchase && (
-                          <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-bold">
-                            <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                            <span>مشتري معتمد 🇴🇲</span>
+                          <span className="inline-flex items-center gap-1 bg-raised text-good border border-line px-2 py-0.5 rounded-md text-xs font-medium">
+                            <ShieldCheck className="w-3 h-3 text-good" />
+                            <span>مشتري معتمد</span>
                           </span>
                         )}
                         {review.governorate && (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                            <MapPin className="w-3 h-3 text-slate-400" />
+                          <span className="inline-flex items-center gap-1 text-xs text-ink-3">
+                            <MapPin className="w-3 h-3 text-ink-3" />
                             <span>{review.governorate}</span>
                           </span>
                         )}
@@ -789,13 +784,13 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                               key={star}
                               className={`w-3.5 h-3.5 ${
                                 star <= review.rating
-                                  ? 'text-amber-400 fill-amber-400'
-                                  : 'text-slate-200'
+                                  ? 'text-gold fill-gold'
+                                  : 'text-ink-2'
                               }`}
                             />
                           ))}
                         </div>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-xs text-ink-3">
                           {formatDate(review.createdAt)}
                         </span>
                       </div>
@@ -806,7 +801,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDeleteReview(review.id)}
-                      className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                      className="text-ink-3 hover:text-bad p-1.5 rounded-lg hover:bg-raised transition-colors cursor-pointer"
                       title="حذف التقييم"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -820,7 +815,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                     {review.tags.map((tag, idx) => (
                       <span
                         key={idx}
-                        className="bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-0.5 rounded-md"
+                        className="bg-raised text-ink-2 text-xs font-medium px-2.5 py-0.5 rounded-md"
                       >
                         {tag}
                       </span>
@@ -829,13 +824,13 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                 )}
 
                 {/* Review Text */}
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal whitespace-pre-line">
+                <p className="text-xs sm:text-sm text-ink-2 leading-relaxed font-normal whitespace-pre-line">
                   {review.comment}
                 </p>
 
                 {/* Helpful Actions Footer */}
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                  <div className="text-[11px] text-slate-400">
+                <div className="flex items-center justify-between pt-2 border-t border-line text-xs">
+                  <div className="text-xs text-ink-3">
                     هل كانت هذه التجربة مفيدة لك؟
                   </div>
 
@@ -843,17 +838,17 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                     type="button"
                     onClick={() => handleHelpfulVote(review.id)}
                     disabled={hasVoted}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       hasVoted
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                        ? 'bg-raised text-good border border-line'
+                        : 'bg-raised hover:bg-hover text-ink-2'
                     }`}
                   >
                     <ThumbsUp
-                      className={`w-3.5 h-3.5 ${hasVoted ? 'fill-emerald-600 text-emerald-600' : ''}`}
+                      className={`w-3.5 h-3.5 ${hasVoted ? 'fill-good text-good' : ''}`}
                     />
                     <span>مفيد</span>
-                    <span className="bg-white/80 px-1.5 py-0.2 rounded-md text-[10px]">
+                    <span className="bg-surface px-1.5 py-0.2 rounded-md text-xs">
                       {review.helpfulCount}
                     </span>
                   </button>

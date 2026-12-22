@@ -131,7 +131,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (isInWishlist(product.id)) return;
 
     setWishlist((prev) => [...prev, product]);
-    showToast(`تمت إضافة "${product.title}" إلى قائمة أمنياتك ❤️`);
+    showToast(`تمت إضافة "${product.title}" إلى قائمة أمنياتك`);
 
     if (user) {
       try {

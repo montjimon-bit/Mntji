@@ -11,7 +11,7 @@ import {
   CheckCircle2,
   Lock,
   ShoppingBag,
-  Sparkles,
+  Loader2,
   Banknote,
   AlertCircle,
 } from 'lucide-react';
@@ -20,6 +20,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { OMAN_GOVERNORATES } from '../data/mockData';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
+import { PageHeader } from '../components/PageHeader';
 
 interface CheckoutViewProps {
   onNavigate: (view: string) => void;
@@ -168,13 +169,13 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
   if (!items || items.length === 0) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-5">
-        <div className="w-20 h-20 rounded-3xl bg-[#153e4d]/10 text-[#153e4d] mx-auto flex items-center justify-center">
-          <ShoppingBag className="w-10 h-10 text-[#c59b5f]" />
+        <div className="w-20 h-20 rounded-xl bg-raised text-ink mx-auto flex items-center justify-center">
+          <ShoppingBag className="w-10 h-10 text-gold" />
         </div>
-        <h2 className="text-2xl font-black text-slate-900 dark:text-white">
+        <h2 className="text-2xl font-semibold text-ink">
           {t('سلة المشتريات فارغة حالياً', 'Your Shopping Cart is Empty')}
         </h2>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-ink-3">
           {t(
             'أضف منتجات عُمانية إلى سلتك أولاً لإتمام الطلب.',
             'Add Omani products to your cart first to complete your order.'
@@ -183,7 +184,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
         <button
           type="button"
           onClick={() => onNavigate('marketplace.html')}
-          className="px-6 py-3 bg-[#153e4d] text-[#e9cca0] rounded-2xl font-bold text-sm hover:bg-[#1f5b70] transition cursor-pointer"
+          className="px-6 py-3 rounded-lg font-medium text-sm transition-colors cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
         >
           {t('العودة إلى سوق المنتجات', 'Back to Marketplace')}
         </button>
@@ -192,49 +193,24 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      {/* رأس الصفحة */}
-      <div className="bg-gradient-to-r from-[#122e3a] via-[#153e4d] to-[#1f5b70] rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-[#c59b5f]/30 flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#dfba83] bg-[#c59b5f]/15 px-3 py-1 rounded-full border border-[#c59b5f]/30">
-            <ShieldCheck className="w-4 h-4 text-[#c59b5f]" />
-            <span>{t('إتمام الطلب والدفع الآمن', 'Secure Checkout & Payment')}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black">
-            {t('إتمام الطلب والدفع الوطني المعتمد', 'Checkout & Certified National Payment')}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300">
-            {t(
-              'اختر الدفع الإلكتروني عبر بوابة ثواني أو الدفع نقداً عند استلام طلبك.',
-              'Choose online payment via Thawani Pay or Cash on Delivery.'
-            )}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="bg-[#4f46e5] px-4 py-2.5 rounded-2xl border border-indigo-300/40 shadow-lg flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#dfba83]" />
-            <span className="font-black text-xs sm:text-sm">Thawani Pay</span>
-          </div>
-          <div className="bg-emerald-600/90 px-4 py-2.5 rounded-2xl border border-emerald-400/40 shadow-lg flex items-center gap-2">
-            <Banknote className="w-4 h-4 text-white" />
-            <span className="font-bold text-xs sm:text-sm">{t('عند الاستلام', 'COD')}</span>
-          </div>
-        </div>
-      </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <PageHeader
+        title={t('إتمام الطلب', 'Checkout')}
+        text={t('ادفع عبر ثواني أو نقداً عند الاستلام', 'Pay with Thawani or cash on delivery')}
+      />
 
       <form onSubmit={handleConfirmOrder} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* العمود الأيمن: بيانات التوصيل + اختيار وسيلة الدفع */}
         <div className="lg:col-span-7 space-y-6">
           {/* 1. بيانات التوصيل */}
-          <div className="bg-white dark:bg-[#0d232d] rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-            <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-[#c59b5f]" />
+          <div className="bg-surface rounded-xl p-6 border border-line space-y-4">
+            <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
+              <MapPin className="w-5 h-5 text-gold" />
               <span>{t('بيانات المستلم وعنوان التوصيل', 'Recipient & Delivery Details')}</span>
             </h2>
 
             {generalError && (
-              <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
+              <div className="p-3.5 rounded-lg bg-raised border border-line text-bad text-xs font-medium flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{generalError}</span>
               </div>
@@ -243,11 +219,11 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* الاسم الكامل */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-ink-2 mb-1.5">
                   {t('الاسم الكامل (الثنائي) *', 'Full Name *')}
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-slate-400 absolute top-3 start-3.5" />
+                  <User className="w-4 h-4 text-ink-3 absolute top-3 start-3.5" />
                   <input
                     type="text"
                     value={customerName}
@@ -257,26 +233,26 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
                         setFieldErrors((prev) => ({ ...prev, customerName: undefined }));
                       }
                     }}
-                    placeholder={t('مثال: حذيفة موسى الشيلي', 'e.g., Huthifa Moosa')}
-                    className={`w-full ps-10 pe-4 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-hidden ${
+                    placeholder={t('مثال: سالم الحارثي', 'e.g., Salim Al Harthi')}
+                    className={`w-full ps-10 pe-4 py-2.5 rounded-lg border bg-raised text-sm focus:outline-hidden ${
                       fieldErrors.customerName
-                        ? 'border-rose-500 focus:border-rose-500'
-                        : 'border-slate-200 dark:border-slate-700 focus:border-[#1f5b70]'
+                        ? 'border-bad focus:border-bad'
+                        : 'border-line focus:border-line'
                     }`}
                   />
                 </div>
                 {fieldErrors.customerName && (
-                  <p className="text-[11px] text-rose-600 font-bold mt-1">{fieldErrors.customerName}</p>
+                  <p className="text-xs text-bad font-medium mt-1">{fieldErrors.customerName}</p>
                 )}
               </div>
 
               {/* رقم الهاتف العُماني */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-ink-2 mb-1.5">
                   {t('رقم الهاتف العُماني (8 أرقام) *', 'Omani Phone (8 digits) *')}
                 </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-400 absolute top-3 start-3.5" />
+                <div className="relative" dir="ltr">
+                  <Phone className="w-4 h-4 text-ink-3 absolute top-3 end-3.5" />
                   <input
                     type="tel"
                     inputMode="numeric"
@@ -285,29 +261,29 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
                     value={phone}
                     onChange={(e) => handlePhoneChange(e.target.value)}
                     placeholder="9XXXXXXX"
-                    className={`w-full ps-10 pe-14 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800/70 text-sm text-start font-mono focus:outline-hidden ${
+                    className={`w-full ps-14 pe-10 py-2.5 rounded-lg border bg-raised text-sm text-start tabular-nums focus:outline-hidden ${
                       fieldErrors.phone
-                        ? 'border-rose-500 focus:border-rose-500'
-                        : 'border-slate-200 dark:border-slate-700 focus:border-[#1f5b70]'
+                        ? 'border-bad focus:border-bad'
+                        : 'border-line focus:border-line'
                     }`}
                   />
-                  <span className="absolute top-2.5 end-3 text-[11px] font-mono font-bold text-slate-400">
+                  <span className="absolute top-3 start-3 text-xs tabular-nums text-ink-3">
                     +968
                   </span>
                 </div>
                 {fieldErrors.phone && (
-                  <p className="text-[11px] text-rose-600 font-bold mt-1">{fieldErrors.phone}</p>
+                  <p className="text-xs text-bad font-medium mt-1">{fieldErrors.phone}</p>
                 )}
               </div>
             </div>
 
             {/* البريد الإلكتروني */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">
                 {t('البريد الإلكتروني (لإرسال الفاتورة)', 'Email Address (for Receipt)')}
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute top-3 start-3.5" />
+                <Mail className="w-4 h-4 text-ink-3 absolute top-3 start-3.5" />
                 <input
                   type="email"
                   dir="ltr"
@@ -319,28 +295,28 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
                     }
                   }}
                   placeholder="name@example.com"
-                  className={`w-full ps-10 pe-4 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800/70 text-sm text-start focus:outline-hidden ${
+                  className={`w-full ps-10 pe-4 py-2.5 rounded-lg border bg-raised text-sm text-start focus:outline-hidden ${
                     fieldErrors.email
-                      ? 'border-rose-500 focus:border-rose-500'
-                      : 'border-slate-200 dark:border-slate-700 focus:border-[#1f5b70]'
+                      ? 'border-bad focus:border-bad'
+                      : 'border-line focus:border-line'
                   }`}
                 />
               </div>
               {fieldErrors.email && (
-                <p className="text-[11px] text-rose-600 font-bold mt-1">{fieldErrors.email}</p>
+                <p className="text-xs text-bad font-medium mt-1">{fieldErrors.email}</p>
               )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* المحافظة */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-ink-2 mb-1.5">
                   {t('المحافظة *', 'Governorate *')}
                 </label>
                 <select
                   value={governorate}
                   onChange={(e) => setGovernorate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-hidden focus:border-[#1f5b70]"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-line bg-raised text-sm focus:outline-hidden focus:border-line"
                 >
                   {OMAN_GOVERNORATES.map((gov) => (
                     <option key={gov} value={gov}>
@@ -352,7 +328,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
 
               {/* الولاية */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-ink-2 mb-1.5">
                   {t('الولاية *', 'Wilayat *')}
                 </label>
                 <input
@@ -365,21 +341,21 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
                     }
                   }}
                   placeholder={t('مثال: السيب، صحار، صلالة، نزوى', 'e.g., Seeb, Sohar, Salalah')}
-                  className={`w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-hidden ${
+                  className={`w-full px-3.5 py-2.5 rounded-lg border bg-raised text-sm focus:outline-hidden ${
                     fieldErrors.wilayat
-                      ? 'border-rose-500 focus:border-rose-500'
-                      : 'border-slate-200 dark:border-slate-700 focus:border-[#1f5b70]'
+                      ? 'border-bad focus:border-bad'
+                      : 'border-line focus:border-line'
                   }`}
                 />
                 {fieldErrors.wilayat && (
-                  <p className="text-[11px] text-rose-600 font-bold mt-1">{fieldErrors.wilayat}</p>
+                  <p className="text-xs text-bad font-medium mt-1">{fieldErrors.wilayat}</p>
                 )}
               </div>
             </div>
 
             {/* العنوان التفصيلي */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">
                 {t('المنطقة / الشارع / رقم المنزل *', 'Area / Street / House No. *')}
               </label>
               <input
@@ -392,22 +368,22 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
                   }
                 }}
                 placeholder={t('مثال: المعبيلة الجنوبية - شارع النور - منزل 42', 'e.g., Al Maabilah South, House 42')}
-                className={`w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-hidden ${
+                className={`w-full px-3.5 py-2.5 rounded-lg border bg-raised text-sm focus:outline-hidden ${
                   fieldErrors.address
-                    ? 'border-rose-500 focus:border-rose-500'
-                    : 'border-slate-200 dark:border-slate-700 focus:border-[#1f5b70]'
+                    ? 'border-bad focus:border-bad'
+                    : 'border-line focus:border-line'
                 }`}
               />
               {fieldErrors.address && (
-                <p className="text-[11px] text-rose-600 font-bold mt-1">{fieldErrors.address}</p>
+                <p className="text-xs text-bad font-medium mt-1">{fieldErrors.address}</p>
               )}
             </div>
           </div>
 
           {/* 2. اختيار وسيلة الدفع: بوابة ثواني أو الدفع عند الاستلام */}
-          <div className="bg-white dark:bg-[#0d232d] rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-            <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-[#4f46e5]" />
+          <div className="bg-surface rounded-xl p-6 border border-line space-y-4">
+            <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
+              <CreditCard className="w-5 h-5 text-gold" />
               <span>{t('اختر وسيلة الدفع', 'Select Payment Method')}</span>
             </h2>
 
@@ -416,25 +392,24 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setPaymentMethod('thawani')}
-                className={`w-full p-4 rounded-2xl border-2 text-start transition-all flex items-center justify-between gap-4 cursor-pointer ${
+                className={`w-full p-4 rounded-lg border text-start transition-colors flex items-center justify-between gap-4 cursor-pointer ${
                   paymentMethod === 'thawani'
-                    ? 'border-[#4f46e5] bg-[#4f46e5]/5 dark:bg-[#4f46e5]/15'
-                    : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                    ? 'border-gold bg-raised'
+                    : 'border-line hover:border-line'
                 }`}
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-xl bg-[#4f46e5] text-white font-black flex flex-col items-center justify-center shadow-sm shrink-0">
-                    <span className="text-[11px] leading-none">Thawani</span>
-                    <span className="text-[10px] text-indigo-200 mt-0.5">ثواني</span>
+                  <div className="w-10 h-10 rounded-lg bg-surface text-gold flex items-center justify-center shrink-0">
+                    <CreditCard className="w-5 h-5" strokeWidth={1.5} />
                   </div>
                   <div>
-                    <div className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                    <div className="font-semibold text-sm text-ink flex items-center gap-2">
                       <span>{t('الدفع الإلكتروني عبر بوابة ثواني (Thawani Pay)', 'Pay Online via Thawani Pay')}</span>
                       {paymentMethod === 'thawani' && (
-                        <CheckCircle2 className="w-4 h-4 text-[#4f46e5] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-gold shrink-0" />
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-ink-3 mt-0.5">
                       {t(
                         'دفع آمن ومباشر بالبطاقات البنكية العُمانية والدولية عبر بوابة ثواني.',
                         'Secure card payment via CBO-licensed Thawani gateway.'
@@ -448,7 +423,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
                   name="paymentMethod"
                   checked={paymentMethod === 'thawani'}
                   onChange={() => setPaymentMethod('thawani')}
-                  className="w-5 h-5 accent-[#4f46e5] shrink-0"
+                  className="w-5 h-5 accent-gold shrink-0"
                 />
               </button>
 
@@ -456,24 +431,24 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setPaymentMethod('cod')}
-                className={`w-full p-4 rounded-2xl border-2 text-start transition-all flex items-center justify-between gap-4 cursor-pointer ${
+                className={`w-full p-4 rounded-lg border text-start transition-colors flex items-center justify-between gap-4 cursor-pointer ${
                   paymentMethod === 'cod'
-                    ? 'border-emerald-600 bg-emerald-500/5 dark:bg-emerald-500/15'
-                    : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                    ? 'border-line bg-raised'
+                    : 'border-line hover:border-line'
                 }`}
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center shadow-sm shrink-0">
-                    <Banknote className="w-6 h-6" />
+                  <div className="w-10 h-10 rounded-lg bg-surface text-gold flex items-center justify-center shrink-0">
+                    <Banknote className="w-5 h-5" strokeWidth={1.5} />
                   </div>
                   <div>
-                    <div className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                    <div className="font-semibold text-sm text-ink flex items-center gap-2">
                       <span>{t('الدفع نقداً عند الاستلام (Cash on Delivery)', 'Cash on Delivery (COD)')}</span>
                       {paymentMethod === 'cod' && (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-good shrink-0" />
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-ink-3 mt-0.5">
                       {t(
                         'ادفع قيمة الطلب نقداً بالريال العُماني لمندوب التوصيل عند استلام طلبك.',
                         'Pay in cash (OMR) to the delivery courier upon receiving your order.'
@@ -487,7 +462,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
                   name="paymentMethod"
                   checked={paymentMethod === 'cod'}
                   onChange={() => setPaymentMethod('cod')}
-                  className="w-5 h-5 accent-emerald-600 shrink-0"
+                  className="w-5 h-5 accent-good shrink-0"
                 />
               </button>
             </div>
@@ -496,8 +471,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
 
         {/* العمود الأيسر: ملخص الطلب */}
         <div className="lg:col-span-5">
-          <div className="bg-white dark:bg-[#0d232d] rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-lg space-y-5 sticky top-24">
-            <h2 className="text-lg font-black text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div className="bg-surface rounded-xl p-6 border border-line space-y-5 sticky top-24">
+            <h2 className="text-lg font-semibold text-ink border-b border-line pb-3">
               {t('ملخص الطلب', 'Order Summary')}
             </h2>
 
@@ -505,24 +480,24 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
               {items.map((item) => (
                 <div
                   key={item.product.id}
-                  className="flex items-center justify-between gap-3 text-xs border-b border-slate-100 dark:border-slate-800/70 pb-2.5"
+                  className="flex items-center justify-between gap-3 text-xs border-b border-line pb-2.5"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <img
                       src={item.product.image}
                       alt={item.product.title}
-                      className="w-11 h-11 rounded-xl object-cover shrink-0 bg-slate-100"
+                      className="w-11 h-11 rounded-lg object-cover shrink-0 bg-raised"
                     />
                     <div className="min-w-0">
-                      <div className="font-bold text-slate-900 dark:text-white truncate">
+                      <div className="font-medium text-ink truncate">
                         {item.product.title}
                       </div>
-                      <div className="text-slate-500">
+                      <div className="text-ink-3">
                         {t('الكمية:', 'Qty:')} {item.quantity} × {item.product.price.toFixed(3)} {currencyLabel}
                       </div>
                     </div>
                   </div>
-                  <div className="font-black text-slate-900 dark:text-white shrink-0">
+                  <div className="font-semibold text-ink shrink-0">
                     {(item.product.price * item.quantity).toFixed(3)} {currencyLabel}
                   </div>
                 </div>
@@ -530,25 +505,25 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
             </div>
 
             <div className="space-y-2 text-sm pt-2">
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+              <div className="flex justify-between text-ink-2">
                 <span>{t('المجموع الفرعي', 'Subtotal')}</span>
-                <span className="font-bold">
+                <span className="font-medium">
                   {subtotal.toFixed(3)} {currencyLabel}
                 </span>
               </div>
 
               {discount > 0 && (
-                <div className="flex justify-between text-emerald-600">
+                <div className="flex justify-between text-good">
                   <span>{t(`الخصم (${couponCode})`, `Discount (${couponCode})`)}</span>
-                  <span className="font-bold">
+                  <span className="font-medium">
                     -{discount.toFixed(3)} {currencyLabel}
                   </span>
                 </div>
               )}
 
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+              <div className="flex justify-between text-ink-2">
                 <span>{t('رسوم التوصيل', 'Delivery Fee')}</span>
-                <span className="font-bold text-emerald-600">
+                <span className="font-medium text-good">
                   {shippingFee === 0
                     ? t(
                         `مجاني (للطلبات فوق ${PLATFORM_CONFIG.freeShippingThreshold} ${PLATFORM_CONFIG.currencyAr})`,
@@ -558,16 +533,16 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
                 </span>
               </div>
 
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+              <div className="flex justify-between text-ink-2">
                 <span>{t(`ضريبة القيمة المضافة (${vatPercent}%)`, `VAT (${vatPercent}%)`)}</span>
-                <span className="font-bold">
+                <span className="font-medium">
                   {tax.toFixed(3)} {currencyLabel}
                 </span>
               </div>
 
-              <div className="flex justify-between text-base font-black text-slate-900 dark:text-white pt-3 border-t border-slate-200 dark:border-slate-700">
+              <div className="flex justify-between text-base font-semibold text-ink pt-3 border-t border-line">
                 <span>{t('الإجمالي المستحق', 'Total Amount Due')}</span>
-                <span className="text-[#153e4d] dark:text-[#dfba83] text-xl">
+                <span className="text-ink text-xl">
                   {total.toFixed(3)} {currencyLabel}
                 </span>
               </div>
@@ -576,15 +551,15 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
             <button
               type="submit"
               disabled={isProcessing}
-              className={`w-full py-4 px-6 rounded-2xl disabled:opacity-60 text-white font-black text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
+              className={`w-full py-4 px-6 rounded-lg disabled:opacity-60 text-ink font-semibold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-colors cursor-pointer ${
                 paymentMethod === 'thawani'
-                  ? 'bg-[#4f46e5] hover:bg-[#4338ca] shadow-indigo-500/25'
-                  : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/25'
+                  ? 'bg-gold hover:bg-gold'
+                  : 'bg-good hover:bg-good'
               }`}
             >
               {isProcessing ? (
                 <>
-                  <Sparkles className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-5 h-5 animate-spin" />
                   <span>
                     {paymentMethod === 'thawani'
                       ? t('جاري التحويل إلى بوابة ثواني...', 'Redirecting to Thawani Pay...')
@@ -594,9 +569,9 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
               ) : (
                 <>
                   {paymentMethod === 'thawani' ? (
-                    <Lock className="w-4 h-4 text-[#dfba83]" />
+                    <Lock className="w-4 h-4 text-gold" />
                   ) : (
-                    <CheckCircle2 className="w-4 h-4 text-white" />
+                    <CheckCircle2 className="w-4 h-4 text-ink" />
                   )}
                   <span>
                     {paymentMethod === 'thawani'
@@ -608,12 +583,12 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
               )}
             </button>
 
-            <div className="text-[11px] text-center text-slate-400 flex items-center justify-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+            <div className="text-xs text-center text-ink-3 flex items-center justify-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-good" />
               <span>
                 {paymentMethod === 'thawani'
-                  ? t('معاملة محمية ومشفرة بالكامل عبر ثواني', '100% Protected & Encrypted via Thawani')
-                  : t('توصيل مضمون لجميع محافظات سلطنة عُمان', 'Guaranteed delivery across all Oman Governorates')}
+                  ? t('الدفع يتم في صفحة ثواني', 'You pay on the Thawani page')
+                  : t('التوصيل لكل المحافظات', 'Delivery to every governorate')}
               </span>
             </div>
           </div>

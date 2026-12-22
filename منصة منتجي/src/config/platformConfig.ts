@@ -7,4 +7,4 @@ export const PLATFORM_CONFIG = {
   merchantEmail: 'montjimon@gmail.com',
   supportPhone: '+968 9484 2840',
   supportWhatsapp: '96894842840',
-} as const;
+} as const;

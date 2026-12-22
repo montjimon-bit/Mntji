@@ -24,7 +24,7 @@ export const MontajiLogo: React.FC<MontajiLogoProps> = ({
         {/* Orbit Path */}
         <path
           d="M 120 105 A 130 130 0 1 1 290 280 A 130 130 0 0 1 75 190"
-          stroke="#1f5b70"
+          stroke="var(--logo-main)"
           strokeWidth="16"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -32,7 +32,7 @@ export const MontajiLogo: React.FC<MontajiLogoProps> = ({
 
         {/* Left Gold Ring Node */}
         <circle cx="70" cy="155" r="28" fill="#c59b5f" />
-        <circle cx="70" cy="155" r="14" fill="#ffffff" />
+        <circle cx="70" cy="155" r="14" fill="var(--logo-cut)" />
 
         {/* Bottom Gold Node */}
         <circle cx="178" cy="324" r="22" fill="#c59b5f" />
@@ -40,7 +40,7 @@ export const MontajiLogo: React.FC<MontajiLogoProps> = ({
         {/* Shopping Bag Handle */}
         <path
           d="M 260 120 C 260 85, 305 85, 305 120"
-          stroke="#1f5b70"
+          stroke="var(--logo-main)"
           strokeWidth="15"
           strokeLinecap="round"
         />
@@ -48,33 +48,33 @@ export const MontajiLogo: React.FC<MontajiLogoProps> = ({
         {/* Shopping Bag Body */}
         <path
           d="M 235 120 L 330 120 L 340 220 C 340 226, 335 230, 328 230 L 238 230 C 231 230, 226 226, 226 220 Z"
-          fill="#1f5b70"
+          fill="var(--logo-main)"
         />
-        <circle cx="255" cy="140" r="7" fill="#ffffff" />
-        <circle cx="305" cy="140" r="7" fill="#ffffff" />
-        <rect x="256" y="160" width="48" height="42" rx="12" fill="#ffffff" />
-        <rect x="266" y="170" width="28" height="22" rx="6" fill="#1f5b70" />
+        <circle cx="255" cy="140" r="7" fill="var(--logo-cut)" />
+        <circle cx="305" cy="140" r="7" fill="var(--logo-cut)" />
+        <rect x="256" y="160" width="48" height="42" rx="12" fill="var(--logo-cut)" />
+        <rect x="266" y="170" width="28" height="22" rx="6" fill="var(--logo-main)" />
 
         {/* House Outline */}
         <path
           d="M 180 135 L 105 205 L 123 205 L 123 285 L 255 285 L 255 205 L 273 205 Z"
-          stroke="#1f5b70"
+          stroke="var(--logo-main)"
           strokeWidth="15"
           strokeLinejoin="round"
           strokeLinecap="round"
         />
 
         {/* Center Person */}
-        <circle cx="177" cy="205" r="21" fill="#1f5b70" />
-        <path d="M 148 285 C 148 240, 206 240, 206 285 Z" fill="#1f5b70" />
+        <circle cx="177" cy="205" r="21" fill="var(--logo-main)" />
+        <path d="M 148 285 C 148 240, 206 240, 206 285 Z" fill="var(--logo-main)" />
 
         {/* Left Person */}
-        <circle cx="135" cy="225" r="16" fill="#1f5b70" />
-        <path d="M 112 285 C 112 250, 158 250, 158 285 Z" fill="#1f5b70" />
+        <circle cx="135" cy="225" r="16" fill="var(--logo-main)" />
+        <path d="M 112 285 C 112 250, 158 250, 158 285 Z" fill="var(--logo-main)" />
 
         {/* Right Person */}
-        <circle cx="221" cy="225" r="16" fill="#1f5b70" />
-        <path d="M 198 285 C 198 250, 244 250, 244 285 Z" fill="#1f5b70" />
+        <circle cx="221" cy="225" r="16" fill="var(--logo-main)" />
+        <path d="M 198 285 C 198 250, 244 250, 244 285 Z" fill="var(--logo-main)" />
       </svg>
 
       {showText && (
