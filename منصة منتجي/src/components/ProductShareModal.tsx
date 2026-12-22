@@ -133,11 +133,11 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({ product, o
       )}
 
       {/* نافذة المنتج والمشاركة العادية */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" dir="rtl">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
         <div className="bg-white dark:bg-[#0d232d] text-slate-800 dark:text-slate-100 rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-slate-200 dark:border-slate-700 animate-in zoom-in-95">
           <button
             onClick={onClose}
-            className="absolute left-5 top-5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="absolute end-5 top-5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -157,7 +157,7 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({ product, o
             <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-xs">
               <div className="relative aspect-16/9 bg-slate-200 overflow-hidden">
                 <img src={product.image} alt={product.title} className="w-full h-full object-cover" />
-                <div className="absolute top-2 right-2 bg-[#153e4d] text-[#dfba83] text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs">
+                <div className="absolute top-2 start-2 bg-[#153e4d] text-[#dfba83] text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs">
                   منصة مُنتجي 🇴🇲
                 </div>
               </div>

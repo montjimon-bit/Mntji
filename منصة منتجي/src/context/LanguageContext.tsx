@@ -268,22 +268,300 @@ const FULL_PLATFORM_DICTIONARY: Record<string, string> = {
   'شروط الاستخدام': 'Terms of Use',
   'سياسة الخصوصية': 'Privacy Policy',
   'صُنع بفخر في سلطنة عمان 🇴🇲': 'Proudly Made in Oman 🇴🇲',
+  // 7. المفضلة والطلبات والتقييمات وقصص النجاح والمسار العلوي
+  'حسابي • قائمة الأمنيات والمفضلة': 'My Account • Wishlist',
+  'قائمة أمنياتي والمنتجات المحفوظة': 'My Wishlist & Saved Products',
+  'احفظ منتجاتك المفضلة من سوق الحرفيين والمزارعين والأسر المنتجة في سلطنة عُمان، وقارن بينها وأضفها لسلة مشترياتك وقتما تشاء بنقرة واحدة.': 'Save the products you like from Omani artisans, farmers and home businesses, compare them, and add them to your cart whenever you are ready.',
+  'لديك': 'You have',
+  'منتجات في قائمة الأمنيات': 'items in your wishlist',
+  'القيمة التقديرية:': 'Estimated value:',
+  'إضافة الكل إلى السلة': 'Add All to Cart',
+  'إفراغ القائمة': 'Clear Wishlist',
+  'تمت إضافة جميع منتجات قائمة أمنياتك إلى سلة التسوق بنجاح!': 'All wishlist items were added to your cart!',
+  'الانتقال للسلة ↗': 'Go to Cart ↗',
+  'قائمة أمنياتك فارغة حالياً': 'Your wishlist is empty',
+  'استكشف سوق المنتجات العمانية الفاخرة والأسر المنتجة، واضغط على أيقونة القلب ❤️ لحفظ منتجاتك المفضلة هنا والرجوع إليها أو شرائها لاحقاً.': 'Browse the marketplace and tap the heart ❤️ to save products here and come back to them later.',
+  'تصفح سوق المنتجات العمانية الآن': 'Browse the Omani Marketplace',
+  'إزالة من قائمة الأمنيات': 'Remove from wishlist',
+  'ريادة ✓': 'Riyada ✓',
+  'متوفر (': 'In stock (',
+  'السعر': 'Price',
+  'التاجر / الأسرة المنتجة:': 'Seller:',
+  'حامل بطاقة ريادة ومعتمد رسمياً': 'Riyada card holder',
+  'السعر شامل الضريبة': 'Price incl. VAT',
+  'أضف إلى السلة': 'Add to Cart',
+  'تم الاستلام': 'Received',
+  'قيد التجهيز': 'Preparing',
+  'قيد التوصيل': 'Out for Delivery',
+  'تم التسليم': 'Delivered',
+  'طلباتي وتتبع الشحنات': 'My Orders & Tracking',
+  'تابع حالة طلبياتك المباشرة وفواتير المشتريات من رواد الأعمال العمانيين': 'Track your orders and invoices from Omani entrepreneurs',
+  'لا توجد طلبات مسجلة': 'No orders yet',
+  'لم تسجل أي طلبات بهذه الحالة بعد. تصفح منتجات رواد الأعمال وأضف ما يعجبك!': 'You have no orders with this status yet. Browse the marketplace and add what you like!',
+  'تصفح السوق العماني': 'Browse the Marketplace',
+  'تاريخ الطلب:': 'Order date:',
+  'إجمالي الطلب': 'Order total',
+  'المنتجات (': 'Products (',
+  'عنوان التوصيل:': 'Delivery address:',
+  'تفاصيل السداد:': 'Payment details:',
+  'وسيلة الدفع:': 'Payment method:',
+  'بطاقة بنك مسقط / عُمان نت': 'Bank Muscat card / OmanNet',
+  'محفظة ثواني': 'Thawani wallet',
+  'بطاقة ائتمانية': 'Credit card',
+  'الدفع عند الاستلام': 'Cash on delivery',
+  'الدفع عند الاستلام (COD)': 'Cash on delivery (COD)',
+  'بوابة ثواني الإلكترونية (Thawani Pay)': 'Thawani Pay',
+  'المجموع الفرعي:': 'Subtotal:',
+  'التوصيل:': 'Delivery:',
+  'مجاني': 'Free',
+  'لا يوجد طلب حالي لعرضه': 'No current order to show',
+  'يمكنك استعراض تاريخ طلباتك السابقة أو التسوق من منصة منتجي.': 'You can review your past orders or continue shopping on Montaji.',
+  'تصفح سوق المنتجات': 'Browse the Marketplace',
+  'تم إرسال تفاصيل الطلبية تلقائياً إلى بريد التاجر لتأكيدها!': 'Order details were emailed to the seller for confirmation!',
+  'شكراً لك! تم استلام طلبك بنجاح': 'Thank you! Your order has been received',
+  'تم إرسال إشعار فوري لبريد التاجر وظهرت الطلبية في لوحة المتجر لتأكيدها وتجهيزها لك.': 'The seller has been notified and will confirm and prepare your order.',
+  'رقم الطلب:': 'Order number:',
+  'مراحل الشحن والتجهيز المباشر:': 'Order progress:',
+  'تفاصيل الفاتورة والشحن': 'Invoice & Shipping Details',
+  'طباعة الفاتورة': 'Print Invoice',
+  'بيانات العميل وعنوان التوصيل:': 'Customer & delivery address:',
+  'طريقة الدفع والشحن:': 'Payment & shipping:',
+  'طريقة الدفع:': 'Payment method:',
+  'الشحن: توصيل سريع وموثوق إلى باب المنزل': 'Shipping: delivery to your door',
+  'المنتجات المطلوبة:': 'Ordered products:',
+  'الكمية:': 'Quantity:',
+  'الخصم المطبق:': 'Discount applied:',
+  'رسوم الشحن:': 'Shipping fee:',
+  'ضريبة القيمة المضافة (5%):': 'VAT (5%):',
+  'المجموع المدفوع:': 'Total:',
+  'عرض سجل طلباتي بالكامل': 'View All My Orders',
+  'إرسال تفاصيل الطلبية عبر WhatsApp للتاجر': 'Send Order Details to Seller on WhatsApp',
+  'متابعة التسوق في السوق العماني': 'Continue Shopping',
+  'التقنية والابتكار': 'Technology & Innovation',
+  'تصفية الدورات التدريبية حسب: "': 'Courses filtered by: "',
+  'دورة': 'courses',
+  'إلغاء التصفية': 'Clear Filter',
+  'لا توجد دورات تدريبية مطابقة لبحثك': 'No courses match your search',
+  'جرب البحث بمصطلحات أخرى أو إزالة التصفية.': 'Try other words or clear the filter.',
+  'عرض كافة الدورات': 'View All Courses',
+  'مستوى:': 'Level:',
+  'المقاعد المتبقية:': 'Seats left:',
+  'تم تسجيلك بنجاح في الدورة!': 'You are enrolled in the course!',
+  'تم إرسال تفاصيل الحضور ورابط القاعة الافتراضية إلى رقم هاتفك وبريدك الإلكتروني.': 'Attendance details and the online room link were sent to your phone and email.',
+  'سيتم منحك شهادة معتمدة بعد إتمام متطلبات الدورة بنجاح.': 'You will receive a certificate after completing the course requirements.',
+  '• المدة:': '• Duration:',
+  'الاسم الثلاثي والقبيلة:': 'Full name:',
+  'سالم بن خميس البلوشي': 'e.g., Salim Al Balushi',
+  'الرقم المدني (Civil ID):': 'Civil ID:',
+  'رقم الهاتف النقال:': 'Mobile number:',
+  'البريد الإلكتروني:': 'Email:',
+  'أحمل بطاقة ريادة للمؤسسات الصغيرة والمتوسطة (إعفاء من الرسوم إن وجدت)': 'I hold a Riyada SME card (fees waived where applicable)',
+  'تأكيد التسجيل وحجز المقعد': 'Confirm Enrollment',
+  'نماذج عمانية ملهمة': 'Inspiring Omani Examples',
+  'قصص نجاح صنعت فارقاً في الاقتصاد الوطني': 'Success Stories That Made a Difference',
+  'استكشف مسيرة شركات ومؤسسات عمانية ناشئة انطلقت من فكرة طموحة وأصبحت علامات تجارية رائدة تصدر منتجاتها للخليج والعالم بدعم وتسهيلات ريادة.': 'Follow Omani startups that began with an ambitious idea and grew into leading brands exporting to the Gulf and beyond with Riyada support.',
+  'شارك قصة نجاح مشروعك': 'Share Your Success Story',
+  'المشاريع الأعلى تقييماً من المستثمرين': 'Top Rated by Investors',
+  'تصفح المشاريع:': 'Browse projects:',
+  'كافة المشاريع المسجلة': 'All Projects',
+  '⭐ الأعلى تقييماً استثمارياً': '⭐ Top Rated',
+  'الصناعات التحويلية والطبية': 'Manufacturing & Medical',
+  'الحرف والتراث': 'Crafts & Heritage',
+  'عدد المشاريع المعروضة:': 'Projects shown:',
+  'تصفية قصص النجاح حسب: "': 'Stories filtered by: "',
+  'قصة': 'stories',
+  'لا توجد قصص نجاح مطابقة لبحثك': 'No stories match your search',
+  'جرب البحث بكلمات مختلفة أو استعراض كافة القصص.': 'Try different words or view all stories.',
+  'عرض جميع قصص النجاح': 'View All Stories',
+  'المؤسس:': 'Founder:',
+  '• سنة التأسيس:': '• Founded:',
+  'أبرز المحطات والإنجازات:': 'Key milestones:',
+  'فحص أكثر من 15,000 نخلة في مختلف ولايات الداخلية': 'Inspected over 15,000 palms across Ad Dakhiliyah',
+  'الحصول على شهادة اعتماد من ريادة ودعم الابتكار الوطني': 'Received Riyada certification and national innovation support',
+  'تحقيق نمو في المبيعات بنسبة تفوق 140% خلال عام واحد': 'Grew sales by more than 140% in one year',
+  'استطاعت فاطمة تحويل استخلاص زيوت اللبان العماني الحوجري من عمل منزلي بسيط إلى خط إنتاج مسجل يصدّر لعدة دول خليجية بجودة ومواصفات عالمية.': 'Fatma turned Hojari frankincense oil extraction from a small home business into a registered production line exporting to several Gulf countries.',
+  'إنتاج 6 مستحضرات طبيعية معتمدة من وزارة التجارة والصناعة': 'Produced 6 natural preparations approved by the Ministry of Commerce and Industry',
+  'توزيع المنتجات عبر أكثر من 30 متجراً محلياً ومنصة مُنتجي': 'Sold through more than 30 local stores and Montaji',
+  'تحقيق مبيعات شهرية منتظمة تغطي تكاليف التوسع وتوظيف كادر عماني': 'Reached steady monthly sales that cover expansion and Omani staff',
+  'تقييم المشروع أو قراءة آراء المستثمرين (': 'Rate the project or read investor reviews (',
+  'استكشف منتجات مشابهة في السوق': 'Explore Similar Products',
+  'شكراً لك! تم استلام قصة نجاحك': 'Thank you! We received your story',
+  'سيقوم فريق التحرير بمراجعة التفاصيل ونشرها في المنصة لإلهام مجتمع رواد الأعمال العمانيين.': 'Our team will review the details before publishing the story.',
+  'قصتك تلهم آلاف الشباب والشابات في سلطنة عمان لبدء مشاريعهم': 'Your story can inspire young Omanis to start their own business',
+  'اسم الشركة / المشروع:': 'Company / project name:',
+  'مثال: مصنع بهلاء للخزف...': 'e.g., Bahla Ceramics Factory...',
+  'اسم المؤسس / رائد الأعمال:': 'Founder name:',
+  'سالم بن أحمد المعمري': 'e.g., Salim Al Maamari',
+  'المحافظة:': 'Governorate:',
+  'محافظة مسقط، ظفار، الداخلية...': 'Muscat, Dhofar, Ad Dakhiliyah...',
+  'ملخص قصة النجاح وأهم التحديات التي تجاوزتها:': 'Your story and the main challenges you overcame:',
+  'كيف بدأت الفكرة، الدعم الذي تلقيته من ريادة أو بنك التنمية، وحجم نموك الحالي...': 'How the idea started, the support you received, and how you have grown...',
+  'إرسال القصة للمراجعة': 'Submit Story for Review',
+  'مشروع استثماري رائد ★': 'Leading Project ★',
+  'تقييم ممتاز': 'Excellent',
+  'مشروع معتمد': 'Listed Project',
+  'متوسط تقييم المستثمرين والزوار': 'Average investor and visitor rating',
+  'تقييم مسجل)': 'ratings)',
+  'تقييم)': 'ratings)',
+  'تقييم المشروع': 'Rate Project',
+  'تقييم مستثمر وشركاء': 'investor and partner ratings',
+  'تقييم زائر': 'visitor ratings',
+  '% يوصون بالاستثمار': '% recommend investing',
+  'منظومة تقييم المشاريع العمانية المعتمدة': 'Omani Project Ratings',
+  'إضافة تقييم مستثمر / زائر': 'Add a Rating',
+  'استعراض كافة التقييمات (': 'View All Ratings (',
+  'تم استلام تقييمك للمشروع بنجاح!': 'Your rating was received!',
+  'شكراً لمساهمتك القيمة في دعم المشاريع الوطنية العمانية ورفد مجتمع المستثمرين والزوار بآراء دقيقة وموثوقة.': 'Thank you for supporting Omani projects with your opinion.',
+  'صفتك في التقييم: *': 'You are rating as: *',
+  'مستثمر 💼': 'Investor 💼',
+  'صناديق ومستثمرون': 'Funds & investors',
+  'زائر / مهتم 👁️': 'Visitor 👁️',
+  'مستهلك ومتذوق': 'Consumer',
+  'شريك أعمال 🤝': 'Business Partner 🤝',
+  'موزعون وتجار': 'Distributors & traders',
+  'خبير اقتصادي 🎓': 'Economic Expert 🎓',
+  'مستشار وريادة': 'Consultant',
+  'التقييم العام للمشروع (من 1 إلى 5 نجوم): *': 'Overall rating (1 to 5 stars): *',
+  'استثنائي وفائق الجدوى (5 نجوم)': 'Exceptional (5 stars)',
+  'ممتاز جداً واستثماري واعد (4 نجوم)': 'Very promising (4 stars)',
+  'جيد ويمتلك إمكانيات واعدة (3 نجوم)': 'Good potential (3 stars)',
+  'متوسط ويحتاج لتطوير (نجمتان)': 'Needs development (2 stars)',
+  'غير مجدٍ حالياً (نجمة واحدة)': 'Not viable yet (1 star)',
+  'اسمك الكريم: *': 'Your name: *',
+  'سالم بن عبدالله الخروصي': 'e.g., Salim Al Kharusi',
+  'الجهة أو المؤسسة (اختياري للمستثمرين):': 'Organization (optional):',
+  'مستثمر ملائكي / صندوق استثماري': 'Angel investor / investment fund',
+  'معايير التقييم المتخصصة (اختياري للمستثمرين والخبراء):': 'Detailed criteria (optional):',
+  '1 - 5 درجات': '1 - 5 points',
+  '1. الجدوى الاستثمارية والربحية المتوقعة:': '1. Investment viability and expected profit:',
+  '2. الابتكار والقيمة المضافة بالسوق:': '2. Innovation and market value:',
+  '3. الجاهزية التشغيلية والتوسع التجاري:': '3. Operational readiness and scale:',
+  'ملاحظات وتوصيات التقييم: *': 'Comments: *',
+  'شاركنا تحليلك لنقاط قوة المشروع، جودة المنتجات، والفرص الاستثمارية التي تراها في السوق...': 'Share your view of the project\'s strengths, product quality and market opportunity...',
+  'أوصي المستثمرين ورواد الأعمال والجهات التمويلية بدعم هذا المشروع 💼': 'I recommend supporting this project 💼',
+  'جاري إرسال التقييم...': 'Sending...',
+  'اعتماد ونشر تقييم المشروع': 'Publish Rating',
+  'تصفية التقييمات:': 'Filter ratings:',
+  'الكل (': 'All (',
+  'المستثمرون 💼': 'Investors 💼',
+  'الزوار 👁️': 'Visitors 👁️',
+  'لا توجد تقييمات مطابقة لهذا الفلتر بعد.': 'No ratings match this filter yet.',
+  'مستثمر معتمد 💼': 'Investor 💼',
+  'زائر المنصة 👁️': 'Visitor 👁️',
+  'يوصي بالاستثمار': 'Recommends investing',
+  'مفيد (': 'Helpful (',
+  'تقييمات وتجارب المشترين': 'Customer Reviews',
+  'تقييم': 'reviews',
+  'آراء موثقة من عملاء قاموا بتجربة وشراء هذا المنتج العماني': 'Reviews from customers who bought this product',
+  'إغلاق نموذج التقييم': 'Close Review Form',
+  'أضف تقييمك وتجربتك': 'Write a Review',
+  'بناءً على': 'Based on',
+  'تقييم وتجربة حقيقية': 'reviews',
+  '% يوصون بالشراء': '% recommend it',
+  'شاركنا تجربتك وتقييمك للمنتج': 'Share your experience with this product',
+  'مشاركتك تدعم رواد الأعمال العمانيين وتساعد المشترين الآخرين في اتخاذ القرار': 'Your review supports Omani entrepreneurs and helps other buyers decide',
+  'تسجيل الدخول كعميل موثق': 'Sign in',
+  'تقييمك الإجمالي للمنتج': 'Your overall rating',
+  'ممتاز جداً ⭐️⭐️⭐️⭐️⭐️': 'Excellent ⭐️⭐️⭐️⭐️⭐️',
+  'جيد جداً ⭐️⭐️⭐️⭐️': 'Very good ⭐️⭐️⭐️⭐️',
+  'جيد ⭐️⭐️⭐️': 'Good ⭐️⭐️⭐️',
+  'مقبول ⭐️⭐️': 'Fair ⭐️⭐️',
+  'يحتاج تحسين ⭐️': 'Needs improvement ⭐️',
+  'اسم المراجع / كنية التقييم': 'Your name',
+  'مثال: سالم العماني، أو زائر معتمد': 'e.g., Salim',
+  'المحافظة (السلطنة)': 'Governorate',
+  'اختر وسوماً تعبر عن تجربتك (اختياري)': 'Pick tags that describe your experience (optional)',
+  'نص التقييم والملاحظات': 'Your review',
+  '/ 1000 حرف': '/ 1000 characters',
+  'اكتب ملاحظاتك عن جودة المنتج، دقة الوصف، التغليف، أو طريقة استخدامه...': 'Tell us about the quality, description accuracy, packaging or how you use it...',
+  'إلغاء': 'Cancel',
+  'جارٍ النشر...': 'Publishing...',
+  'نشر التقييم الآن': 'Publish Review',
+  'جميع التقييمات (': 'All reviews (',
+  'ترتيب حسب:': 'Sort by:',
+  'الأحدث تاريخاً': 'Newest',
+  'الأكثر إفادة': 'Most Helpful',
+  'لا توجد تقييمات مطابقة لهذا الفلتر': 'No reviews match this filter',
+  'كن أول من يقيّم هذا المنتج العماني وشارك المشترين رأيك في جودته وأصالته.': 'Be the first to review this product.',
+  'كتابة أول تقييم الآن': 'Write the First Review',
+  'مشتري معتمد': 'Verified Buyer',
+  'مشتري معتمد 🇴🇲': 'Verified Buyer 🇴🇲',
+  'حذف التقييم': 'Delete review',
+  'هل كانت هذه التجربة مفيدة لك؟': 'Was this review helpful?',
+  'مفيد': 'Helpful',
+  'مؤخراً': 'Recently',
+  'يرجى كتابة نص التقييم لمشاركة تجربتك مع المشترين.': 'Please write your review first.',
+  'يرجى كتابة تقييم أكثر وضوحاً (10 أحرف على الأقل).': 'Please write at least 10 characters.',
+  'شكراً لك! تم نشر تقييمك ومشاركته مع مجتمع منصة مُنتجي 🇴🇲✨': 'Thank you! Your review is published 🇴🇲✨',
+  'تم حفظ تقييمك محلياً بنجاح! شكراً لمشاركتك.': 'Your review was saved on this device. Thank you!',
+  'جودة عالية 🌿': 'High quality 🌿',
+  'منتج أصلي 🇴🇲': 'Authentic 🇴🇲',
+  'تغليف ممتاز 📦': 'Great packaging 📦',
+  'توصيل سريع ⚡': 'Fast delivery ⚡',
+  'رائحة زكية ✨': 'Lovely scent ✨',
+  'دعم للمنتج العماني 🇴🇲': 'Supporting Omani products 🇴🇲',
+  'سعر مناسب 💰': 'Fair price 💰',
+  'خدمة راقية 👏': 'Great service 👏',
+  'مناسب للإهداء 🎁': 'Good as a gift 🎁',
+  'موصى به بشدة ⭐': 'Highly recommended ⭐',
+  'جودة فائقة 🌿': 'Superb quality 🌿',
+  'تغليف راقٍ 📦': 'Elegant packaging 📦',
+  'رائحة تدوم ✨': 'Long-lasting scent ✨',
+  'التجارة والتسوق': 'Shopping',
+  'المستشار الذكي "عوني"': 'Advisor "Awni"',
+  'ريادة الأعمال': 'Entrepreneurship',
+  'دراسات الجدوى الاستثمارية': 'Feasibility Studies',
+  'التمكين والتدريب': 'Training',
+  'قصص النجاح العمانية': 'Omani Success Stories',
+  'التسوق الوطني': 'Shopping',
+  'إنهاء الطلب والدفع': 'Checkout',
+  'متابعة الطلبات والشحنات': 'My Orders',
+  'تأكيد استلام الطلب': 'Order Confirmation',
+  'تسجيل رائد أعمال / منتج': 'Entrepreneur Registration',
+  'الحساب': 'Account',
+  'قاعدة بيانات مُنتجي السحابية': 'Montaji Database',
+  'الإدارة والبيانات': 'Administration',
+  'لوحة تحكم المشرف (Admin)': 'Admin Dashboard',
+  'الإدارة': 'Administration',
+  'الشروط والأحكام': 'Terms & Conditions',
+  'اللوائح والسياسات': 'Policies',
+  'العودة للرئيسية': 'Back to Home',
+  'دراسة جدوى': 'Feasibility Study',
+  'محادثة عوني': 'Chat with Awni',
+  'ثواني': 'Thawani',
 };
 
 const SORTED_DICTIONARY_KEYS = Object.keys(FULL_PLATFORM_DICTIONARY).sort(
   (a, b) => b.length - a.length
 );
 
-const originalTextNodeMap = new WeakMap<Text, string>();
-const originalPlaceholderMap = new WeakMap<HTMLElement, string>();
-const originalTitleMap = new WeakMap<HTMLElement, string>();
+// لكل عنصر نحفظ النص العربي الأصلي مع آخر ترجمة كتبناها. إذا تغيّر النص بعدها فـ React هو من حدّثه،
+// ونعتمد القيمة الجديدة بدل إرجاع نص قديم.
+type TranslationRecord = { source: string; written: string };
+const textRecords = new WeakMap<Text, TranslationRecord>();
+const placeholderRecords = new WeakMap<Element, TranslationRecord>();
+const titleRecords = new WeakMap<Element, TranslationRecord>();
 
-function translateArabicToEnglish(rawText: string): string {
+const ARABIC_LETTER = '\\u0621-\\u065F\\u0670-\\u06D3';
+const HAS_ARABIC = new RegExp(`[${ARABIC_LETTER}]`);
+
+// يطابق العبارة ككلمة كاملة فقط، حتى لا تتحول "منتجات" إلى "productsات"
+const DICTIONARY_PATTERNS = Object.keys(FULL_PLATFORM_DICTIONARY)
+  .sort((a, b) => b.length - a.length)
+  .map((key) => ({
+    key,
+    pattern: new RegExp(
+      `(^|[^${ARABIC_LETTER}])${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![${ARABIC_LETTER}])`,
+      'g'
+    ),
+  }));
+
+export function translateArabicToEnglish(rawText: string): string {
   const trimmed = rawText.trim();
-  if (!trimmed || !/[\u0600-\u06FF]/.test(trimmed)) return rawText;
+  if (!HAS_ARABIC.test(trimmed)) return rawText;
 
   if (FULL_PLATFORM_DICTIONARY[trimmed]) {
-    return rawText.replace(trimmed, FULL_PLATFORM_DICTIONARY[trimmed]);
+    return rawText.replace(trimmed, () => FULL_PLATFORM_DICTIONARY[trimmed]);
   }
 
   let result = rawText;
@@ -298,15 +576,39 @@ function translateArabicToEnglish(rawText: string): string {
   result = result.replace(/استعراض كافة المنتجات\s*\((\d+)\)/g, 'View All Products ($1)');
   result = result.replace(/قصة نجاح ملهمة من\s*/g, 'Inspiring Success Story from ');
   result = result.replace(/المؤسس:\s*/g, 'Founder: ');
+  result = result.replace(/^تمت إضافة "(.+)" إلى قائمة أمنياتك/, 'Added "$1" to your wishlist');
+  result = result.replace(/^تم حذف "(.+)" من قائمة أمنياتك/, 'Removed "$1" from your wishlist');
   result = result.replace(/•\s*تأسست عام\s*(\d+)/g, '• Est. $1');
 
-  for (const arKey of SORTED_DICTIONARY_KEYS) {
-    if (result.includes(arKey)) {
-      result = result.split(arKey).join(FULL_PLATFORM_DICTIONARY[arKey]);
+  for (const { key, pattern } of DICTIONARY_PATTERNS) {
+    if (result.includes(key)) {
+      result = result.replace(pattern, (_match, before: string) => before + FULL_PLATFORM_DICTIONARY[key]);
     }
   }
 
-  return result;
+  // نص عربي سليم أفضل من جملة نصفها عربي ونصفها إنجليزي
+  return HAS_ARABIC.test(result) ? rawText : result;
+}
+
+function syncTranslation<K extends object>(
+  records: WeakMap<K, TranslationRecord>,
+  key: K,
+  current: string,
+  targetLang: AppLang,
+  write: (value: string) => void
+) {
+  const record = records.get(key);
+  const source = record && record.written === current ? record.source : current;
+
+  if (targetLang === 'ar') {
+    if (source !== current) write(source);
+    records.delete(key);
+    return;
+  }
+
+  const translated = translateArabicToEnglish(source);
+  if (translated !== source) records.set(key, { source, written: translated });
+  if (translated !== current) write(translated);
 }
 
 function translateEntirePage(targetLang: AppLang) {
@@ -322,55 +624,15 @@ function translateEntirePage(targetLang: AppLang) {
 
     const currentVal = textNode.nodeValue || '';
     if (!currentVal.trim()) continue;
-
-    if (targetLang === 'en') {
-      if (!originalTextNodeMap.has(textNode) && /[\u0600-\u06FF]/.test(currentVal)) {
-        originalTextNodeMap.set(textNode, currentVal);
-      }
-      const sourceArabic = originalTextNodeMap.get(textNode) || currentVal;
-      const translated = translateArabicToEnglish(sourceArabic);
-      if (translated !== currentVal) {
-        textNode.nodeValue = translated;
-      }
-    } else {
-      const savedArabic = originalTextNodeMap.get(textNode);
-      if (savedArabic && savedArabic !== currentVal) {
-        textNode.nodeValue = savedArabic;
-      }
-    }
+    syncTranslation(textRecords, textNode, currentVal, targetLang, (v) => { textNode.nodeValue = v; });
   }
 
-  const interactiveElements = document.querySelectorAll<HTMLElement>('[placeholder], [title]');
-  interactiveElements.forEach((el) => {
+  document.querySelectorAll('[placeholder], [title]').forEach((el) => {
     const ph = el.getAttribute('placeholder');
-    if (ph) {
-      if (targetLang === 'en') {
-        if (!originalPlaceholderMap.has(el) && /[\u0600-\u06FF]/.test(ph)) {
-          originalPlaceholderMap.set(el, ph);
-        }
-        const sourcePh = originalPlaceholderMap.get(el) || ph;
-        const translatedPh = translateArabicToEnglish(sourcePh);
-        if (translatedPh !== ph) el.setAttribute('placeholder', translatedPh);
-      } else {
-        const savedPh = originalPlaceholderMap.get(el);
-        if (savedPh && savedPh !== ph) el.setAttribute('placeholder', savedPh);
-      }
-    }
+    if (ph) syncTranslation(placeholderRecords, el, ph, targetLang, (v) => el.setAttribute('placeholder', v));
 
-    const titleAttr = el.getAttribute('title');
-    if (titleAttr) {
-      if (targetLang === 'en') {
-        if (!originalTitleMap.has(el) && /[\u0600-\u06FF]/.test(titleAttr)) {
-          originalTitleMap.set(el, titleAttr);
-        }
-        const sourceTitle = originalTitleMap.get(el) || titleAttr;
-        const translatedTitle = translateArabicToEnglish(sourceTitle);
-        if (translatedTitle !== titleAttr) el.setAttribute('title', translatedTitle);
-      } else {
-        const savedTitle = originalTitleMap.get(el);
-        if (savedTitle && savedTitle !== titleAttr) el.setAttribute('title', savedTitle);
-      }
-    }
+    const title = el.getAttribute('title');
+    if (title) syncTranslation(titleRecords, el, title, targetLang, (v) => el.setAttribute('title', v));
   });
 }
 
@@ -421,4 +683,4 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 };
 
-export const useLanguage = () => useContext(LanguageContext);
+export const useLanguage = () => useContext(LanguageContext);

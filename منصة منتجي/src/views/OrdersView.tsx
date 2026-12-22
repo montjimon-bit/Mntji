@@ -12,6 +12,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useCart, Order } from '../context/CartContext';
+import { useLanguage } from '../context/LanguageContext';
 
 interface OrdersViewProps {
   onNavigate: (view: string) => void;
@@ -19,6 +20,7 @@ interface OrdersViewProps {
 
 export const OrdersView: React.FC<OrdersViewProps> = ({ onNavigate }) => {
   const { orders } = useCart();
+  const { lang } = useLanguage();
   const [filterStatus, setFilterStatus] = useState<string>('الكل');
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
 
@@ -126,7 +128,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ onNavigate }) => {
                     <div className="flex items-center gap-3 text-xs text-slate-500">
                       <span>
                         تاريخ الطلب:{' '}
-                        {new Date(order.createdAt).toLocaleDateString('ar-OM', {
+                        {new Date(order.createdAt).toLocaleDateString(lang === 'ar' ? 'ar-OM' : 'en-GB', {
                           year: 'numeric',
                           month: 'short',
                           day: 'numeric',
@@ -141,7 +143,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ onNavigate }) => {
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto">
-                    <div className="text-right sm:text-left">
+                    <div className="text-start sm:text-end">
                       <div className="text-xs text-slate-400">إجمالي الطلب</div>
                       <div className="text-base font-black text-[#008450]">
                         {order.total.toFixed(3)}{' '}

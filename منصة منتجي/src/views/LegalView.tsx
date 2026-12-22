@@ -53,7 +53,7 @@ export const LegalView: React.FC<LegalViewProps> = ({ initialTab = 'terms', onNa
       </div>
 
       {/* Content Box */}
-      <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xs leading-relaxed text-sm text-slate-700 space-y-6 text-right">
+      <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-xs leading-relaxed text-sm text-slate-700 space-y-6 text-start">
         {activeTab === 'terms' ? (
           <>
             <div className="flex items-center gap-2 text-[#008450] font-bold text-xs bg-emerald-50 p-3 rounded-xl border border-emerald-100">

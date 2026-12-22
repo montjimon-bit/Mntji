@@ -21,6 +21,7 @@ import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLanguage } from '../context/LanguageContext';
 import { MontajiLogo } from '../components/MontajiLogo';
+import { getProductRating } from '../data/mockReviews';
 
 interface HomeViewProps {
   onNavigate: (view: string) => void;
@@ -353,7 +354,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                     </span>
                     <span className="flex items-center gap-0.5 text-amber-500 font-bold">
                       <Star className="w-3 h-3 fill-amber-400" />
-                      {product.seller.rating}
+                      {getProductRating(product).avg}
                     </span>
                   </div>
                 </div>

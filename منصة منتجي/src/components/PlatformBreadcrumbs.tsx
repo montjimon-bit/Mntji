@@ -66,7 +66,7 @@ export const PlatformBreadcrumbs: React.FC<PlatformBreadcrumbsProps> = ({
   const CurrentIcon = meta.icon;
 
   return (
-    <div className="bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-2.5 font-sans" dir="rtl">
+    <div className="bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-2.5 font-sans">
       <div className="max-w-7xl mx-auto flex items-center justify-between text-xs">
         {/* Breadcrumb Path */}
         <div className="flex items-center gap-1.5 text-slate-500 overflow-x-auto truncate">
@@ -79,11 +79,11 @@ export const PlatformBreadcrumbs: React.FC<PlatformBreadcrumbsProps> = ({
             <span>الرئيسية</span>
           </button>
 
-          <ChevronLeft className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+          <ChevronLeft className="w-3.5 h-3.5 text-slate-300 shrink-0 ltr:rotate-180" />
 
           <span className="text-slate-400 shrink-0 hidden sm:inline">{meta.category}</span>
 
-          <ChevronLeft className="w-3.5 h-3.5 text-slate-300 shrink-0 hidden sm:inline" />
+          <ChevronLeft className="w-3.5 h-3.5 text-slate-300 shrink-0 hidden sm:inline ltr:rotate-180" />
 
           <div className="flex items-center gap-1 text-[#153e4d] font-bold truncate">
             <CurrentIcon className="w-3.5 h-3.5 text-[#c59b5f] shrink-0" />
@@ -92,7 +92,7 @@ export const PlatformBreadcrumbs: React.FC<PlatformBreadcrumbsProps> = ({
         </div>
 
         {/* Quick Back or Action Switcher */}
-        <div className="flex items-center gap-2 shrink-0 pr-2">
+        <div className="flex items-center gap-2 shrink-0 ps-2">
           {normalized.includes('marketplace') && (
             <button
               onClick={() => onNavigate('cart.html')}

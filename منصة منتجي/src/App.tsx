@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   MessageCircle,
   Phone,
@@ -57,6 +57,7 @@ function MainAppContent() {
   // نافذة المستشار عوني العائمة في أقصى اليمين بالأسفل (متاحة للجميع وبنفس مميزات عوني الأولى)
   const [awniOpen, setAwniOpen] = useState(false);
   const [awniInput, setAwniInput] = useState('');
+  const lastReplyRef = useRef<HTMLDivElement>(null);
   const [isListeningAwni, setIsListeningAwni] = useState(false);
   const [awniMessages, setAwniMessages] = useState<Array<{ id: string; from: 'awni' | 'user'; text: string }>>([
     {
@@ -157,12 +158,14 @@ function MainAppContent() {
 
   // محرك ردود عوني الاستشارية باللهجة العمانية والإنجليزية
   const getAwniSmartReply = (question: string): string => {
-    const q = question.toLowerCase();
+    // إزالة التشكيل حتى تُطابق "أسعّر" كلمة "سعر"
+    const q = question.toLowerCase().replace(/[\u064B-\u0652]/g, '');
 
-    if (q.includes('هدي') || q.includes('لبان') || q.includes('عسل') || q.includes('سوق') || q.includes('منتج') || q.includes('gift') || q.includes('market')) {
+    // الأسئلة المحددة أولاً، لأن كلمة "منتج" ترد في أغلب الأسئلة
+    if (q.includes('تسعير') || q.includes('سعر') || q.includes('ربح') || q.includes('جدوى') || q.includes('price') || q.includes('pricing') || q.includes('feasibility')) {
       return t(
-        'أبشر طال عمرك! في سوق مُنتَجي بتحصل أفخم الهدايا العُمانية: اللبان الحوجري الظفاري الأخضر، عسل السدر الجبلي المفحوص، والحلوى العُمانية الأصيلة. تقدر تضغط على اسم أي تاجر تحت المنتج وتشوف كل منتجاته وتقييمه.',
-        'In Montaji Marketplace you will find luxury Omani gifts: Royal Green Hojari Frankincense, lab-tested Jabal Akhdar Sidr honey, and Omani Halwa. Click any seller name under a product to view their full store.'
+        'قاعدة عوني الذهبية للتسعير بالريال العُماني: احسب تكلفة المواد الخام + التغليف + 5% هالك، افصل رسوم التوصيل حسب المحافظة (من 1.500 إلى 3.500 ر.ع)، وأضف هامش ربح صافي بين 35% و 45% مع رقم عشري نظيف مثل 14.500 ر.ع.',
+        'Awni OMR pricing formula: sum raw materials + packaging + 5% wastage, keep governorate delivery separate (1.500 to 3.500 OMR), and add a 35%–45% sustainable margin.'
       );
     }
 
@@ -173,17 +176,17 @@ function MainAppContent() {
       );
     }
 
-    if (q.includes('تسعير') || q.includes('سعر') || q.includes('ربح') || q.includes('جدوى') || q.includes('price') || q.includes('feasibility')) {
-      return t(
-        'قاعدة عوني الذهبية للتسعير بالريال العُماني: احسب تكلفة المواد الخام + التغليف + 5% هالك، افصل رسوم التوصيل حسب المحافظة (من 1.500 إلى 3.500 ر.ع)، وأضف هامش ربح صافي بين 35% و 45% مع رقم عشري نظيف مثل 14.500 ر.ع.',
-        'Awni OMR pricing formula: sum raw materials + packaging + 5% wastage, keep governorate delivery separate (1.500 to 3.500 OMR), and add a 35%–45% sustainable margin.'
-      );
-    }
-
     if (q.includes('دور') || q.includes('تدريب') || q.includes('course')) {
       return t(
         'أكاديمية مُنتَجي توفر دورات مجانية ومعتمدة في التراخيص التجارية، المحاسبة المالية، والتسويق الرقمي للمشاريع العُمانية. ادخل قسم "الدورات التدريبية" وسجّل مقعدك الحين.',
         'Montaji Academy provides certified workshops in business licensing, financial accounting, and digital marketing. Head to Training Courses to reserve your seat.'
+      );
+    }
+
+    if (q.includes('هدي') || q.includes('لبان') || q.includes('عسل') || q.includes('سوق') || q.includes('منتج') || q.includes('gift') || q.includes('market')) {
+      return t(
+        'أبشر طال عمرك! في سوق مُنتَجي بتحصل أفخم الهدايا العُمانية: اللبان الحوجري الظفاري الأخضر، عسل السدر الجبلي المفحوص، والحلوى العُمانية الأصيلة. تقدر تضغط على اسم أي تاجر تحت المنتج وتشوف كل منتجاته وتقييمه.',
+        'In Montaji Marketplace you will find luxury Omani gifts: Royal Green Hojari Frankincense, lab-tested Jabal Akhdar Sidr honey, and Omani Halwa. Click any seller name under a product to view their full store.'
       );
     }
 
@@ -205,6 +208,10 @@ function MainAppContent() {
     ]);
     if (!customPrompt) setAwniInput('');
   };
+
+  useEffect(() => {
+    lastReplyRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [awniMessages, awniOpen]);
 
   const awniQuickPrompts =
     lang === 'ar'
@@ -335,11 +342,11 @@ function MainAppContent() {
       </div>
 
       {/* 2. المستشار عوني العائم في أقصى اليمين بالأسفل بمحاذاة السماعة (للجميع وبنفس مميزات عوني الأولى) */}
-      <div className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-30 flex flex-col items-end gap-2 print:hidden">
+      <div className={`fixed bottom-20 right-4 lg:bottom-6 lg:right-6 ${awniOpen ? 'z-50' : 'z-30'} flex flex-col items-end gap-2 print:hidden`}>
         {awniOpen && (
-          <div className="bg-[#122e3a] border border-[#1f5b70] text-white p-4 rounded-3xl shadow-2xl space-y-3 text-xs w-80 sm:w-96 animate-in slide-in-from-bottom-3">
+          <div className="bg-[#122e3a] border border-[#1f5b70] text-white p-4 rounded-3xl shadow-2xl flex flex-col gap-3 text-xs w-80 sm:w-96 max-h-[calc(100dvh-9rem)] lg:max-h-[calc(100dvh-5.5rem)] animate-in slide-in-from-bottom-3">
             {/* رأس نافذة عوني */}
-            <div className="flex items-center justify-between border-b border-slate-700/80 pb-2.5">
+            <div className="flex items-center justify-between border-b border-slate-700/80 pb-2.5 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-[#1f5b70] border border-[#c59b5f]/40 flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-[#dfba83]" />
@@ -362,10 +369,12 @@ function MainAppContent() {
             </div>
 
             {/* سجل المحادثة */}
-            <div className="space-y-2 max-h-52 overflow-y-auto pe-1">
-              {awniMessages.map((m) => (
+            <div className="flex-1 min-h-0 overflow-y-auto pe-1 space-y-3">
+            <div className="space-y-2">
+              {awniMessages.map((m, index) => (
                 <div
                   key={m.id}
+                  ref={index === awniMessages.length - 1 && index > 0 ? lastReplyRef : undefined}
                   className={`p-3 rounded-2xl leading-relaxed ${
                     m.from === 'user'
                       ? 'bg-[#c59b5f] text-slate-950 font-bold ms-6'
@@ -394,6 +403,7 @@ function MainAppContent() {
                 </button>
               ))}
             </div>
+            </div>
 
             {/* حقل الكتابة + الميكروفون الصوتي */}
             <form
@@ -401,7 +411,7 @@ function MainAppContent() {
                 e.preventDefault();
                 handleAwniSend();
               }}
-              className="flex items-center gap-1.5 pt-1"
+              className="flex items-center gap-1.5 pt-1 shrink-0"
             >
               <button
                 type="button"
