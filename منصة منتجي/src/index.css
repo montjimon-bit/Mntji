@@ -187,18 +187,6 @@ html.dark .hero-photo img {
   fill: var(--m-gold);
 }
 
-/* كلمات من نحن: خط تحتها يُنسج مع النول */
-.loom-word {
-  display: inline;
-  background: linear-gradient(var(--m-gold), var(--m-gold)) right 100% / 0 2px no-repeat, linear-gradient(var(--m-line), var(--m-line)) 0 100% / 100% 1px no-repeat;
-}
-[dir='ltr'] .loom-word {
-  background-position: left 100%, 0 100%;
-}
-.loom-word[aria-pressed='true'] {
-  background-size: calc(var(--woven, 0) * 100%) 2px, 100% 1px;
-}
-
 .gift-lid {
   transform-origin: 100% 100%;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
