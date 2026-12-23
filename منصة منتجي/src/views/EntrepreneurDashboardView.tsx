@@ -102,7 +102,7 @@ const CustomSalesTooltip = ({ active, payload, label }: any) => {
 
 export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps> = ({ onNavigate }) => {
   const { user, userProfile, isAdmin, isCustomer, signInWithGoogle, switchUserRole } = useAuth();
-  const { myListings: myStoreProducts, storeOrders, usingSamples, addNewProduct } = useCart();
+  const { myListings: myStoreProducts, storeOrders, addNewProduct } = useCart();
 
   const uid = user?.uid;
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
@@ -592,7 +592,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
             }`}
           >
             <UserCheck className="w-4 h-4 text-[#dfba83]" />
-            <span>الموافقات{usingSamples ? ' والأمثلة' : ''}</span>
+            <span>الموافقات</span>
           </button>
         )}
 

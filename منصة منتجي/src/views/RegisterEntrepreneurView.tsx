@@ -19,6 +19,7 @@ import {
   PackageCheck,
 } from 'lucide-react';
 import { authErrorMessage, homeForRole, useAuth, type AccountRole } from '../context/AuthContext';
+import { DemoLogins } from '../components/DemoLogins';
 import { RegionFields } from '../components/RegionFields';
 import { RolePicker, roleLabel } from '../components/RolePicker';
 import { validateOmaniPhone, validateCommercialRegister, validateRiyadaCard } from '../utils/validation';
@@ -513,6 +514,12 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                   استعادة كلمة المرور
                 </button>
               </div>
+
+              {authMode === 'login' && (
+                <DemoLogins
+                onPick={(demoEmail) => run(async () => finish(await signInWithEmail(demoEmail, '')))}
+              />
+              )}
 
               {authMode === 'register' && (
                 <RolePicker

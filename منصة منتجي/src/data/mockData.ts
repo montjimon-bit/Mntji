@@ -257,7 +257,7 @@ export const CATEGORIES: Record<ListingKind, string[]> = {
   course: ['إدارة الأعمال والاستثمار', 'التسويق الرقمي والمبيعات', 'الإدارة والمالية', 'تقنية وبرمجة', 'حرف ومهارات', 'دورات أخرى'],
 };
 
-// ما يظهر في السوق قبل إضافة أول منتج حقيقي في قاعدة البيانات
+// ما تبدأ به النسخة التجريبية
 export const SAMPLE_LISTINGS: Product[] = [
   ...PRODUCTS_DATA,
   ...TRAINING_COURSES_DATA.map((course): Product => ({

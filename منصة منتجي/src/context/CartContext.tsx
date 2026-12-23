@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Product, SAMPLE_LISTINGS } from '../data/mockData';
+import type { Product } from '../data/mockData';
 import { priceTotals, splitBySeller } from '../utils/orders';
 import {
   confirmOrder,
@@ -77,7 +77,6 @@ interface CartContextType {
   items: CartItem[];
   products: Product[];
   productsLoading: boolean;
-  usingSamples: boolean; // قاعدة البيانات فارغة، والمعروض أمثلة
   myListings: Product[]; // متجر البائع، وللمشرف كل المنصة
   addToCart: (product: Product, quantity?: number) => void;
   removeFromCart: (productId: string) => void;
@@ -101,14 +100,13 @@ interface CartContextType {
   sendQuotePrice: (order: Order, price: number) => Promise<void>;
   updateOrderStatus: (order: Order, newStatus: OrderStatus) => Promise<void>;
   addNewProduct: (product: Omit<Product, 'id' | 'status' | 'createdAt'>) => Promise<void>;
-  publishSamples: () => Promise<void>;
   deleteProduct: (productId: string) => Promise<void>;
 }
 
 const CART_STORAGE_KEY = 'montaji_cart_v1';
 
 const newestFirst = (rows: Order[]) => [...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-// الصور المرفوعة محفوظة داخل المنتج، ونسخها في الطلب يتعدى حد Firestore (1MB) في السلة الكبيرة
+// الصور المرفوعة محفوظة داخل المنتج، ونسخها في كل طلب يملأ مساحة التخزين
 const storedImage = (image: string) => (image.startsWith('data:') ? '' : image);
 const newId = (prefix: string) => `${prefix}-${crypto.randomUUID()}`;
 const newOrderNumber = () => `OMN-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -122,8 +120,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [published, setPublished] = useState<Product[] | null>(null);
   const [myListings, setMyListings] = useState<Product[]>([]);
   const productsLoading = published === null;
-  const usingSamples = published?.length === 0;
-  const products = usingSamples ? SAMPLE_LISTINGS : published || [];
+  const products = published || [];
 
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
@@ -140,7 +137,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [couponCode, setCouponCode] = useState<string>('');
   const [couponDiscountPercent, setCouponDiscountPercent] = useState<number>(0);
 
-  useEffect(() => listenApprovedListings(setPublished, () => setPublished([])), []);
+  useEffect(() => listenApprovedListings(setPublished), []);
 
   useEffect(() => {
     if (!uid) return;
@@ -324,7 +321,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateOrderStatus = (order: Order, newStatus: OrderStatus) =>
     newStatus === 'قيد التجهيز' && order.status === 'تم الاستلام'
-      ? confirmOrder(order, myListings)
+      ? confirmOrder(order)
       : patchOrder(order.id, { status: newStatus });
 
   const addNewProduct = (product: Omit<Product, 'id' | 'status' | 'createdAt'>) =>
@@ -336,19 +333,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         createdAt: new Date().toISOString(),
       } as Product,
     ]);
-
-  const publishSamples = () =>
-    saveDocs(
-      'products',
-      SAMPLE_LISTINGS.map(({ sellerEmail: _, ...product }) => ({
-        ...product,
-        kind: product.kind || 'product',
-        seller: { name: product.seller.name, isRiyadaCertified: false, rating: 0 },
-        sellerId: uid,
-        status: 'approved',
-        createdAt: new Date().toISOString(),
-      }))
-    );
 
   const deleteProduct = async (productId: string) => {
     await removeListing(productId);
@@ -370,7 +354,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         items: syncedItems,
         products,
         productsLoading,
-        usingSamples,
         myListings,
         addToCart,
         removeFromCart,
@@ -394,7 +377,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         sendQuotePrice,
         updateOrderStatus,
         addNewProduct,
-        publishSamples,
         deleteProduct,
       }}
     >

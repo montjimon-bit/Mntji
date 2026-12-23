@@ -15,6 +15,7 @@ import {
   PackageCheck,
 } from 'lucide-react';
 import { authErrorMessage, homeForRole, useAuth, type AccountRole } from '../context/AuthContext';
+import { DemoLogins } from './DemoLogins';
 import { RegionFields } from './RegionFields';
 import { RolePicker, roleLabel } from './RolePicker';
 import { validateOmaniPhone, validateCommercialRegister } from '../utils/validation';
@@ -462,6 +463,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   حساب جديد
                 </button>
               </div>
+            )}
+
+            {authMode === 'login' && (
+              <DemoLogins
+                onPick={(demoEmail) => run(async () => finish(await signInWithEmail(demoEmail, '')))}
+              />
             )}
 
             {authMode === 'register' && (

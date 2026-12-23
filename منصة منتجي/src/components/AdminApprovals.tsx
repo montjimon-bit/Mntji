@@ -7,7 +7,7 @@ const yes = 'px-4 py-2 rounded-xl bg-[#153e4d] hover:bg-[#1f5b70] text-white tex
 const no = 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold cursor-pointer disabled:opacity-50';
 
 export const AdminApprovals: React.FC = () => {
-  const { myListings, usingSamples, publishSamples, deleteProduct } = useCart();
+  const { myListings, deleteProduct } = useCart();
   const [drivers, setDrivers] = useState<UserProfile[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -30,19 +30,7 @@ export const AdminApprovals: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {error && <p role="alert" className="text-xs font-bold text-rose-700">تعذر الحفظ. تأكد أن قواعد Firestore منشورة، وحاول مرة ثانية.</p>}
-
-      {usingSamples && (
-        <section className="bg-white rounded-3xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1 max-w-xl">
-            <h3 className="text-sm font-black text-[#153e4d]">المعروض في السوق أمثلة</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              تختفي مع أول منتج حقيقي. إذا تبغى تبقيها، احفظها في قاعدة البيانات باسم حسابك، وبعدها تقدر تحذف أي واحد منها.
-            </p>
-          </div>
-          <button type="button" disabled={busy} onClick={() => run(publishSamples)} className={yes}>احفظ الأمثلة</button>
-        </section>
-      )}
+      {error && <p role="alert" className="text-xs font-bold text-rose-700">تعذر الحفظ. حاول مرة ثانية.</p>}
 
       <section className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
         <h3 className="text-sm font-black text-[#153e4d]">دورات تنتظر موافقتك ({courses.length})</h3>

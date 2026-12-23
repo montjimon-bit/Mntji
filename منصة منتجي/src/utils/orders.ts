@@ -20,14 +20,14 @@ export const priceTotals = (subtotal: number, couponPercent: number, needsDelive
 export const splitBySeller = (items: CartItem[], couponPercent: number) => {
   const groups = new Map<string, CartItem[]>();
   items.forEach((item) => {
-    const key = item.product.sellerId || item.product.seller.name;
+    const key = `${item.product.sellerId}|${item.product.seller.name}`;
     groups.set(key, [...(groups.get(key) || []), item]);
   });
-  return [...groups].map(([sellerId, group]) => {
+  return [...groups.values()].map((group) => {
     const needsDelivery = group.some((i) => kindOf(i.product) === 'product');
     const subtotal = group.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
     return {
-      sellerId,
+      sellerId: group[0].product.sellerId || '',
       sellerName: group[0].product.seller.name,
       items: group,
       needsDelivery,

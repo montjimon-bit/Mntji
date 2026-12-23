@@ -2,172 +2,83 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function incoming() { return request.resource.data; }
-    function existing() { return resource.data; }
-    function isSignedIn() { return request.auth != null; }
-    function uid() { return request.auth.uid; }
-    function changesOnly(keys) { return incoming().diff(existing()).affectedKeys().hasOnly(keys); }
-    function textOk(v, max) { return v is string && v.size() <= max; }
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
 
-    // email_verified ضروري: بدونه أي شخص يسجل بإيميل المشرف يصير مشرف
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Designated Admin Email
     function isAdmin() {
-      return isSignedIn()
-        && request.auth.token.get('email_verified', false) == true
-        && request.auth.token.get('email', '').lower() == 'hudifamoosa2007@gmail.com';
+      return isSignedIn() && request.auth.token.email == "hudifamoosa2007@gmail.com";
     }
 
-    function me() { return get(/databases/$(database)/documents/users/$(uid())).data; }
-    function isSeller() { return isAdmin() || me().role == 'seller'; }
-    function isApprovedDriver() { return me().role == 'driver' && me().driverApproved == true; }
-
-    // ---------- الحسابات ----------
+    // Users Collection
     match /users/{userId} {
-      function profileOk() {
-        return incoming().userId == userId
-          && incoming().role in ['customer', 'seller', 'driver']
-          && textOk(incoming().displayName, 100)
-          && textOk(incoming().get('phone', ''), 20);
-      }
-      allow read: if isSignedIn() && (uid() == userId || isAdmin());
-      allow create: if isSignedIn() && uid() == userId && profileOk()
-        && incoming().get('driverApproved', false) == false;
-      // موافقة المندوب للإدارة فقط
-      allow update: if isAdmin() || (isSignedIn() && uid() == userId && profileOk()
-        && incoming().get('driverApproved', false) == existing().get('driverApproved', false));
-      allow delete: if isSignedIn() && (uid() == userId || isAdmin());
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow delete: if isAdmin();
 
+      // User Wishlist Subcollection
       match /wishlist/{productId} {
-        allow read, write: if isSignedIn() && uid() == userId;
+        allow read, write: if isSignedIn() && request.auth.uid == userId;
       }
+
+      // User Custom Awni Folders Subcollection
       match /awniFolders/{folderId} {
-        allow read, write: if isSignedIn() && (uid() == userId || isAdmin());
+        allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
       }
+
+      // User Saved Awni Conversations Subcollection
       match /awniConversations/{conversationId} {
-        allow read, write: if isSignedIn() && (uid() == userId || isAdmin());
+        allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
       }
     }
 
-    // ---------- السوق: منتجات وخدمات ودورات ----------
+    // Products Collection (Public marketplace catalog)
     match /products/{productId} {
-      function listingOk() {
-        return incoming().id == productId
-          && incoming().kind in ['product', 'service', 'course']
-          && textOk(incoming().title, 150) && incoming().title.size() > 0
-          && textOk(incoming().description, 3000)
-          && textOk(incoming().image, 400000)
-          && incoming().price is number && incoming().price >= 0 && incoming().price <= 100000
-          && incoming().stock is int && incoming().stock >= 0;
-      }
-      allow read: if existing().status == 'approved'
-        || (isSignedIn() && existing().sellerId == uid()) || isAdmin();
-      // الدورة تبدأ معلقة حتى توافق عليها الإدارة
-      allow create: if isSignedIn() && isSeller() && listingOk() && incoming().sellerId == uid()
-        && (isAdmin() || incoming().status == (incoming().kind == 'course' ? 'pending' : 'approved'));
-      allow update: if isAdmin()
-        || (isSignedIn() && existing().sellerId == uid() && listingOk() && changesOnly(['stock']));
-      allow delete: if isSignedIn() && (existing().sellerId == uid() || isAdmin());
+      allow read: if true;
+      // Admin or authenticated sellers can create, update, delete products
+      allow create, update, delete: if isSignedIn();
 
+      // Product Reviews Subcollection
       match /reviews/{reviewId} {
         allow read: if true;
-        allow create: if incoming().rating >= 1 && incoming().rating <= 5
-          && textOk(incoming().comment, 1000) && textOk(incoming().userName, 100);
-        allow update, delete: if isSignedIn() && (existing().userId == uid() || isAdmin());
+        allow create: if incoming().rating >= 1 && incoming().rating <= 5 &&
+                         incoming().comment is string && incoming().comment.size() <= 1000 &&
+                         incoming().userName is string && incoming().userName.size() <= 100;
+        allow update, delete: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
       }
     }
 
-    // ---------- الطلبات: بيانات العميل يراها العميل والبائع والمندوب الذي قبل الطلب فقط ----------
+    // Orders Collection
     match /orders/{orderId} {
-      function deliveryPath() { return /databases/$(database)/documents/deliveries/$(orderId); }
-      function isBuyer() { return isSignedIn() && existing().userId == uid(); }
-      function isOrderSeller() { return isSignedIn() && existing().sellerId == uid(); }
-      function isOrderDriver() {
-        return isSignedIn() && exists(deliveryPath()) && get(deliveryPath()).data.driverId == uid();
-      }
-      function driverIsAccepting() {
-        return isSignedIn() && existsAfter(deliveryPath()) && getAfter(deliveryPath()).data.driverId == uid();
-      }
-
-      function statusFollowsDelivery(delivery) {
-        return (delivery in ['open', 'accepted'] && incoming().status == 'قيد التجهيز')
-          || (delivery == 'picked_up' && incoming().status == 'قيد التوصيل')
-          || (delivery == 'delivered' && incoming().status == 'تم التسليم');
-      }
-
-      allow list: if isBuyer() || isOrderSeller() || isAdmin();
-      allow get: if isBuyer() || isOrderSeller() || isAdmin() || isOrderDriver();
-
-      allow create: if isSignedIn()
-        && incoming().id == orderId && incoming().userId == uid()
-        && incoming().status in ['تم الاستلام', 'طلب عرض سعر']
-        && incoming().items is list && incoming().items.size() > 0 && incoming().items.size() <= 50
-        && incoming().total is number && incoming().total >= 0
-        && textOk(incoming().customerName, 100) && textOk(incoming().phone, 20)
-        && textOk(incoming().address, 500) && textOk(incoming().get('note', ''), 2000)
-        && !('driverName' in incoming()) && !('driverPhone' in incoming());
-
-      allow update: if isAdmin()
-        // العميل يرد على السعر الذي أرسله البائع
-        || (isBuyer() && changesOnly(['status'])
-            && existing().status == 'بانتظار موافقة العميل'
-            && incoming().status in ['تم الاستلام', 'ملغي'])
-        // البائع يسعّر طلب عرض السعر، ولا يلمس مبلغ أي طلب آخر
-        || (isOrderSeller() && existing().status == 'طلب عرض سعر'
-            && incoming().status == 'بانتظار موافقة العميل'
-            && changesOnly(['status', 'items', 'subtotal', 'discount', 'shippingFee', 'tax', 'total'])
-            && incoming().total is number && incoming().total > 0)
-        || (isOrderSeller() && changesOnly(['status'])
-            && (incoming().status == 'ملغي'
-              || (existing().status in ['تم الاستلام', 'قيد التجهيز', 'قيد التوصيل', 'تم التسليم']
-                && incoming().status in ['قيد التجهيز', 'قيد التوصيل', 'تم التسليم'])))
-        // المندوب: الحالة تتبع حالة التوصيل نفسها
-        || ((driverIsAccepting() || isOrderDriver())
-            && changesOnly(['status', 'driverName', 'driverPhone'])
-            && statusFollowsDelivery(getAfter(deliveryPath()).data.status));
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow delete: if isAdmin();
     }
 
-    // ---------- التوصيل: ما يراه المندوب قبل القبول، بدون اسم العميل ورقمه وعنوانه ----------
-    match /deliveries/{orderId} {
-      function order() { return get(/databases/$(database)/documents/orders/$(orderId)).data; }
-
-      allow read: if isAdmin()
-        || (isSignedIn() && (existing().sellerId == uid() || existing().driverId == uid()))
-        || (isSignedIn() && isApprovedDriver() && existing().status == 'open'
-            && existing().pickupGovernorate == me().governorate);
-
-      allow create: if isSignedIn()
-        && incoming().keys().hasOnly(['id', 'orderNumber', 'sellerId', 'sellerName', 'sellerPhone',
-             'pickupGovernorate', 'pickupWilayat', 'pickupAddress', 'dropGovernorate', 'dropWilayat',
-             'itemsCount', 'fee', 'status', 'driverId', 'createdAt'])
-        && incoming().id == orderId && incoming().status == 'open' && incoming().driverId == null
-        && order().status == 'قيد التجهيز' && order().needsDelivery == true
-        && incoming().sellerId == order().sellerId && incoming().fee == order().shippingFee
-        && (order().sellerId == uid() || isAdmin());
-
-      allow update: if isAdmin()
-        || (isSignedIn() && changesOnly(['status', 'driverId'])
-            && existing().status == 'open' && isApprovedDriver()
-            && existing().pickupGovernorate == me().governorate
-            && incoming().status == 'accepted' && incoming().driverId == uid())
-        || (isSignedIn() && existing().driverId == uid()
-            && ((changesOnly(['status', 'driverId']) && existing().status == 'accepted'
-                  && incoming().status == 'open' && incoming().driverId == null)
-              || (changesOnly(['status'])
-                  && ((existing().status == 'accepted' && incoming().status == 'picked_up')
-                    || (existing().status == 'picked_up' && incoming().status == 'delivered')))));
-
-      // البائع يلغي طلب المندوب قبل أن يقبله أحد
-      allow delete: if isAdmin()
-        || (isSignedIn() && existing().sellerId == uid() && existing().status == 'open');
-    }
-
+    // Project Ratings & Investor Evaluations Collection
     match /projectRatings/{ratingId} {
       allow read: if true;
-      allow create: if incoming().rating >= 1 && incoming().rating <= 5
-        && incoming().projectId is string
-        && incoming().evaluatorName is string
-        && incoming().comment is string;
-      allow update, delete: if isAdmin();
+      allow create: if incoming().rating >= 1 && incoming().rating <= 5 &&
+                       incoming().projectId is string &&
+                       incoming().evaluatorName is string &&
+                       incoming().comment is string;
+      allow update, delete: if isSignedIn();
     }
   }
 }
