@@ -10,12 +10,12 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
+import { PLATFORM_CONFIG } from '../config/platformConfig';
 
 interface OrderConfirmationViewProps {
   onNavigate: (view: string) => void;
 }
 
-const SECONDARY_EMAIL = 'montjimon@gmail.com';
 const MERCHANT_WHATSAPP = '96894842840';
 
 export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ onNavigate }) => {
@@ -48,7 +48,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
 
     const sendMerchantEmail = async () => {
       try {
-        const res = await fetch(`https://formsubmit.co/ajax/${ADMIN_MERCHANT_EMAIL}`, {
+        const res = await fetch(`https://formsubmit.co/ajax/${PLATFORM_CONFIG.merchantEmail}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -56,7 +56,6 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
           },
           body: JSON.stringify({
             _subject: `طلبية جديدة في منصة مُنتَجي (${currentOrder.orderNumber}) — يرجى التأكيد`,
-            _cc: SECONDARY_EMAIL,
             _template: 'box',
             _captcha: 'false',
             'رقم الطلبية': currentOrder.orderNumber,
@@ -72,7 +71,9 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
           }),
         });
 
-        if (res.ok) {
+        // الخدمة ترد 200 حتى لو لم يُفعَّل الإيميل بعد، والنتيجة الفعلية في success
+        const result = await res.json();
+        if (res.ok && String(result.success) === 'true') {
           sessionStorage.setItem(sentKey, 'true');
           setEmailSentToast(true);
           setTimeout(() => setEmailSentToast(false), 4500);
