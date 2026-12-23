@@ -21,6 +21,8 @@ import { PlatformBreadcrumbs } from './components/PlatformBreadcrumbs';
 
 import { PLATFORM_CONFIG } from './config/platformConfig';
 import { HomeView } from './views/HomeView';
+import { WelcomeView } from './views/WelcomeView';
+import { StudentCompaniesView } from './views/StudentCompaniesView';
 import { MarketplaceView } from './views/MarketplaceView';
 import { WishlistView } from './views/WishlistView';
 import { AiPlatformView } from './views/AiPlatformView';
@@ -39,7 +41,7 @@ const homeSection = (view: string) =>
   view.includes('stories') ? 'stories' : view.includes('about') ? 'about' : undefined;
 
 function MainAppContent() {
-  const { isSeller, isAdmin, isDriver } = useAuth();
+  const { user, isSeller, isAdmin, isDriver } = useAuth();
   const { lang, t } = useLanguage();
   const canAccessSellerTools = isSeller || isAdmin;
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
@@ -49,6 +51,13 @@ function MainAppContent() {
     const path = window.location.pathname.replace(/^\//, '');
     return hash || path || 'home';
   });
+
+  // شاشة "مشتري أو بائع" تظهر للزائر أول مرة فقط
+  const [entered, setEntered] = useState(() => localStorage.getItem('montaji_entered') === '1');
+  const enterSite = () => {
+    localStorage.setItem('montaji_entered', '1');
+    setEntered(true);
+  };
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
@@ -83,6 +92,7 @@ function MainAppContent() {
       clean = 'home';
     }
 
+    if (clean !== 'home') enterSite();
     setCurrentView(clean);
     window.location.hash = clean === 'home' ? '' : clean;
     if (!homeSection(clean)) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -220,10 +230,26 @@ function MainAppContent() {
   const renderCurrentView = () => {
     const normalized = currentView.toLowerCase().trim();
 
-    if (normalized === 'home' || normalized === '') {
+    const isHome = normalized === 'home' || normalized === '';
+    if (normalized === 'start' || (isHome && !entered && !user)) {
+      return (
+        <WelcomeView
+          onNavigate={navigateTo}
+          onOpenAuth={handleOpenAuth}
+          onSkip={() => {
+            enterSite();
+            navigateTo('home');
+          }}
+        />
+      );
+    }
+    if (isHome) {
       return <HomeView onNavigate={navigateTo} />;
     }
 
+    if (normalized.includes('student-companies')) {
+      return <StudentCompaniesView onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
+    }
     if (normalized.includes('marketplace')) {
       return <MarketplaceView key="product" kind="product" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
     }

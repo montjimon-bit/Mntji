@@ -24,6 +24,7 @@ import {
   Banknote,
   BellRing,
   AlertCircle,
+  GraduationCap,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -38,6 +39,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { CATEGORIES, OMAN_GOVERNORATES, type ListingKind } from '../data/mockData';
 import { AdminApprovals } from '../components/AdminApprovals';
+import { StudentCompanyPanel } from '../components/StudentCompanyPanel';
 import { SellerOrderActions } from '../components/SellerOrderActions';
 import { listenSellerDeliveries, type Delivery } from '../services/marketplace-service';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
@@ -60,8 +62,8 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
     [storeOrders]
   );
 
-  const [activeTab, setActiveTab] = useState<'analytics' | 'products' | 'orders' | 'fease' | 'add-product' | 'approvals'>(
-    pendingConfirmationCount > 0 ? 'orders' : 'analytics'
+  const [activeTab, setActiveTab] = useState<'analytics' | 'products' | 'orders' | 'fease' | 'add-product' | 'approvals' | 'student'>(
+    window.location.hash.includes('tab=student') ? 'student' : pendingConfirmationCount > 0 ? 'orders' : 'analytics'
   );
   const [isUpgrading, setIsUpgrading] = useState(false);
 
@@ -495,6 +497,21 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
           <span>حاسبة الجدوى الاقتصادية</span>
         </button>
 
+        {!isMasterAdmin && (
+          <button
+            type="button"
+            onClick={() => setActiveTab('student')}
+            className={`px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === 'student'
+                ? 'bg-[#153e4d] text-white shadow-xs font-black'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            <GraduationCap className="w-4 h-4 text-[#dfba83]" />
+            <span>شركة طلابية</span>
+          </button>
+        )}
+
         {isMasterAdmin && (
           <button
             type="button"
@@ -525,6 +542,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
       </div>
 
       {activeTab === 'approvals' && isMasterAdmin && <AdminApprovals />}
+      {activeTab === 'student' && !isMasterAdmin && <StudentCompanyPanel />}
 
       {/* التبويب: طلبات الزبائن وتأكيد الطلبيات */}
       {activeTab === 'orders' && (

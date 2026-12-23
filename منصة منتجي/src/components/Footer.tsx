@@ -31,9 +31,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         { label: t('المنتجات', 'Products'), route: 'marketplace.html' },
         { label: t('الخدمات', 'Services'), route: 'services.html' },
         { label: t('الدورات', 'Courses'), route: 'training-courses.html' },
+        { label: t('شركات طلابية', 'Student companies'), route: 'student-companies.html' },
         { label: t('قصص النجاح', 'Stories'), route: 'success-stories.html' },
         { label: t('من نحن', 'About'), route: 'about' },
         { label: t('افتح متجرك', 'Open your store'), route: 'register.html' },
+        { label: t('مشتري أو بائع؟', 'Buying or selling?'), route: 'start' },
       ],
     },
     {

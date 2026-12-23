@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { GraduationCap } from 'lucide-react';
 import type { Product } from '../data/mockData';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -43,6 +44,20 @@ export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate }) => {
       <HeroStage products={products} onOpen={openProduct} onBrowse={() => onNavigate('marketplace.html')} />
 
       <div className="weave weave-draw" aria-hidden="true" />
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <button
+          type="button"
+          onClick={() => onNavigate('student-companies.html')}
+          className="group w-full p-5 sm:p-6 rounded-xl border border-line bg-surface hover:border-gold flex items-center gap-4 sm:gap-6 text-start transition-colors cursor-pointer"
+        >
+          <GraduationCap className="w-9 h-9 text-gold shrink-0" strokeWidth={1.5} />
+          <span>
+            <span className="block text-lg text-ink group-hover:text-gold transition-colors">{t('الشركات الطلابية', 'Student companies')}</span>
+            <span className="block text-sm text-ink-2">{t('اشترِ من شركات الطلبة، أو تواصل معهم كمستثمر', 'Buy from student-run companies, or reach them as an investor')}</span>
+          </span>
+        </button>
+      </section>
 
       <GiftBox onOpenCart={() => onNavigate('cart.html')} />
 
