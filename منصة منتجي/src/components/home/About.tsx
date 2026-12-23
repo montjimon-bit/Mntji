@@ -1,108 +1,99 @@
-import React, { useRef, useState } from 'react';
-import { OMAN_MAP } from '../../data/omanMap';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { ThreadLand } from './ThreadLand';
+import { Loom, type Motif } from './Loom';
+
+const HOLD_MS = 1700;
 
 export const About: React.FC<{ onRegister: () => void }> = ({ onRegister }) => {
-  const { lang, t } = useLanguage();
-  const [home, setHome] = useState(() => OMAN_MAP.findIndex((g) => g.name === 'محافظة الداخلية'));
-  const [target, setTarget] = useState(1);
-  const [stage, setStage] = useState(0);
-  const lineRef = useRef<HTMLSpanElement>(null);
+  const { t } = useLanguage();
+  const [active, setActive] = useState(0);
+  const [running, setRunning] = useState(false);
+  const auto = useRef(true); // يكمل الكلمات وحده مرة واحدة، ويتوقف أول ما يلمسه الزائر
+  const timer = useRef(0);
+  const sectionRef = useRef<HTMLElement>(null);
 
-  const names = OMAN_MAP.map((g) => t(g.name.replace('محافظة ', ''), g.en));
-  const place = names[home];
-
-  const move = (index: number) => {
-    setTarget(1);
-    setHome(index);
-  };
-
-  const onProgress = (progress: number) => {
-    lineRef.current?.style.setProperty('transform', `scaleX(${progress})`);
-    setStage(progress < 0.17 ? 0 : progress < 0.5 ? 1 : progress < 0.97 ? 2 : 3);
-  };
-
-  const steps = [
-    {
-      title: t('البيت', 'Home'),
-      text: t(`أسرة منتجة أو صاحب مشروع منزلي في ${place}، عنده شغل يستاهل ينشاف.`, `A family or a home business in ${place}, with work worth seeing.`),
-    },
-    {
-      title: t('السوق', 'Market'),
-      text: t('يفتح متجره ويعرض منتجاته بسهولة وسرعة وأمان، وتبدأ الطلبات تطلع من بيته.', 'Opens a store, lists products easily, quickly and safely, and orders start leaving home.'),
-    },
-    {
-      title: t('الأدوات', 'Tools'),
-      text: t('يدير منتجاته، ويتابع مبيعاته، ويحلل أداءه، وعوني يساعده في التسعير ودراسة الجدوى.', 'Manages products, follows sales and performance, with Awni helping on pricing and feasibility.'),
-    },
-    {
-      title: t('النجاح', 'Success'),
-      text: t('عملاء من كل محافظة يثقون فيه، ومشروع البيت صار قصة نجاح حقيقية.', 'Customers in every governorate trust it, and the home business is a real success story.'),
-    },
+  // كل كلمة: ما قبلها في النص، ثم الكلمة، ثم ما يُنسج على النول
+  const words: { lead: string; word: string; woven: string; motif: Motif }[] = [
+    { lead: t('منتجي منصة رقمية مبتكرة تمكّن ', 'Montaji is a digital platform that helps '), word: t('الأسر المنتجة', 'productive families'), woven: t('الأسر المنتجة', 'families'), motif: 'people' },
+    { lead: t(' وأصحاب ', ', '), word: t('المشاريع المنزلية', 'home businesses'), woven: t('المشاريع المنزلية', 'home business'), motif: 'house' },
+    { lead: t(' ', ' and '), word: t('ورواد الأعمال', 'entrepreneurs'), woven: t('رواد الأعمال', 'entrepreneurs'), motif: 'palm' },
+    { lead: t(' من بيع منتجاتهم ', ' sell their products '), word: t('بسهولة وسرعة وأمان', 'easily, quickly and safely'), woven: t('سهولة وسرعة وأمان', 'easy, fast, safe'), motif: 'arrow' },
+    { lead: t(' باستخدام أدوات ذكية وتقنيات ', ' with smart tools and '), word: t('الذكاء الاصطناعي', 'artificial intelligence'), woven: t('الذكاء الاصطناعي', 'smart tools'), motif: 'net' },
+    { lead: t('. نساعدهم في إدارة منتجاتهم ومتابعة ', '. We help them manage products, follow '), word: t('المبيعات', 'sales'), woven: t('المبيعات', 'sales'), motif: 'bars' },
+    { lead: t(' وتحليل الأداء، لتحويل كل مشروع منزلي أو ناشئ إلى ', ' and analyse performance, turning every home or early-stage business into a '), word: t('قصة نجاح', 'success story'), woven: t('قصة نجاح', 'success story'), motif: 'star' },
   ];
+  const last = words.length - 1;
+
+  useEffect(() => {
+    const watcher = new IntersectionObserver(([entry]) => entry.isIntersecting && setRunning(true), { threshold: 0.35 });
+    watcher.observe(sectionRef.current!);
+    return () => {
+      watcher.disconnect();
+      clearTimeout(timer.current);
+    };
+  }, []);
+
+  const takeOver = () => {
+    auto.current = false;
+    clearTimeout(timer.current);
+  };
+  const onDone = () => {
+    if (!auto.current || active === last || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setActive((i) => Math.min(last, i + 1)), HOLD_MS);
+  };
 
   return (
-    <section id="about" className="scroll-mt-16 relative overflow-hidden md:min-h-[max(46rem,calc(100svh-4rem))] flex flex-col md:justify-between">
-      <div className="relative z-10 pointer-events-none order-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 md:pt-14">
-        <div className="md:max-w-[24rem] lg:max-w-[30rem] space-y-5">
-          <h2 className="text-xl text-ink-2">{t('من نحن', 'About us')}</h2>
-          <p className="font-display text-4xl lg:text-5xl text-ink !leading-[1.6]">
-            {t('من بيت في', 'From a home in')}{' '}
-            <select
-              aria-label={t('محافظة المشروع', 'Project governorate')}
-              value={home}
-              onChange={(e) => move(Number(e.target.value))}
-              className="pointer-events-auto max-w-full bg-page text-gold border-b border-gold/60 hover:border-gold cursor-pointer [field-sizing:content]"
-            >
-              {names.map((name, i) => (
-                <option key={name} value={i} className="text-base">{name}</option>
-              ))}
-            </select>{' '}
-            {t('إلى كل عُمان', 'to all of Oman')}
-          </p>
-          <p className="text-base text-ink-2 leading-loose">
-            {t(
-              'منتجي منصة رقمية تمكّن الأسر المنتجة وأصحاب المشاريع المنزلية ورواد الأعمال من بيع منتجاتهم بسهولة وسرعة وأمان، بأدوات ذكية وتقنيات الذكاء الاصطناعي. نساعدهم في إدارة منتجاتهم ومتابعة مبيعاتهم وتحليل أدائهم، ليتحول كل مشروع منزلي أو ناشئ إلى قصة نجاح حقيقية يثق بها العملاء.',
-              'Montaji is a digital platform that helps productive families, home businesses and entrepreneurs sell their products easily, quickly and safely, with smart tools and AI. We help them manage products, follow sales and analyse performance, so every home or early-stage business can become a real success story customers trust.'
-            )}
-          </p>
-          <button
-            type="button"
-            onClick={onRegister}
-            className="pointer-events-auto h-11 px-5 rounded-lg bg-gold text-on-gold hover:bg-gold-hover text-sm font-medium transition-colors cursor-pointer"
-          >
-            {t('ابدأ مشروعك معنا', 'Start your business with us')}
-          </button>
-        </div>
+    <section id="about" ref={sectionRef} className="scroll-mt-16 overflow-hidden py-12 sm:py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-5">
+        <h2 className="text-3xl sm:text-4xl text-ink">{t('من نحن', 'About us')}</h2>
+        <p className="text-sm text-ink-2">{t('اسحب على النول وانسج حكايتنا', 'Drag across the loom to weave our story')}</p>
       </div>
 
-      <div className="order-2 md:contents">
-        <ThreadLand home={home} target={target} rtl={lang === 'ar'} names={names} onHome={move} onProgress={onProgress} />
-        <p className="md:hidden text-center text-sm text-ink-3 px-4">{t('اضغط محافظتك وشوف مشروعك يكبر', 'Tap your governorate and watch it grow')}</p>
-      </div>
+      <Loom
+        word={words[active].woven}
+        motif={words[active].motif}
+        running={running}
+        onProgress={(progress) => sectionRef.current?.style.setProperty('--woven', String(progress))}
+        onDone={onDone}
+        onNext={() => setActive((active + 1) % words.length)}
+        onTouch={takeOver}
+      />
 
-      <div className="relative z-10 pointer-events-none order-3 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14">
-        <p className="hidden md:block text-sm text-ink-3 mb-5">{t('اضغط محافظتك، أو اسحب البيت لها، وشوف مشروعك يكبر', 'Click your governorate, or drag the home there, and watch it grow')}</p>
-        <div className="relative h-px bg-line">
-          <span ref={lineRef} aria-hidden="true" className="absolute inset-0 bg-gold origin-left rtl:origin-right" style={{ transform: 'scaleX(0)' }} />
-        </div>
-        <div className="flex justify-between">
-          {steps.map((step, i) => (
-            <button
-              key={step.title}
-              type="button"
-              aria-pressed={stage === i}
-              onClick={() => setTarget(i / 3)}
-              className={`pointer-events-auto pt-3 font-display text-2xl md:text-3xl transition-colors cursor-pointer ${
-                stage === i ? 'text-gold' : 'text-ink-2 hover:text-ink'
-              }`}
-            >
-              {step.title}
-            </button>
-          ))}
-        </div>
-        <p key={stage} className="rise mt-3 min-h-14 max-w-2xl text-base text-ink leading-relaxed">{steps[stage].text}</p>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-7">
+        <p className="font-display text-2xl sm:text-3xl !leading-[2]">
+          {words.map((item, i) => {
+            const tone = `transition-colors duration-700 ${i <= active ? 'text-ink' : 'text-ink-3'}`;
+            return (
+              <React.Fragment key={item.motif}>
+                <span className={tone}>{item.lead}</span>
+                <button
+                  type="button"
+                  aria-pressed={i === active}
+                  onClick={() => {
+                    takeOver();
+                    setActive(i);
+                  }}
+                  className={`loom-word cursor-pointer hover:text-gold transition-colors duration-300 ${
+                    i === active ? 'text-gold' : tone
+                  }`}
+                >
+                  {item.word}
+                </button>
+              </React.Fragment>
+            );
+          })}
+          <span className={`transition-colors duration-700 ${active === last ? 'text-ink' : 'text-ink-3'}`}>
+            {t(' حقيقية يثق بها العملاء.', ' that customers trust.')}
+          </span>
+        </p>
+        <button
+          type="button"
+          onClick={onRegister}
+          className="h-12 px-6 rounded-lg bg-gold text-on-gold hover:bg-gold-hover text-sm font-medium transition-colors cursor-pointer"
+        >
+          {t('ابدأ مشروعك معنا', 'Start your business with us')}
+        </button>
       </div>
     </section>
   );
