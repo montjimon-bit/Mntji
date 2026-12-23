@@ -280,12 +280,6 @@ function MainAppContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-page text-ink antialiased selection:bg-gold selection:text-on-gold font-sans relative">
-      <p className="shop bg-gold text-on-gold text-center text-xs py-1.5 px-4 print:hidden">
-        {t(
-          'نسخة تجريبية: الطلبات للتجربة فقط ولا تُنفَّذ',
-          'Trial version: orders are for testing and are not fulfilled'
-        )}
-      </p>
       <Navbar
         currentView={currentView}
         onNavigate={navigateTo}
