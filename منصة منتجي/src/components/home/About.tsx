@@ -6,8 +6,10 @@ const HEADER = 64; // ارتفاع شريط الموقع الثابت
 export const About: React.FC<{ onRegister: () => void }> = ({ onRegister }) => {
   const { t, lang, isRtl } = useLanguage();
   const [step, setStep] = useState(0);
-  // still: بدون مشهد متحرك، إما لأن الزائر طلب تقليل الحركة أو جهازه ما يدعم 3D
-  const [still, setStill] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // جهاز الزائر طالب تقليل الحركة: نعرض المشهد ثابتاً ونترك له زر تشغيل
+  const [calm, setCalm] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [failed, setFailed] = useState(false); // الجهاز ما يدعم 3D
+  const still = calm || failed;
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const tag = useRef<HTMLDivElement>(null);
@@ -56,7 +58,7 @@ export const About: React.FC<{ onRegister: () => void }> = ({ onRegister }) => {
             },
           });
         } catch {
-          if (!gone) setStill(true);
+          if (!gone) setFailed(true);
         }
       },
       { rootMargin: '100% 0px' },
@@ -96,7 +98,22 @@ export const About: React.FC<{ onRegister: () => void }> = ({ onRegister }) => {
             <div data-on="true">
               <h2 className="!text-4xl">{t('من نحن', 'About us')}</h2>
               <p className="mandoos-full">{full}</p>
-              {register}
+              <div className="flex flex-wrap gap-3">
+                {register}
+                {!failed && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep(0);
+                      setCalm(false);
+                      track.current!.scrollIntoView();
+                    }}
+                    className="pointer-events-auto h-13 px-7 rounded border border-[#f4efe6]/50 hover:border-[#f4efe6] text-base font-semibold transition-colors cursor-pointer"
+                  >
+                    {t('شغّل الحركة', 'Play the animation')}
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <>
