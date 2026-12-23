@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import type { UserProfile } from '../context/AuthContext';
-import { approveCourse, listenDrivers, setDriverApproved } from '../services/marketplace-service';
+import { approveCourse, listenDrivers, listenStudentApplications, setDriverApproved, setStudentCompanyStatus } from '../services/marketplace-service';
 
 const yes = 'px-4 py-2 rounded-xl bg-[#153e4d] hover:bg-[#1f5b70] text-white text-xs font-bold cursor-pointer disabled:opacity-50';
 const no = 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold cursor-pointer disabled:opacity-50';
@@ -9,11 +9,13 @@ const no = 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg
 export const AdminApprovals: React.FC = () => {
   const { myListings, deleteProduct } = useCart();
   const [drivers, setDrivers] = useState<UserProfile[]>([]);
+  const [companies, setCompanies] = useState<UserProfile[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const courses = myListings.filter((p) => p.status === 'pending');
 
   useEffect(() => listenDrivers(setDrivers), []);
+  useEffect(() => listenStudentApplications(setCompanies), []);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -55,6 +57,32 @@ export const AdminApprovals: React.FC = () => {
                 >
                   ارفض واحذف
                 </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+        <h3 className="text-sm font-black text-[#153e4d]">الشركات الطلابية ({companies.length})</h3>
+        {companies.length === 0 && <p className="text-xs text-slate-500">ما سجّلت أي شركة بعد.</p>}
+        <ul className="divide-y divide-slate-100">
+          {companies.map(({ userId, storeName, displayName, phone, studentCompany }) => (
+            <li key={userId} className="py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 max-w-xl text-xs space-y-1">
+                <p className="font-bold text-slate-900">{storeName || displayName}</p>
+                <p className="text-slate-500">{studentCompany!.college}{phone && `، ${phone}`}</p>
+                <p className="text-slate-600 leading-relaxed whitespace-pre-line break-words">{studentCompany!.about}</p>
+              </div>
+              <div className="flex gap-2">
+                {studentCompany!.status !== 'approved' && (
+                  <button type="button" disabled={busy} onClick={() => run(() => setStudentCompanyStatus(userId, 'approved'))} className={yes}>وافق</button>
+                )}
+                {studentCompany!.status !== 'rejected' && (
+                  <button type="button" disabled={busy} onClick={() => run(() => setStudentCompanyStatus(userId, 'rejected'))} className={no}>
+                    {studentCompany!.status === 'approved' ? 'أوقف العرض' : 'ارفض'}
+                  </button>
+                )}
               </div>
             </li>
           ))}
