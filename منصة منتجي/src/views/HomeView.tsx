@@ -1,24 +1,30 @@
-import React from 'react';
-import { TRAINING_COURSES_DATA, type Product } from '../data/mockData';
+import React, { useEffect } from 'react';
+import type { Product } from '../data/mockData';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 import { HeroStage } from '../components/home/HeroStage';
 import { Threads } from '../components/home/GoldLines';
 import { GiftBox } from '../components/home/GiftBox';
+import { About, Stories } from '../components/home/StoriesAndAbout';
 import { StorePreview } from '../components/home/StorePreview';
 
 interface HomeViewProps {
   onNavigate: (view: string) => void;
-  onOpenAuth?: (mode: 'login' | 'register') => void;
+  section?: 'stories' | 'about';
 }
 
 const sectionTitle = 'text-3xl sm:text-4xl text-ink';
 const textLink =
   'text-sm text-ink-2 underline decoration-line underline-offset-8 hover:text-gold transition-colors cursor-pointer';
 
-export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
-  const { products } = useCart();
+export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate }) => {
+  const { products, productsLoading } = useCart();
+  const courses = products.filter((p) => p.kind === 'course').slice(0, 4);
   const { t } = useLanguage();
+
+  useEffect(() => {
+    if (section) document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
+  }, [section, productsLoading]); // طول الصفحة يتغير بعد تحميل المنتجات
 
   const openProduct = (product: Product) => {
     window.history.replaceState({}, '', `${window.location.pathname}?product=${encodeURIComponent(product.id)}`);
@@ -41,7 +47,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
 
       <Threads />
 
-      {/* الدورات */}
+      {courses.length > 0 && (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div>
           <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6">
@@ -51,11 +57,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             </button>
           </div>
           <ul className="divide-y divide-line border-y border-line">
-            {TRAINING_COURSES_DATA.map((course) => (
+            {courses.map((course) => (
               <li key={course.id}>
                 <button
                   type="button"
-                  onClick={() => onNavigate('training-courses.html')}
+                  onClick={() => openProduct(course)}
                   className="group w-full py-4 grid sm:grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-start cursor-pointer"
                 >
                   <span className="text-base text-ink group-hover:text-gold transition-colors">{course.title}</span>
@@ -66,9 +72,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
           </ul>
         </div>
       </section>
+      )}
 
       <Threads />
       <StorePreview onRegister={openRegister} />
+
+      <Stories />
+      <div className="weave" aria-hidden="true" />
+      <About onRegister={() => onNavigate('register.html')} />
     </div>
   );
 };

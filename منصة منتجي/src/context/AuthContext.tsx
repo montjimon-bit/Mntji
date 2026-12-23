@@ -1,24 +1,35 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createUserWithEmailAndPassword,
+  deleteUser,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+  type User,
+} from 'firebase/auth';
+import { deleteDoc, doc, getDoc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
+import { ADMIN_EMAIL, auth, db, googleProvider } from '../services/firebase';
 
-export type UserRole = 'admin' | 'seller' | 'customer' | 'entrepreneur';
+export type AccountRole = 'customer' | 'seller' | 'driver';
 
 export interface UserProfile {
   userId: string;
   displayName: string;
   email: string;
   photoURL?: string;
-  role: UserRole;
+  role: AccountRole;
   storeName?: string;
   phone?: string;
   hasRiyadaCard?: boolean;
-  riyadaCardNumber?: string;
   commercialRegNumber?: string;
   governorate?: string;
-  createdAt?: any;
-}
-
-interface StoredLocalAccount extends UserProfile {
-  password?: string;
+  wilayat?: string;
+  pickupAddress?: string; // مكان استلام المندوب من البائع
+  driverApproved?: boolean; // الإدارة فقط تغيّرها (firestore.rules)
+  createdAt?: string;
 }
 
 interface AuthContextType {
@@ -26,18 +37,20 @@ interface AuthContextType {
   userProfile: UserProfile | null;
   isAdmin: boolean;
   isSeller: boolean;
+  isDriver: boolean;
   isCustomer: boolean;
   hasStore: boolean;
   loading: boolean;
-  signInWithGoogle: (chosenRole?: 'seller' | 'customer') => Promise<void>;
-  signInWithEmail: (email: string, pass: string) => Promise<void>;
+  /** الدور الفعلي للحساب، لأن الحساب القديم يحتفظ بدوره مهما اختار في الشاشة */
+  signInWithGoogle: (role?: AccountRole, details?: Partial<UserProfile>) => Promise<AccountRole>;
+  signInWithEmail: (email: string, pass: string) => Promise<AccountRole>;
   registerWithEmail: (
     email: string,
     pass: string,
-    displayName?: string,
-    role?: 'seller' | 'customer',
-    extraDetails?: Partial<UserProfile>
-  ) => Promise<void>;
+    displayName: string,
+    role: AccountRole,
+    details?: Partial<UserProfile>
+  ) => Promise<AccountRole>;
   resetPassword: (email: string) => Promise<void>;
   deleteAccount: () => Promise<void>;
   logout: () => Promise<void>;
@@ -47,274 +60,160 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const STORAGE_USERS_KEY = 'montaji_local_users_v1';
-const STORAGE_CURRENT_KEY = 'montaji_current_session_v1';
+export const homeForRole = (role: AccountRole) =>
+  role === 'seller' ? 'dashboard.html' : role === 'driver' ? 'driver.html' : 'marketplace.html';
 
-// حسابات جاهزة للتجربة الفورية بدون قاعدة بيانات خارجية
-const DEFAULT_DEMO_ACCOUNTS: StoredLocalAccount[] = [
-  {
-    userId: 'demo-customer-1',
-    displayName: 'مريم المعمرية (عميل تجريبي)',
-    email: 'customer@montaji.om',
-    password: '123456',
-    role: 'customer',
-    phone: '91234567',
-    governorate: 'محافظة مسقط',
-  },
-  {
-    userId: 'demo-seller-1',
-    displayName: 'سالم الحارثي (بائع معتمد)',
-    email: 'seller@montaji.om',
-    password: '123456',
-    role: 'seller',
-    storeName: 'دار اللبان الظفاري',
-    phone: '92418530',
-    hasRiyadaCard: true,
-    riyadaCardNumber: 'RYD-2026-8841',
-    governorate: 'محافظة ظفار',
-  },
-  {
-    userId: 'demo-admin-1',
-    displayName: 'حذيفة الشحيلي (المشرف العام)',
-    email: 'hudifamoosa2007@gmail.com',
-    password: '123456',
-    role: 'admin',
-    storeName: 'إدارة منصة مُنتجي',
-    phone: '94842840',
-    hasRiyadaCard: true,
-    governorate: 'محافظة مسقط',
-  },
-];
+export const authErrorMessage = (err: any): string => {
+  switch (err?.code) {
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'أُغلقت نافذة Google قبل إكمال الدخول.';
+    case 'auth/popup-blocked':
+      return 'المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة وحاول مرة ثانية.';
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+    case 'auth/email-already-in-use':
+      return 'هذا البريد مسجل من قبل. اختر "تسجيل الدخول".';
+    case 'auth/invalid-email':
+      return 'صيغة البريد الإلكتروني غير صحيحة.';
+    case 'auth/weak-password':
+      return 'كلمة المرور ضعيفة. اختر 6 أحرف أو أكثر.';
+    case 'auth/too-many-requests':
+      return 'محاولات كثيرة. انتظر قليلاً ثم حاول.';
+    case 'auth/requires-recent-login':
+      return 'سجّل خروجك وادخل مرة ثانية، ثم احذف الحساب.';
+    case 'auth/operation-not-allowed':
+    case 'auth/configuration-not-found':
+    case 'auth/unauthorized-domain':
+    case 'permission-denied':
+      return 'الدخول غير مفعّل على هذا الموقع بعد. تواصل مع إدارة منتجي.';
+    case 'auth/network-request-failed':
+    case 'unavailable':
+      return 'تعذر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.';
+    default:
+      return 'صار خطأ أثناء الدخول. حاول مرة ثانية.';
+  }
+};
+
+const createProfile = async (u: User, role: AccountRole, details: Partial<UserProfile> = {}) => {
+  const displayName = details.displayName || u.displayName || (u.email || '').split('@')[0];
+  const profile: UserProfile = {
+    userId: u.uid,
+    displayName,
+    email: u.email || '',
+    photoURL: u.photoURL || '',
+    role,
+    storeName: details.storeName || (role === 'seller' ? `متجر ${displayName}` : ''),
+    phone: details.phone || '',
+    commercialRegNumber: details.commercialRegNumber || '',
+    governorate: details.governorate || '',
+    wilayat: details.wilayat || '',
+    driverApproved: false,
+    createdAt: new Date().toISOString(),
+  };
+  await setDoc(doc(db, 'users', u.uid), profile);
+  return role;
+};
+
+const existingRoleOr = async (u: User, role: AccountRole, details?: Partial<UserProfile>) => {
+  const snap = await getDoc(doc(db, 'users', u.uid));
+  return snap.exists() ? (snap.data() as UserProfile).role : createProfile(u, role, details);
+};
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [authUser, setAuthUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const getAllStoredUsers = (): StoredLocalAccount[] => {
-    try {
-      const raw = localStorage.getItem(STORAGE_USERS_KEY);
-      if (!raw) {
-        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(DEFAULT_DEMO_ACCOUNTS));
-        return DEFAULT_DEMO_ACCOUNTS;
-      }
-      const parsed = JSON.parse(raw) as StoredLocalAccount[];
-      return parsed.length > 0 ? parsed : DEFAULT_DEMO_ACCOUNTS;
-    } catch {
-      return DEFAULT_DEMO_ACCOUNTS;
-    }
-  };
-
-  const saveAllStoredUsers = (list: StoredLocalAccount[]) => {
-    localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(list));
-  };
-
   useEffect(() => {
-    getAllStoredUsers();
-    try {
-      const savedSession = localStorage.getItem(STORAGE_CURRENT_KEY);
-      if (savedSession) {
-        setUserProfile(JSON.parse(savedSession));
-      }
-    } catch {
-      localStorage.removeItem(STORAGE_CURRENT_KEY);
-    }
-    setLoading(false);
+    // الحسابات التجريبية القديمة كانت تحفظ كلمات المرور كنص في المتصفح
+    localStorage.removeItem('montaji_local_users_v1');
+    localStorage.removeItem('montaji_current_session_v1');
+    return onAuthStateChanged(auth, (u) => {
+      setAuthUser(u);
+      setUserProfile(null);
+      setLoading(Boolean(u));
+    });
   }, []);
 
-  const persistSession = (profile: UserProfile | null) => {
-    setUserProfile(profile);
-    if (profile) {
-      localStorage.setItem(STORAGE_CURRENT_KEY, JSON.stringify(profile));
-    } else {
-      localStorage.removeItem(STORAGE_CURRENT_KEY);
-    }
-  };
-
-  const isAdmin = Boolean(
-    userProfile?.role === 'admin' ||
-      userProfile?.email?.toLowerCase() === 'hudifamoosa2007@gmail.com'
-  );
-
-  const isSeller = Boolean(
-    isAdmin || userProfile?.role === 'seller' || userProfile?.role === 'entrepreneur'
-  );
-
-  const isCustomer = Boolean(!isAdmin && userProfile?.role === 'customer');
-  const hasStore = isSeller;
-
-  // كائن user متوافق مع جميع مكونات المنصة
-  const user = userProfile
-    ? {
-        uid: userProfile.userId,
-        email: userProfile.email,
-        displayName: userProfile.displayName,
-        photoURL: userProfile.photoURL || '',
-      }
-    : null;
-
-  // تسجيل دخول سريع بـ Google محلياً للتجربة الفورية بدون Firebase
-  const signInWithGoogle = async (chosenRole: 'seller' | 'customer' = 'customer') => {
-    const pendingRole =
-      (sessionStorage.getItem('pending_user_role') as 'seller' | 'customer') || chosenRole;
-
-    const demoProfile: UserProfile =
-      pendingRole === 'seller'
-        ? {
-            userId: 'google-seller-demo',
-            displayName: 'تاجر مُنتجي (دخول تجريبي)',
-            email: 'seller.demo@montaji.om',
-            role: 'seller',
-            storeName: 'متجر الإبداع العُماني',
-            phone: '92000001',
-            hasRiyadaCard: true,
-            governorate: 'محافظة مسقط',
-          }
-        : {
-            userId: 'google-customer-demo',
-            displayName: 'زائر مُنتجي (عميل تجريبي)',
-            email: 'customer.demo@montaji.om',
-            role: 'customer',
-            phone: '91000001',
-            governorate: 'محافظة مسقط',
-          };
-
-    sessionStorage.removeItem('pending_user_role');
-    persistSession(demoProfile);
-  };
-
-  // تسجيل الدخول بالبريد وكلمة المرور محلياً (يقبل الحسابات المسجلة أو أي بريد للتجربة)
-  const signInWithEmail = async (email: string, pass: string) => {
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || pass.length < 3) {
-      throw new Error('يرجى إدخال البريد الإلكتروني وكلمة المرور (3 أحرف على الأقل).');
-    }
-
-    const users = getAllStoredUsers();
-    const existing = users.find((u) => u.email.toLowerCase() === cleanEmail);
-
-    if (existing) {
-      if (existing.password && existing.password !== pass) {
-        throw new Error('كلمة المرور غير صحيحة.');
-      }
-      const { password: _, ...profile } = existing;
-      persistSession(profile);
-      return;
-    }
-
-    // إذا أدخل المستخدم بريداً جديداً في شاشة الدخول، ينشئ له جلسة تجربة تلقائية
-    const isSellerEmail = cleanEmail.includes('seller') || cleanEmail.includes('store');
-    const autoProfile: UserProfile = {
-      userId: `local-${Date.now()}`,
-      displayName: cleanEmail.split('@')[0],
-      email: cleanEmail,
-      role: cleanEmail === 'hudifamoosa2007@gmail.com' ? 'admin' : isSellerEmail ? 'seller' : 'customer',
-      storeName: isSellerEmail ? `متجر ${cleanEmail.split('@')[0]}` : '',
-      hasRiyadaCard: isSellerEmail,
-      governorate: 'محافظة مسقط',
-    };
-
-    saveAllStoredUsers([...users, { ...autoProfile, password: pass }]);
-    persistSession(autoProfile);
-  };
-
-  // إنشاء حساب جديد (عميل أو بائع) وحفظه محلياً
-  const registerWithEmail = async (
-    email: string,
-    pass: string,
-    displayName?: string,
-    role: 'seller' | 'customer' = 'customer',
-    extraDetails?: Partial<UserProfile>
-  ) => {
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || pass.length < 3) {
-      throw new Error('يرجى إكمال البريد الإلكتروني وكلمة المرور.');
-    }
-
-    const users = getAllStoredUsers();
-    const newProfile: UserProfile = {
-      userId: `local-${Date.now()}`,
-      displayName: displayName?.trim() || cleanEmail.split('@')[0],
-      email: cleanEmail,
-      role: cleanEmail === 'hudifamoosa2007@gmail.com' ? 'admin' : role,
-      storeName:
-        extraDetails?.storeName ||
-        (role === 'seller' ? `متجر ${displayName?.trim() || cleanEmail.split('@')[0]}` : ''),
-      phone: extraDetails?.phone || '90000000',
-      hasRiyadaCard: role === 'seller',
-      commercialRegNumber: extraDetails?.commercialRegNumber || '',
-      governorate: extraDetails?.governorate || 'محافظة مسقط',
-      createdAt: new Date().toISOString(),
-    };
-
-    const filtered = users.filter((u) => u.email.toLowerCase() !== cleanEmail);
-    saveAllStoredUsers([...filtered, { ...newProfile, password: pass }]);
-    persistSession(newProfile);
-  };
-
-  const resetPassword = async (emailToReset: string) => {
-    const cleanEmail = emailToReset.trim().toLowerCase();
-    const users = getAllStoredUsers();
-    const updated = users.map((u) =>
-      u.email.toLowerCase() === cleanEmail ? { ...u, password: '123456' } : u
+  useEffect(() => {
+    if (!authUser) return;
+    return onSnapshot(
+      doc(db, 'users', authUser.uid),
+      (snap) => {
+        setUserProfile(snap.exists() ? (snap.data() as UserProfile) : null);
+        setLoading(false);
+      },
+      () => setLoading(false)
     );
-    saveAllStoredUsers(updated);
-  };
+  }, [authUser]);
 
-  const deleteAccount = async () => {
-    if (!userProfile) return;
-    const users = getAllStoredUsers().filter((u) => u.userId !== userProfile.userId);
-    saveAllStoredUsers(users);
-    persistSession(null);
-  };
+  const user = useMemo(
+    () =>
+      authUser && {
+        uid: authUser.uid,
+        email: authUser.email || '',
+        displayName: userProfile?.displayName || authUser.displayName || '',
+        photoURL: authUser.photoURL || '',
+      },
+    [authUser, userProfile?.displayName]
+  );
 
-  const logout = async () => {
-    persistSession(null);
-  };
+  // الواجهة فقط؛ الحماية الفعلية في firestore.rules
+  const isAdmin = Boolean(authUser?.emailVerified && authUser.email?.toLowerCase() === ADMIN_EMAIL);
+  const isSeller = isAdmin || userProfile?.role === 'seller';
+  const isDriver = !isAdmin && userProfile?.role === 'driver';
+  const isCustomer = Boolean(user) && !isSeller && !isDriver;
 
   const saveUserProfileDetails = async (details: Partial<UserProfile>) => {
-    if (!userProfile) return;
-    const updatedProfile = { ...userProfile, ...details };
-    const users = getAllStoredUsers().map((u) =>
-      u.userId === userProfile.userId ? { ...u, ...details } : u
-    );
-    saveAllStoredUsers(users);
-    persistSession(updatedProfile);
+    if (!authUser) return;
+    await updateDoc(doc(db, 'users', authUser.uid), { ...details });
   };
 
-  const switchUserRole = async (newRole: 'seller' | 'customer') => {
-    if (!userProfile || isAdmin) return;
-    await saveUserProfileDetails({
-      role: newRole,
-      storeName:
-        newRole === 'seller' && !userProfile.storeName
-          ? `متجر ${userProfile.displayName}`
-          : userProfile.storeName,
-    });
+  const value: AuthContextType = {
+    user,
+    userProfile,
+    isAdmin,
+    isSeller,
+    isDriver,
+    isCustomer,
+    hasStore: isSeller,
+    loading,
+    signInWithGoogle: async (role = 'customer', details) => {
+      const { user: u } = await signInWithPopup(auth, googleProvider);
+      return existingRoleOr(u, role, details);
+    },
+    signInWithEmail: async (email, pass) => {
+      const { user: u } = await signInWithEmailAndPassword(auth, email.trim(), pass);
+      return existingRoleOr(u, 'customer');
+    },
+    registerWithEmail: async (email, pass, displayName, role, details) => {
+      const { user: u } = await createUserWithEmailAndPassword(auth, email.trim(), pass);
+      const name = displayName.trim();
+      if (name) await updateProfile(u, { displayName: name });
+      return createProfile(u, role, { ...details, displayName: name });
+    },
+    resetPassword: (email) => sendPasswordResetEmail(auth, email.trim()),
+    deleteAccount: async () => {
+      if (!authUser) return;
+      // Firebase يرفض الحذف بعد 5 دقائق من الدخول، فنتأكد قبل حذف الملف
+      const signedInAt = Date.parse(authUser.metadata.lastSignInTime || '');
+      if (!(Date.now() - signedInAt < 4 * 60_000)) throw { code: 'auth/requires-recent-login' };
+      await deleteDoc(doc(db, 'users', authUser.uid));
+      await deleteUser(authUser);
+    },
+    logout: () => signOut(auth),
+    saveUserProfileDetails,
+    switchUserRole: (role) =>
+      saveUserProfileDetails({
+        role,
+        storeName: userProfile?.storeName || (role === 'seller' ? `متجر ${user?.displayName || ''}`.trim() : ''),
+      }),
   };
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        userProfile,
-        isAdmin,
-        isSeller,
-        isCustomer,
-        hasStore,
-        loading,
-        signInWithGoogle,
-        signInWithEmail,
-        registerWithEmail,
-        resetPassword,
-        deleteAccount,
-        logout,
-        saveUserProfileDetails,
-        switchUserRole,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {

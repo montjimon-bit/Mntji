@@ -24,8 +24,7 @@ import { MarketplaceView } from './views/MarketplaceView';
 import { WishlistView } from './views/WishlistView';
 import { AiPlatformView } from './views/AiPlatformView';
 import { AiBusinessIdeaView } from './views/AiBusinessIdeaView';
-import { TrainingCoursesView } from './views/TrainingCoursesView';
-import { SuccessStoriesView } from './views/SuccessStoriesView';
+import { DriverView } from './views/DriverView';
 import { CartView } from './views/CartView';
 import { CheckoutView } from './views/CheckoutView';
 import { OrderConfirmationView } from './views/OrderConfirmationView';
@@ -34,8 +33,12 @@ import { RegisterEntrepreneurView } from './views/RegisterEntrepreneurView';
 import { LegalView } from './views/LegalView';
 import { EntrepreneurDashboardView } from './views/EntrepreneurDashboardView';
 
+// قصص النجاح ومن نحن أقسام داخل الرئيسية
+const homeSection = (view: string) =>
+  view.includes('stories') ? 'stories' : view.includes('about') ? 'about' : undefined;
+
 function MainAppContent() {
-  const { isSeller, isAdmin } = useAuth();
+  const { isSeller, isAdmin, isDriver } = useAuth();
   const { lang, t } = useLanguage();
   const canAccessSellerTools = isSeller || isAdmin;
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
@@ -79,21 +82,9 @@ function MainAppContent() {
       clean = 'home';
     }
 
-    // صفحات البائع / التاجر محصورة للبائع والمشرف
-    if (
-      !canAccessSellerTools &&
-      (lower.includes('ai-platform') ||
-        lower.includes('ai-business-idea') ||
-        lower.includes('business-idea') ||
-        lower.includes('dashboard') ||
-        lower.includes('admin'))
-    ) {
-      clean = 'home';
-    }
-
     setCurrentView(clean);
     window.location.hash = clean === 'home' ? '' : clean;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!homeSection(clean)) window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -174,8 +165,8 @@ function MainAppContent() {
 
     if (q.includes('دور') || q.includes('تدريب') || q.includes('course')) {
       return t(
-        'أكاديمية مُنتَجي توفر دورات مجانية في التراخيص التجارية، المحاسبة المالية، والتسويق الرقمي للمشاريع العُمانية. ادخل قسم "الدورات التدريبية" وسجّل مقعدك الحين.',
-        'Montaji Academy offers free workshops in business licensing, financial accounting, and digital marketing. Head to Training Courses to reserve your seat.'
+        'تحصل الدورات في السوق، قسم "الدورات". اختر الدورة وأضفها للسلة، ويتواصل معك مقدمها.',
+        'Courses are in the market, under Courses. Add one to your cart and the instructor will contact you.'
       );
     }
 
@@ -229,16 +220,19 @@ function MainAppContent() {
     const normalized = currentView.toLowerCase().trim();
 
     if (normalized === 'home' || normalized === '') {
-      return <HomeView onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
+      return <HomeView onNavigate={navigateTo} />;
     }
 
     if (normalized.includes('marketplace')) {
-      return <MarketplaceView onNavigate={navigateTo} />;
+      return <MarketplaceView key="product" kind="product" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
     }
-
+    if (normalized.includes('services')) {
+      return <MarketplaceView key="service" kind="service" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
+    }
     if (normalized.includes('training') || normalized.includes('courses')) {
-      return <TrainingCoursesView />;
+      return <MarketplaceView key="course" kind="course" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
     }
+    if (isDriver && normalized.includes('driver')) return <DriverView />;
 
     // صفحات البائع / التاجر (تظهر عند تسجيل الدخول كبائع في الشريط العلوي)
     if (canAccessSellerTools) {
@@ -251,14 +245,11 @@ function MainAppContent() {
       }
     }
 
-    if (normalized.includes('success-stories') || normalized.includes('stories')) {
-      return <SuccessStoriesView onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
-    }
     if (normalized.includes('wishlist') || normalized.includes('favorites') || normalized.includes('favorite')) {
       return <WishlistView onNavigate={navigateTo} />;
     }
     if (normalized.includes('cart')) return <CartView onNavigate={navigateTo} />;
-    if (normalized.includes('checkout')) return <CheckoutView onNavigate={navigateTo} />;
+    if (normalized.includes('checkout')) return <CheckoutView onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
     if (normalized.includes('order-confirmation') || normalized.includes('confirmation')) {
       return <OrderConfirmationView onNavigate={navigateTo} />;
     }
@@ -268,7 +259,7 @@ function MainAppContent() {
     if (normalized.includes('terms')) return <LegalView initialTab="terms" onNavigate={navigateTo} />;
     if (normalized.includes('privacy')) return <LegalView initialTab="privacy" onNavigate={navigateTo} />;
 
-    return <HomeView onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
+    return <HomeView section={homeSection(normalized)} onNavigate={navigateTo} />;
   };
 
   return (
@@ -455,14 +446,10 @@ function MainAppContent() {
         isOpen={authModalOpen}
         initialMode={authModalMode}
         onClose={() => setAuthModalOpen(false)}
-        onSuccess={(u) => {
-          if (u?.role === 'seller' || u?.role === 'admin' || u?.role === 'entrepreneur') {
-            navigateTo('dashboard.html');
-          } else {
-            navigateTo('home');
-          }
+        onNavigateToFullPage={(view) => {
+          // من سجّل دخوله وهو يكمل الطلب يبقى في صفحة الطلب
+          if (!currentView.includes('checkout')) navigateTo(view);
         }}
-        onNavigateToFullPage={navigateTo}
       />
     </div>
   );

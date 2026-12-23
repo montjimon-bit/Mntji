@@ -42,6 +42,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const stock = Number(product.stock) || 0;
   const soldOut = stock <= 0;
   const atMax = !soldOut && inCart >= stock;
+  const quote = product.pricing === 'quote';
   const saved = isInWishlist(product.id);
 
   return (
@@ -123,20 +124,28 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>}
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
         <p className="text-lg font-semibold text-gold tabular-nums whitespace-nowrap">
-          {product.price.toFixed(3)}{' '}
-          <span className="text-xs font-normal text-ink-3">
-            {lang === 'ar' ? PLATFORM_CONFIG.currencyAr : PLATFORM_CONFIG.currencyEn}
-          </span>
+          {quote ? (
+            <span className="text-sm">{t('السعر حسب الطلب', 'Price on request')}</span>
+          ) : product.kind === 'course' && product.price === 0 ? (
+            t('مجاناً', 'Free')
+          ) : (
+            <>
+              {product.price.toFixed(3)}{' '}
+              <span className="text-xs font-normal text-ink-3">
+                {lang === 'ar' ? PLATFORM_CONFIG.currencyAr : PLATFORM_CONFIG.currencyEn}
+              </span>
+            </>
+          )}
         </p>
         <button
           type="button"
-          disabled={soldOut || atMax}
-          onClick={onAdd}
+          disabled={!quote && (soldOut || atMax)}
+          onClick={quote ? onOpen : onAdd}
           className="h-9 px-3.5 rounded-lg border border-line text-xs font-medium text-ink hover:border-gold hover:text-gold transition-colors cursor-pointer disabled:text-ink-3 disabled:hover:border-line disabled:cursor-not-allowed"
         >
-          {soldOut ? t('نفدت', 'Sold out') : atMax ? t('الحد الأقصى', 'Max') : t('أضف', 'Add')}
+          {quote ? t('اطلب سعر', 'Get a price') : soldOut ? t('نفدت', 'Sold out') : atMax ? t('الحد الأقصى', 'Max') : t('أضف', 'Add')}
         </button>
       </div>
     </article>

@@ -28,9 +28,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     {
       title: t('الأقسام', 'Sections'),
       items: [
-        { label: t('السوق', 'Market'), route: 'marketplace.html' },
+        { label: t('المنتجات', 'Products'), route: 'marketplace.html' },
+        { label: t('الخدمات', 'Services'), route: 'services.html' },
         { label: t('الدورات', 'Courses'), route: 'training-courses.html' },
         { label: t('قصص النجاح', 'Stories'), route: 'success-stories.html' },
+        { label: t('من نحن', 'About'), route: 'about' },
         { label: t('افتح متجرك', 'Open your store'), route: 'register.html' },
       ],
     },
@@ -64,11 +66,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <p className="font-display text-3xl text-ink">{t('مُنتجي', 'Montaji')}</p>
             <p className="text-ink-2 leading-relaxed max-w-xs">
               {t(
-                'منصة عُمانية يبيع فيها أصحاب المشاريع منتجاتهم ويتعلمون إدارة مشاريعهم',
-                'An Omani platform where small businesses sell their products and learn to run their business'
+                'منصة عُمانية يعرض فيها أصحاب المشاريع منتجاتهم وخدماتهم ودوراتهم',
+                'An Omani platform where small businesses offer their products, services and courses'
               )}
             </p>
-            <p className="text-ink-3">{t('الدفع عبر ثواني أو نقداً عند الاستلام', 'Pay with Thawani or cash on delivery')}</p>
+            <p className="text-ink-3">{t('الدفع نقداً عند الاستلام', 'Cash on delivery')}</p>
           </div>
 
           {columns.map((column) => (

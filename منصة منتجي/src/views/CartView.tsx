@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
+import { splitBySeller } from '../utils/orders';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
 
 interface CartViewProps {
@@ -80,10 +81,7 @@ export const CartView: React.FC<CartViewProps> = ({ onNavigate }) => {
     );
   }
 
-  const remainingForFreeShipping = Math.max(
-    0,
-    PLATFORM_CONFIG.freeShippingThreshold - Math.max(0, subtotal - discount)
-  );
+  const deliveries = splitBySeller(items, 0).filter((order) => order.needsDelivery).length;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -111,25 +109,15 @@ export const CartView: React.FC<CartViewProps> = ({ onNavigate }) => {
         </button>
       </div>
 
-      {/* شريط الشحن المجاني */}
-      <div className="p-4 rounded-lg bg-raised border border-line flex items-center gap-3 text-xs sm:text-sm text-good">
-        <Truck className="w-5 h-5 text-good shrink-0" />
-        {remainingForFreeShipping === 0 ? (
-          <span className="font-medium">
-            {t(
-              'التوصيل مجاني لهذا الطلب',
-              'Delivery is free for this order'
-            )}
-          </span>
-        ) : (
-          <span>
-            {t(
-              `أضف منتجات بقيمة ${remainingForFreeShipping.toFixed(3)} ${currencyLabel} إضافية للحصول على توصيل مجاني`,
-              `Add ${remainingForFreeShipping.toFixed(3)} ${currencyLabel} more to unlock FREE delivery`
-            )}
-          </span>
-        )}
-      </div>
+      {deliveries > 1 && (
+        <p className="p-4 rounded-lg bg-raised border border-line flex items-center gap-3 text-xs sm:text-sm text-ink-2">
+          <Truck className="w-5 h-5 text-gold shrink-0" />
+          {t(
+            `سلتك من ${deliveries} بائعين، وكل بائع له مندوب ورسوم توصيل ${PLATFORM_CONFIG.standardShippingFee.toFixed(3)} ${currencyLabel}`,
+            `Your cart is from ${deliveries} sellers, each with its own ${PLATFORM_CONFIG.standardShippingFee.toFixed(3)} ${currencyLabel} delivery`
+          )}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* قائمة المنتجات في السلة */}
@@ -163,7 +151,11 @@ export const CartView: React.FC<CartViewProps> = ({ onNavigate }) => {
                       </span>
                     </div>
                     <div className="text-xs font-medium text-good">
-                      {t(`المخزون المتوفر: ${maxStock} قطعة`, `Available Stock: ${maxStock}`)}
+                      {item.product.kind === 'service'
+                        ? item.product.seller.name
+                        : item.product.kind === 'course'
+                        ? t(`المقاعد المتبقية: ${maxStock}`, `Seats left: ${maxStock}`)
+                        : t(`المخزون المتوفر: ${maxStock} قطعة`, `Available Stock: ${maxStock}`)}
                     </div>
                   </div>
                 </div>
@@ -311,7 +303,7 @@ export const CartView: React.FC<CartViewProps> = ({ onNavigate }) => {
                 <span>{t('رسوم التوصيل', 'Delivery Fee')}</span>
                 <span className="tabular-nums font-medium text-good">
                   {shippingFee === 0
-                    ? t('مجاني', 'Free')
+                    ? t('ما يحتاج توصيل', 'Not needed')
                     : `${shippingFee.toFixed(3)} ${currencyLabel}`}
                 </span>
               </div>
@@ -342,7 +334,7 @@ export const CartView: React.FC<CartViewProps> = ({ onNavigate }) => {
 
             <div className="text-xs text-center text-ink-3 flex items-center justify-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-good" />
-              <span>{t('دفع آمن عبر بوابة ثواني أو عند الاستلام', 'Secure payment via Thawani or COD')}</span>
+              <span>{t('الدفع نقداً عند الاستلام', 'Cash on delivery')}</span>
             </div>
           </div>
         </div>

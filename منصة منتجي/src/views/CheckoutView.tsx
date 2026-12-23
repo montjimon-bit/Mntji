@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ShieldCheck,
   CreditCard,
@@ -18,12 +18,14 @@ import {
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { OMAN_GOVERNORATES } from '../data/mockData';
+import { RegionFields } from '../components/RegionFields';
+import { kindOf } from '../utils/orders';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
 import { PageHeader } from '../components/PageHeader';
 
 interface CheckoutViewProps {
   onNavigate: (view: string) => void;
+  onOpenAuth: (mode: 'login' | 'register') => void;
 }
 
 interface FieldErrors {
@@ -34,7 +36,7 @@ interface FieldErrors {
   address?: string;
 }
 
-export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
+export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate, onOpenAuth }) => {
   const {
     items,
     subtotal,
@@ -53,17 +55,29 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
   const vatPercent = Math.round(PLATFORM_CONFIG.vatRate * 100);
 
   // خيارات الدفع المعتمدة: بوابة ثواني أو الدفع عند الاستلام
-  const [paymentMethod, setPaymentMethod] = useState<'thawani' | 'cod'>('thawani');
+  const [paymentMethod, setPaymentMethod] = useState<'thawani' | 'cod'>(PLATFORM_CONFIG.thawaniEnabled ? 'thawani' : 'cod');
 
   const [customerName, setCustomerName] = useState(userProfile?.displayName || user?.displayName || '');
   const [email, setEmail] = useState(userProfile?.email || user?.email || '');
   const [phone, setPhone] = useState(userProfile?.phone || '');
-  const [governorate, setGovernorate] = useState(userProfile?.governorate || OMAN_GOVERNORATES[0]);
-  const [wilayat, setWilayat] = useState('');
+  const [governorate, setGovernorate] = useState(userProfile?.governorate || '');
+  const [wilayat, setWilayat] = useState(userProfile?.wilayat || '');
   const [address, setAddress] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
+
+  const needsDelivery = items.some((item) => kindOf(item.product) === 'product');
+
+  // من سجّل دخوله وهو في هذه الصفحة تتعبأ بياناته
+  useEffect(() => {
+    if (!userProfile) return;
+    setCustomerName((v) => v || userProfile.displayName);
+    setEmail((v) => v || userProfile.email);
+    setPhone((v) => v || userProfile.phone || '');
+    setGovernorate((v) => v || userProfile.governorate || '');
+    setWilayat((v) => v || userProfile.wilayat || '');
+  }, [userProfile]);
 
   const normalizeOmaniPhone = (raw: string): string => {
     let digits = raw.replace(/\D/g, '');
@@ -111,11 +125,11 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
       );
     }
 
-    if (!wilayat.trim() || wilayat.trim().length < 2) {
-      errors.wilayat = t('يرجى كتابة اسم الولاية بشكل صحيح.', 'Please enter a valid wilayat name.');
+    if (needsDelivery && !wilayat) {
+      errors.wilayat = t('اختر المحافظة والولاية.', 'Choose your governorate and wilayat.');
     }
 
-    if (!address.trim() || address.trim().length < 5) {
+    if (needsDelivery && address.trim().length < 5) {
       errors.address = t(
         'يرجى كتابة المنطقة أو الشارع أو أقرب معلم لتسهيل التوصيل.',
         'Please enter area, street, or nearest landmark (min 5 characters).'
@@ -145,7 +159,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
     try {
       await placeOrder({
         customerName: customerName.trim(),
-        email: email.trim() || 'customer@montaji.om',
+        email: email.trim(),
         phone: normalizeOmaniPhone(phone),
         governorate,
         wilayat: wilayat.trim(),
@@ -192,11 +206,30 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
     );
   }
 
+  if (!user) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-5">
+        <h1 className="text-3xl text-ink">{t('سجّل دخولك لإتمام الطلب', 'Sign in to complete your order')}</h1>
+        <p className="text-sm text-ink-2">
+          {t('سلتك محفوظة. الحساب يخليك تتابع الطلب لين يوصلك.', 'Your cart is saved. An account lets you follow the order to your door.')}
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button type="button" onClick={() => onOpenAuth('login')} className="h-11 px-5 rounded-lg bg-gold text-on-gold hover:bg-gold-hover text-sm font-medium cursor-pointer">
+            {t('تسجيل الدخول', 'Sign in')}
+          </button>
+          <button type="button" onClick={() => onOpenAuth('register')} className="h-11 px-5 rounded-lg border border-line text-sm text-ink hover:border-gold cursor-pointer">
+            {t('حساب جديد', 'Create account')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <PageHeader
         title={t('إتمام الطلب', 'Checkout')}
-        text={t('ادفع عبر ثواني أو نقداً عند الاستلام', 'Pay with Thawani or cash on delivery')}
+        text={t('الدفع نقداً عند الاستلام', 'Cash on delivery')}
       />
 
       <form onSubmit={handleConfirmOrder} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -206,7 +239,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
           <div className="bg-surface rounded-xl p-6 border border-line space-y-4">
             <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
               <MapPin className="w-5 h-5 text-gold" />
-              <span>{t('بيانات المستلم وعنوان التوصيل', 'Recipient & Delivery Details')}</span>
+              <span>{needsDelivery ? t('بيانات المستلم وعنوان التوصيل', 'Recipient & Delivery Details') : t('بياناتك', 'Your details')}</span>
             </h2>
 
             {generalError && (
@@ -307,50 +340,23 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* المحافظة */}
-              <div>
-                <label className="block text-xs font-medium text-ink-2 mb-1.5">
-                  {t('المحافظة *', 'Governorate *')}
-                </label>
-                <select
-                  value={governorate}
-                  onChange={(e) => setGovernorate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-line bg-raised text-sm focus:outline-hidden focus:border-line"
-                >
-                  {OMAN_GOVERNORATES.map((gov) => (
-                    <option key={gov} value={gov}>
-                      {gov}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* الولاية */}
-              <div>
-                <label className="block text-xs font-medium text-ink-2 mb-1.5">
-                  {t('الولاية *', 'Wilayat *')}
-                </label>
-                <input
-                  type="text"
-                  value={wilayat}
-                  onChange={(e) => {
-                    setWilayat(e.target.value);
-                    if (fieldErrors.wilayat) {
-                      setFieldErrors((prev) => ({ ...prev, wilayat: undefined }));
-                    }
-                  }}
-                  placeholder={t('مثال: السيب، صحار، صلالة، نزوى', 'e.g., Seeb, Sohar, Salalah')}
-                  className={`w-full px-3.5 py-2.5 rounded-lg border bg-raised text-sm focus:outline-hidden ${
-                    fieldErrors.wilayat
-                      ? 'border-bad focus:border-bad'
-                      : 'border-line focus:border-line'
-                  }`}
-                />
-                {fieldErrors.wilayat && (
-                  <p className="text-xs text-bad font-medium mt-1">{fieldErrors.wilayat}</p>
-                )}
-              </div>
+            {needsDelivery && (
+            <>
+            <div>
+              <RegionFields
+                governorate={governorate}
+                wilayat={wilayat}
+                onChange={(region) => {
+                  setGovernorate(region.governorate);
+                  setWilayat(region.wilayat);
+                  setFieldErrors((prev) => ({ ...prev, wilayat: undefined }));
+                }}
+                labelClass="block text-xs font-medium text-ink-2 mb-1.5"
+                selectClass={`w-full px-3.5 py-2.5 rounded-lg border bg-raised text-sm focus:outline-hidden ${
+                  fieldErrors.wilayat ? 'border-bad' : 'border-line'
+                }`}
+              />
+              {fieldErrors.wilayat && <p className="text-xs text-bad font-medium mt-1">{fieldErrors.wilayat}</p>}
             </div>
 
             {/* العنوان التفصيلي */}
@@ -378,6 +384,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
                 <p className="text-xs text-bad font-medium mt-1">{fieldErrors.address}</p>
               )}
             </div>
+            </>
+            )}
           </div>
 
           {/* 2. اختيار وسيلة الدفع: بوابة ثواني أو الدفع عند الاستلام */}
@@ -389,7 +397,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
 
             <div className="space-y-3">
               {/* الخيار الأول: بوابة ثواني */}
-              <button
+              {PLATFORM_CONFIG.thawaniEnabled && <button
                 type="button"
                 onClick={() => setPaymentMethod('thawani')}
                 className={`w-full p-4 rounded-lg border text-start transition-colors flex items-center justify-between gap-4 cursor-pointer ${
@@ -425,7 +433,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
                   onChange={() => setPaymentMethod('thawani')}
                   className="w-5 h-5 accent-gold shrink-0"
                 />
-              </button>
+              </button>}
 
               {/* الخيار الثاني: الدفع عند الاستلام */}
               <button
@@ -525,10 +533,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({ onNavigate }) => {
                 <span>{t('رسوم التوصيل', 'Delivery Fee')}</span>
                 <span className="font-medium text-good">
                   {shippingFee === 0
-                    ? t(
-                        `مجاني (للطلبات فوق ${PLATFORM_CONFIG.freeShippingThreshold} ${PLATFORM_CONFIG.currencyAr})`,
-                        `Free (Orders over ${PLATFORM_CONFIG.freeShippingThreshold} ${PLATFORM_CONFIG.currencyEn})`
-                      )
+                    ? t('ما يحتاج توصيل', 'Not needed')
                     : `${shippingFee.toFixed(3)} ${currencyLabel}`}
                 </span>
               </div>

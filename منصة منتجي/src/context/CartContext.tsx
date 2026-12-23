@@ -1,6 +1,16 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Product, PRODUCTS_DATA } from '../data/mockData';
-import { PLATFORM_CONFIG } from '../config/platformConfig';
+import { Product, SAMPLE_LISTINGS } from '../data/mockData';
+import { priceTotals, splitBySeller } from '../utils/orders';
+import {
+  confirmOrder,
+  listenApprovedListings,
+  listenCustomerOrders,
+  listenSellerListings,
+  listenSellerOrders,
+  patchOrder,
+  removeListing,
+  saveDocs,
+} from '../services/marketplace-service';
 import { useAuth } from './AuthContext';
 
 export interface CartItem {
@@ -16,8 +26,24 @@ export interface OrderItem {
   image: string;
 }
 
+export type OrderStatus =
+  | 'طلب عرض سعر'
+  | 'بانتظار موافقة العميل'
+  | 'تم الاستلام'
+  | 'قيد التجهيز'
+  | 'قيد التوصيل'
+  | 'تم التسليم'
+  | 'ملغي';
+
 export interface Order {
   id: string;
+  sellerId: string;
+  sellerName: string;
+  needsDelivery: boolean; // الخدمات والدورات لا تحتاج مندوب
+  fromQuote?: boolean;
+  note?: string; // وصف العميل لما يحتاجه في طلب عرض السعر
+  driverName?: string;
+  driverPhone?: string;
   orderNumber: string;
   createdAt: string;
   userId: string;
@@ -34,7 +60,7 @@ export interface Order {
   shippingFee: number;
   tax: number;
   total: number;
-  status: 'تم الاستلام' | 'قيد التجهيز' | 'قيد التوصيل' | 'تم التسليم';
+  status: OrderStatus;
 }
 
 export interface CreateOrderInput {
@@ -50,6 +76,9 @@ export interface CreateOrderInput {
 interface CartContextType {
   items: CartItem[];
   products: Product[];
+  productsLoading: boolean;
+  usingSamples: boolean; // قاعدة البيانات فارغة، والمعروض أمثلة
+  myListings: Product[]; // متجر البائع، وللمشرف كل المنصة
   addToCart: (product: Product, quantity?: number) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
@@ -64,36 +93,37 @@ interface CartContextType {
   couponDiscountPercent: number;
   applyCoupon: (code: string) => { success: boolean; message: string };
   removeCoupon: () => void;
-  orders: Order[];
-  allOrders: Order[];
-  lastOrder: Order | null;
-  placeOrder: (customerInfo: CreateOrderInput) => Promise<Order>;
-  updateOrderStatus: (orderId: string, newStatus: Order['status']) => Promise<void>;
-  addNewProduct: (product: Omit<Product, 'id'>) => Promise<void>;
+  orders: Order[]; // مشتريات الحساب
+  storeOrders: Order[]; // طلبات واردة للبائع، وللمشرف كل الطلبات
+  lastOrders: Order[];
+  placeOrder: (customerInfo: CreateOrderInput) => Promise<Order[]>;
+  requestQuote: (product: Product, note: string, phone: string) => Promise<void>;
+  sendQuotePrice: (order: Order, price: number) => Promise<void>;
+  updateOrderStatus: (order: Order, newStatus: OrderStatus) => Promise<void>;
+  addNewProduct: (product: Omit<Product, 'id' | 'status' | 'createdAt'>) => Promise<void>;
+  publishSamples: () => Promise<void>;
   deleteProduct: (productId: string) => Promise<void>;
 }
 
-const PRODUCTS_STORAGE_KEY = 'montaji_products_v1';
 const CART_STORAGE_KEY = 'montaji_cart_v1';
-const ORDERS_STORAGE_KEY = 'montaji_orders_v1';
+
+const newestFirst = (rows: Order[]) => [...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+// الصور المرفوعة محفوظة داخل المنتج، ونسخها في الطلب يتعدى حد Firestore (1MB) في السلة الكبيرة
+const storedImage = (image: string) => (image.startsWith('data:') ? '' : image);
+const newId = (prefix: string) => `${prefix}-${crypto.randomUUID()}`;
+const newOrderNumber = () => `OMN-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
+  const { user, userProfile, isAdmin, isSeller } = useAuth();
+  const uid = user?.uid;
 
-  const [products, setProducts] = useState<Product[]>(() => {
-    try {
-      const saved = localStorage.getItem(PRODUCTS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // تجاهل أخطاء القراءة
-    }
-    return PRODUCTS_DATA;
-  });
+  const [published, setPublished] = useState<Product[] | null>(null);
+  const [myListings, setMyListings] = useState<Product[]>([]);
+  const productsLoading = published === null;
+  const usingSamples = published?.length === 0;
+  const products = usingSamples ? SAMPLE_LISTINGS : published || [];
 
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
@@ -104,26 +134,38 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
-  const [orders, setOrders] = useState<Order[]>(() => {
-    try {
-      const saved = localStorage.getItem(ORDERS_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [lastOrder, setLastOrder] = useState<Order | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [storeOrders, setStoreOrders] = useState<Order[]>([]);
+  const [lastOrders, setLastOrders] = useState<Order[]>([]);
   const [couponCode, setCouponCode] = useState<string>('');
   const [couponDiscountPercent, setCouponDiscountPercent] = useState<number>(0);
 
+  useEffect(() => listenApprovedListings(setPublished, () => setPublished([])), []);
+
   useEffect(() => {
-    try {
-      localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products));
-    } catch (e) {
-      console.warn('تعذر حفظ المنتجات محلياً:', e);
-    }
-  }, [products]);
+    if (!uid) return;
+    return listenCustomerOrders(uid, (rows) => setOrders(newestFirst(rows)));
+  }, [uid]);
+
+  useEffect(() => {
+    if (!uid || !isSeller) return;
+    const stops = [
+      listenSellerListings(isAdmin ? null : uid, setMyListings),
+      listenSellerOrders(isAdmin ? null : uid, (rows) => setStoreOrders(newestFirst(rows))),
+    ];
+    return () => stops.forEach((stop) => stop());
+  }, [uid, isSeller, isAdmin]);
+
+  // بيانات الحساب السابق لا تبقى للحساب التالي على نفس الجهاز
+  useEffect(
+    () => () => {
+      setOrders([]);
+      setStoreOrders([]);
+      setMyListings([]);
+      setLastOrders([]);
+    },
+    [uid]
+  );
 
   useEffect(() => {
     try {
@@ -133,27 +175,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [items]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
-    } catch (e) {
-      console.warn('تعذر حفظ الطلبيات محلياً:', e);
-    }
-  }, [orders]);
-
-  // مزامنة بيانات المنتجات في السلة مع أحدث حالة للمخزون
-  const syncedItems = items.map((item) => {
-    const latestProduct = products.find((p) => p.id === item.product.id) || item.product;
-    return {
-      ...item,
-      product: latestProduct,
-    };
-  });
+  // السلة تتبع آخر سعر ومخزون، وما حُذف من السوق يخرج منها
+  const syncedItems = productsLoading
+    ? items
+    : items.flatMap((item) => {
+        const product = products.find((p) => p.id === item.product.id);
+        return product ? [{ ...item, product }] : [];
+      });
 
   const addToCart = (product: Product, quantity = 1) => {
     const latestProduct = products.find((p) => p.id === product.id) || product;
     const availableStock = Number(latestProduct.stock) || 0;
-    if (availableStock <= 0) return;
+    if (availableStock <= 0 || latestProduct.pricing === 'quote') return;
 
     setItems((prev) => {
       const existing = prev.find((item) => item.product.id === latestProduct.id);
@@ -225,139 +258,143 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const cartCount = syncedItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  const subtotal = Number(
-    syncedItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0).toFixed(3)
-  );
+  const sellerOrders = splitBySeller(syncedItems, couponDiscountPercent);
+  const sum = (key: 'subtotal' | 'discount' | 'shippingFee' | 'tax' | 'total') =>
+    Number(sellerOrders.reduce((acc, order) => acc + order[key], 0).toFixed(3));
 
-  const discount = Number(((subtotal * couponDiscountPercent) / 100).toFixed(3));
-  const discountedSubtotal = Math.max(0, subtotal - discount);
-
-  const shippingFee =
-    syncedItems.length === 0
-      ? 0
-      : discountedSubtotal >= PLATFORM_CONFIG.freeShippingThreshold
-      ? 0
-      : PLATFORM_CONFIG.standardShippingFee;
-
-  const tax = Number((discountedSubtotal * PLATFORM_CONFIG.vatRate).toFixed(3));
-  const total = Number((discountedSubtotal + shippingFee + tax).toFixed(3));
-
-  const placeOrder = async (customerInfo: CreateOrderInput): Promise<Order> => {
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const orderId = `ord-${Date.now()}`;
-    const currentUserId = user?.uid || `guest-${Date.now()}`;
-
-    const newOrder: Order = {
-      id: orderId,
-      orderNumber: `OMN-${new Date().getFullYear()}-${randomSuffix}`,
+  const placeOrder = async (customerInfo: CreateOrderInput): Promise<Order[]> => {
+    if (!uid) throw new Error('يلزم تسجيل الدخول قبل الطلب');
+    const newOrders = sellerOrders.map((order): Order => ({
+      ...order,
+      ...customerInfo,
+      id: newId('ord'),
+      orderNumber: newOrderNumber(),
       createdAt: new Date().toISOString(),
-      userId: currentUserId,
-      customerName: customerInfo.customerName,
-      email: customerInfo.email,
-      phone: customerInfo.phone,
-      governorate: customerInfo.governorate,
-      wilayat: customerInfo.wilayat,
-      address: customerInfo.address,
-      paymentMethod: customerInfo.paymentMethod,
-      items: syncedItems.map((i) => ({
-        id: i.product.id,
-        title: i.product.title,
-        price: i.product.price,
-        quantity: i.quantity,
-        image: i.product.image,
+      userId: uid,
+      items: order.items.map(({ product, quantity }) => ({
+        id: product.id,
+        title: product.title,
+        price: product.price,
+        quantity,
+        image: product.image,
       })),
-      subtotal,
-      discount,
-      shippingFee,
-      tax,
-      total,
       status: 'تم الاستلام',
-    };
-
-    // خصم الكمية المباعة من مخزون المنتجات تلقائياً
-    setProducts((prevProducts) =>
-      prevProducts.map((prod) => {
-        const orderedItem = syncedItems.find((i) => i.product.id === prod.id);
-        if (!orderedItem) return prod;
-        const currentStock = Number(prod.stock) || 0;
-        return {
-          ...prod,
-          stock: Math.max(0, currentStock - orderedItem.quantity),
-        };
-      })
+    }));
+    await saveDocs(
+      'orders',
+      newOrders.map((order) => ({ ...order, items: order.items.map((i) => ({ ...i, image: storedImage(i.image) })) }))
     );
-
-    setOrders((prev) => [newOrder, ...prev]);
-    setLastOrder(newOrder);
+    setLastOrders(newOrders);
     clearCart();
-    return newOrder;
+    return newOrders;
   };
 
-  const updateOrderStatus = async (orderId: string, newStatus: Order['status']) => {
-    setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
-    );
-  };
-
-  const addNewProduct = async (productData: Omit<Product, 'id'>) => {
-    const newId = `prod-${Date.now()}`;
-
-    const createdProduct: Product = {
-      id: newId,
-      title: productData.title,
-      description: productData.description,
-      price: Number(productData.price) || 0,
-      category: productData.category,
-      subCategory: productData.subCategory,
-      governorate: productData.governorate,
-      seller: {
-        name: productData.seller.name,
-        isRiyadaCertified: Boolean(productData.seller.isRiyadaCertified),
-        rating: 5.0,
-        email: productData.sellerEmail || user?.email || PLATFORM_CONFIG.merchantEmail,
-      },
-      sellerId: productData.sellerId || user?.uid || 'hudifamoosa2007',
-      sellerEmail: productData.sellerEmail || user?.email || PLATFORM_CONFIG.merchantEmail,
-      image:
-        productData.image ||
-        'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80',
-      stock: Number(productData.stock) || 20,
-      featured: Boolean(productData.featured),
+  const requestQuote = async (product: Product, note: string, phone: string) => {
+    if (!uid) throw new Error('يلزم تسجيل الدخول قبل الطلب');
+    const order: Order = {
+      ...priceTotals(0, 0, false),
+      id: newId('ord'),
+      orderNumber: newOrderNumber(),
+      createdAt: new Date().toISOString(),
+      userId: uid,
+      sellerId: product.sellerId || '',
+      sellerName: product.seller.name,
+      needsDelivery: false,
+      fromQuote: true,
+      note,
+      customerName: user?.displayName || '',
+      email: user?.email || '',
+      phone,
+      governorate: userProfile?.governorate || '',
+      wilayat: userProfile?.wilayat || '',
+      address: '',
+      paymentMethod: 'cod',
+      items: [{ id: product.id, title: product.title, price: 0, quantity: 1, image: storedImage(product.image) }],
+      status: 'طلب عرض سعر',
     };
-
-    setProducts((prev) => [createdProduct, ...prev]);
+    await saveDocs('orders', [order]);
   };
+
+  const sendQuotePrice = (order: Order, price: number) =>
+    patchOrder(order.id, {
+      ...priceTotals(price, 0, false),
+      items: order.items.map((item) => ({ ...item, price, image: storedImage(item.image) })),
+      status: 'بانتظار موافقة العميل',
+    });
+
+  const updateOrderStatus = (order: Order, newStatus: OrderStatus) =>
+    newStatus === 'قيد التجهيز' && order.status === 'تم الاستلام'
+      ? confirmOrder(order, myListings)
+      : patchOrder(order.id, { status: newStatus });
+
+  const addNewProduct = (product: Omit<Product, 'id' | 'status' | 'createdAt'>) =>
+    saveDocs('products', [
+      {
+        ...product,
+        id: newId('prod'),
+        status: product.kind === 'course' && !isAdmin ? 'pending' : 'approved',
+        createdAt: new Date().toISOString(),
+      } as Product,
+    ]);
+
+  const publishSamples = () =>
+    saveDocs(
+      'products',
+      SAMPLE_LISTINGS.map(({ sellerEmail: _, ...product }) => ({
+        ...product,
+        kind: product.kind || 'product',
+        seller: { name: product.seller.name, isRiyadaCertified: false, rating: 0 },
+        sellerId: uid,
+        status: 'approved',
+        createdAt: new Date().toISOString(),
+      }))
+    );
 
   const deleteProduct = async (productId: string) => {
-    setProducts((prev) => prev.filter((p) => p.id !== productId));
+    await removeListing(productId);
     removeFromCart(productId);
   };
+
+  const withImages = (rows: Order[]) =>
+    rows.map((order) => ({
+      ...order,
+      items: order.items.map((item) => ({
+        ...item,
+        image: item.image || [...products, ...myListings].find((p) => p.id === item.id)?.image || '/logo.svg',
+      })),
+    }));
 
   return (
     <CartContext.Provider
       value={{
         items: syncedItems,
         products,
+        productsLoading,
+        usingSamples,
+        myListings,
         addToCart,
         removeFromCart,
         updateQuantity,
         clearCart,
         cartCount,
-        subtotal,
-        discount,
-        shippingFee,
-        tax,
-        total,
+        subtotal: sum('subtotal'),
+        discount: sum('discount'),
+        shippingFee: sum('shippingFee'),
+        tax: sum('tax'),
+        total: sum('total'),
         couponCode,
         couponDiscountPercent,
         applyCoupon,
         removeCoupon,
-        orders,
-        allOrders: orders,
-        lastOrder,
+        orders: withImages(orders),
+        storeOrders: withImages(storeOrders),
+        lastOrders,
         placeOrder,
+        requestQuote,
+        sendQuotePrice,
         updateOrderStatus,
         addNewProduct,
+        publishSamples,
         deleteProduct,
       }}
     >

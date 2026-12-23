@@ -18,7 +18,13 @@ export const WishlistView: React.FC<WishlistViewProps> = ({ onNavigate }) => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [addAllSuccess, setAddAllSuccess] = useState(false);
 
-  const totalValue = wishlist.reduce((acc, curr) => acc + curr.price, 0);
+  const totalValue = wishlist.reduce((acc, curr) => acc + (curr.price || 0), 0);
+
+  const openProduct = (product: Product) => {
+    if (product.pricing !== 'quote') return setSelectedProduct(product);
+    window.history.replaceState({}, '', `${window.location.pathname}?product=${encodeURIComponent(product.id)}`);
+    onNavigate('services.html');
+  };
 
   const handleAddAllToCart = () => {
     wishlist.forEach((prod) => addToCart(prod, 1));
@@ -112,7 +118,7 @@ export const WishlistView: React.FC<WishlistViewProps> = ({ onNavigate }) => {
             <ProductCard
               key={product.id}
               product={product}
-              onOpen={() => setSelectedProduct(product)}
+              onOpen={() => openProduct(product)}
               onAdd={() => addToCart(product, 1)}
             />
           ))}

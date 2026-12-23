@@ -3,12 +3,13 @@ import { Plus, X } from 'lucide-react';
 import type { Product } from '../../data/mockData';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { kindOf } from '../../utils/orders';
 import { PLATFORM_CONFIG } from '../../config/platformConfig';
 
 const DRAG_TYPE = 'application/x-montaji-product';
 
 export const GiftBox: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) => {
-  const { products, items, addToCart, subtotal, couponDiscountPercent } = useCart();
+  const { products, items, addToCart } = useCart();
   const { lang, t } = useLanguage();
   const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [over, setOver] = useState(false);
@@ -16,14 +17,9 @@ export const GiftBox: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) =>
 
   const currency = lang === 'ar' ? PLATFORM_CONFIG.currencyAr : PLATFORM_CONFIG.currencyEn;
   const inCart = (id: string) => items.find((i) => i.product.id === id)?.quantity || 0;
-  const available = products.filter((p) => (Number(p.stock) || 0) > inCart(p.id)).slice(0, 6);
+  const available = products.filter((p) => kindOf(p) === 'product' && (Number(p.stock) || 0) > inCart(p.id)).slice(0, 6);
   const picked = available.filter((p) => pickedIds.includes(p.id));
   const total = picked.reduce((sum, p) => sum + p.price, 0);
-
-  // نفس حساب السلة: ما فيها الآن + الصندوق، بعد خصم القسيمة
-  const orderValue = (subtotal + total) * (1 - couponDiscountPercent / 100);
-  const remaining = Math.max(0, PLATFORM_CONFIG.freeShippingThreshold - orderValue);
-  const progress = Math.min(1, orderValue / PLATFORM_CONFIG.freeShippingThreshold);
 
   const put = (id: string) => {
     if (!available.some((p) => p.id === id)) return;
@@ -128,13 +124,11 @@ export const GiftBox: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) =>
                   {total.toFixed(3)} <span className="text-xs font-normal text-ink-3">{currency}</span>
                 </span>
               </div>
-              <div className="h-1.5 rounded-full bg-page overflow-hidden" aria-hidden="true">
-                <div className="gift-progress h-full bg-gold origin-left rtl:origin-right" style={{ transform: `scaleX(${progress})` }} />
-              </div>
-              <p className="text-xs text-ink-2" aria-live="polite">
-                {remaining > 0
-                  ? t(`باقي ${remaining.toFixed(3)} ${currency} ويصير التوصيل مجاني`, `${remaining.toFixed(3)} ${currency} more for free delivery`)
-                  : t('التوصيل مجاني لهذا الطلب', 'Delivery is free on this order')}
+              <p className="text-xs text-ink-2">
+                {t(
+                  `رسوم التوصيل ${PLATFORM_CONFIG.standardShippingFee.toFixed(3)} ${currency} لكل بائع`,
+                  `Delivery is ${PLATFORM_CONFIG.standardShippingFee.toFixed(3)} ${currency} per seller`
+                )}
               </p>
               <button
                 type="button"

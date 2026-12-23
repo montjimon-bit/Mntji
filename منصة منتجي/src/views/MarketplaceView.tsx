@@ -13,7 +13,9 @@ import {
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
-import { Product, OMAN_GOVERNORATES } from '../data/mockData';
+import { CATEGORIES, OMAN_GOVERNORATES, type ListingKind, type Product } from '../data/mockData';
+import { kindOf } from '../utils/orders';
+import { QuoteForm } from '../components/QuoteForm';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -25,6 +27,8 @@ import { OmanMap } from '../components/OmanMap';
 import { ProductCard } from '../components/ProductCard';
 
 interface MarketplaceViewProps {
+  kind: ListingKind;
+  onOpenAuth: (mode: 'login' | 'register') => void;
   onNavigate: (view: string) => void;
 }
 
@@ -38,6 +42,20 @@ const CATEGORY_TRANSLATIONS: Record<string, string> = {
   'تقنية وابتكار': 'Tech & Innovation',
   'عطور وبخور': 'Perfumes & Incense',
   'مشغولات يدوية وفخار': 'Pottery & Handcrafts',
+  'تصميم وهوية': 'Design & Branding',
+  'برمجة ومواقع': 'Programming & Websites',
+  'تصوير ومونتاج': 'Photo & Video',
+  'كتابة وترجمة': 'Writing & Translation',
+  'تسويق': 'Marketing',
+  'استشارات': 'Consulting',
+  'صيانة ومنزل': 'Home & Repairs',
+  'خدمات أخرى': 'Other services',
+  'إدارة الأعمال والاستثمار': 'Business & Investment',
+  'التسويق الرقمي والمبيعات': 'Digital Marketing & Sales',
+  'الإدارة والمالية': 'Management & Finance',
+  'تقنية وبرمجة': 'Tech & Programming',
+  'حرف ومهارات': 'Crafts & Skills',
+  'دورات أخرى': 'Other courses',
 };
 
 // أسماء قديمة محفوظة مع بعض المنتجات
@@ -73,8 +91,8 @@ const extractProductIdFromUrl = (): string | null => {
   return null;
 };
 
-export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) => {
-  const { products, items, addToCart, cartCount, orders, deleteProduct } = useCart();
+export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ kind, onNavigate, onOpenAuth }) => {
+  const { products, productsLoading, items, addToCart, cartCount, orders, deleteProduct } = useCart();
   const { isAdmin, user } = useAuth();
   const { lang, t } = useLanguage();
 
@@ -200,17 +218,35 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
     }
   };
 
+  const matchesSearch = (product: Product) =>
+    [product.title, product.description, product.seller.name].some((text) =>
+      text.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+  const sections = [
+    { kind: 'product', route: 'marketplace.html', label: t('المنتجات', 'Products') },
+    { kind: 'service', route: 'services.html', label: t('الخدمات', 'Services') },
+    { kind: 'course', route: 'training-courses.html', label: t('الدورات', 'Courses') },
+  ] as const;
+
+  const intro = {
+    product: t('منتجات من أصحاب مشاريع عُمانيين، والتوصيل لكل المحافظات', 'Products from Omani small businesses, delivered to every governorate'),
+    service: t('تصميم وبرمجة وتصوير وصيانة وغيرها، من عُمانيين يعملون لحسابهم', 'Design, code, photography, repairs and more from Omani freelancers'),
+    course: t('دورات يقدمها أصحاب خبرة عُمانيون، بعد مراجعة إدارة منتجي', 'Courses from Omani practitioners, reviewed by Montaji'),
+  }[kind];
+
   // التصنيفات الفرعية من المنتجات نفسها، فلا يظهر خيار بلا نتائج
   const subCategories = useMemo(
     () => [
       ...new Set(
         products
+          .filter((p) => kindOf(p) === kind)
           .filter((p) => selectedCategory === 'الكل' || normalizeCategory(p.category) === selectedCategory)
           .map((p) => p.subCategory)
           .filter((sub): sub is string => Boolean(sub))
       ),
     ],
-    [products, selectedCategory]
+    [products, kind, selectedCategory]
   );
 
   const handleRatingUpdated = (productId: string, avg: number, count: number) => {
@@ -255,13 +291,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
     return () => window.removeEventListener('montaji-search', handleCustomSearch);
   }, [products]);
 
-  const categories = [
-    'الكل',
-    'منتجات عطرية وتراثية',
-    'أغذية ومنتجات طبيعية',
-    'مشغولات يدوية وفخار',
-    'تقنية وابتكار',
-  ];
+  const categories = ['الكل', ...CATEGORIES[kind]];
 
   const translateCategory = (cat: string) =>
     lang === 'ar' ? cat : CATEGORY_TRANSLATIONS[cat] || cat;
@@ -272,12 +302,12 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
   const filteredProducts = useMemo(() => {
     return products
       .filter((product) => {
-        const matchSellerStore = !activeSellerStore || product.seller.name === activeSellerStore;
+        // متجر البائع يعرض كل ما يقدمه، والسوق يعرض القسم المفتوح
+        const matchSellerStore = activeSellerStore
+          ? product.seller.name === activeSellerStore
+          : kindOf(product) === kind;
 
-        const matchSearch =
-          product.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          product.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          product.seller.name.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchSearch = matchesSearch(product);
 
         const matchCategory =
           selectedCategory === 'الكل' || normalizeCategory(product.category) === selectedCategory;
@@ -308,6 +338,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
         return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
       });
   }, [
+    kind,
     activeSellerStore,
     searchQuery,
     selectedCategory,
@@ -397,7 +428,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                     {activeSellerStats.rating}
                   </span>)}
                   <span>
-                    {t(`(${activeSellerStats.count} منتجات معروضة)`, `(${activeSellerStats.count} products)`)}
+                    {t(`(المعروض: ${activeSellerStats.count})`, `(${activeSellerStats.count} listed)`)}
                   </span>
                 </p>
               </div>
@@ -405,10 +436,31 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
           </div>
         </div>
       ) : (
-        <PageHeader
-          title={t('السوق', 'Market')}
-          text={t('منتجات من أصحاب مشاريع عُمانيين، والتوصيل لكل المحافظات', 'Products from Omani small businesses, delivered to every governorate')}
-        />
+        <div className="space-y-8">
+          <PageHeader title={t('السوق', 'Market')} text={intro} />
+          <nav aria-label={t('أقسام السوق', 'Market sections')} className="flex gap-6 sm:gap-10 border-b border-line">
+            {sections.map((section) => (
+              <button
+                key={section.kind}
+                type="button"
+                aria-current={section.kind === kind ? 'page' : undefined}
+                onClick={() => {
+                  // البحث المكتوب ينتقل مع العميل للقسم الثاني
+                  if (searchQuery) sessionStorage.setItem('montaji_search_query', searchQuery);
+                  onNavigate(section.route);
+                }}
+                className={`-mb-px pb-3 border-b-2 text-lg transition-colors cursor-pointer ${
+                  section.kind === kind ? 'border-gold text-ink' : 'border-transparent text-ink-2 hover:text-ink'
+                }`}
+              >
+                {section.label}
+                <span className="ms-2 text-xs text-ink-3 tabular-nums">
+                  {products.filter((p) => kindOf(p) === section.kind && matchesSearch(p)).length}
+                </span>
+              </button>
+            ))}
+          </nav>
+        </div>
       )}
 
       {/* Search and Filters Bar */}
@@ -419,7 +471,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('ابحث عن منتج أو تاجر', 'Search products or sellers')}
+              placeholder={t('ابحث بالاسم أو البائع', 'Search by name or seller')}
               className="w-full bg-raised border border-line rounded-lg px-4 py-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-gold ps-10"
             />
             <Search className="w-4 h-4 text-ink-3 absolute start-3.5 top-3.5" />
@@ -448,7 +500,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
             </select>
           </div>
 
-          <div className="md:col-span-3">
+          {subCategories.length > 0 && <div className="md:col-span-3">
             <select
               value={selectedSubCategory}
               onChange={(e) => setSelectedSubCategory(e.target.value)}
@@ -461,7 +513,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                 </option>
               ))}
             </select>
-          </div>
+          </div>}
 
           <div className="md:col-span-2">
             <select
@@ -516,7 +568,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
       <div className={activeSellerStore ? '' : 'grid md:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)] gap-8 items-start'}>
       {!activeSellerStore && (
         <aside className="md:sticky md:top-20">
-          <OmanMap products={products} selected={selectedGovernorate} onSelect={setSelectedGovernorate} />
+          <OmanMap products={products.filter((p) => kindOf(p) === kind)} selected={selectedGovernorate} onSelect={setSelectedGovernorate} />
         </aside>
       )}
       <div className="space-y-8 min-w-0">
@@ -525,7 +577,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
         <div>
           {t('تم العثور على', 'Found')}{' '}
           <span className="font-medium text-ink">{filteredProducts.length}</span>{' '}
-          {t('منتج', 'products')}
+          {t('نتيجة', 'results')}
         </div>
         {cartCount > 0 && (
           <button
@@ -539,13 +591,19 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
       </div>
 
       {/* Products Grid */}
-      {filteredProducts.length === 0 ? (
+      {productsLoading ? (
+        <p role="status" className="py-12 text-center text-sm text-ink-2">{t('جارٍ تحميل السوق...', 'Loading the market...')}</p>
+      ) : filteredProducts.length === 0 ? (
         <div className="bg-surface rounded-xl p-12 text-center border border-line space-y-3">
           <div className="w-12 h-12 bg-raised text-ink-3 rounded-full flex items-center justify-center mx-auto">
             <Search className="w-6 h-6" />
           </div>
           <h3 className="font-medium text-ink text-lg">
-            {t('لم يتم العثور على منتجات مطابقة', 'No matching products found')}
+            {products.some((p) => kindOf(p) === kind)
+              ? t('ما في نتائج مطابقة', 'No matching results')
+              : kind === 'service'
+              ? t('ما في خدمات معروضة بعد', 'No services listed yet')
+              : t('هذا القسم فاضي الآن', 'Nothing here yet')}
           </h3>
           <button
             onClick={() => {
@@ -560,7 +618,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
           >
             {t('إعادة تعيين الفلاتر', 'Reset Filters')}
           </button>
-          {selectedGovernorate !== 'الكل' && !products.some((p) => p.governorate === selectedGovernorate) && (
+          {selectedGovernorate !== 'الكل' && !products.some((p) => p.governorate === selectedGovernorate) && kind === 'product' && (
             <button
               type="button"
               onClick={() => {
@@ -577,7 +635,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
         <div className={`grid grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-12 ${activeSellerStore ? 'md:grid-cols-3' : 'xl:grid-cols-3'}`}>
           {filteredProducts.map((product) => {
             const hasPurchased = orders.some((o) => o.items && o.items.some((it) => it.id === product.id));
-            const canDelete = isAdmin || (user?.displayName && user.displayName === product.seller.name);
+            const canDelete = isAdmin || (user && user.uid === product.sellerId);
 
             return (
               <ProductCard
@@ -653,7 +711,15 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                       <MapPin className="w-3 h-3 text-ink-3" />
                       {currentSelectedProduct.governorate}
                     </span>
-                    <span
+                    {currentSelectedProduct.duration && (
+                      <span className="text-xs text-ink-3">{currentSelectedProduct.duration}</span>
+                    )}
+                    {currentSelectedProduct.instructor && (
+                      <span className="text-xs text-ink-3">
+                        {t('المدرب:', 'Instructor:')} {currentSelectedProduct.instructor}
+                      </span>
+                    )}
+                    {currentSelectedProduct.kind !== 'service' && <span
                       className={`text-xs font-medium px-2.5 py-0.5 rounded-md ${
                         isModalOutOfStock
                           ? 'bg-raised text-bad border border-line'
@@ -662,8 +728,10 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                     >
                       {isModalOutOfStock
                         ? t('نفدت الكمية', 'Out of stock')
+                        : currentSelectedProduct.kind === 'course'
+                        ? t(`المقاعد المتبقية: ${modalStock}`, `Seats left: ${modalStock}`)
                         : t(`المتوفر: ${modalStock} قطعة`, `Available: ${modalStock}`)}
-                    </span>
+                    </span>}
                   </div>
 
                   <h2 className="text-xl sm:text-2xl font-semibold text-ink leading-snug">
@@ -695,6 +763,13 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                     </span>)}
                   </button>
 
+                  {currentSelectedProduct.pricing === 'quote' ? (
+                    <QuoteForm
+                      product={currentSelectedProduct}
+                      onOpenAuth={onOpenAuth}
+                      onOpenOrders={() => onNavigate('orders.html')}
+                    />
+                  ) : (
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                     <div>
                       <div className="text-xs text-ink-3">{t('السعر الإجمالي', 'Total Price')}</div>
@@ -757,6 +832,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                       </button>
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
 
