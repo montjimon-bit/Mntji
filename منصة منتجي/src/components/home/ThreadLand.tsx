@@ -2,17 +2,12 @@ import React, { useEffect, useRef } from 'react';
 import { OMAN_MAP } from '../../data/omanMap';
 import { useCanvas } from './GoldLines';
 
-export interface Route {
-  from: number; // ترتيب المحافظة في OMAN_MAP
-  to: number;
-}
-
 interface ThreadLandProps {
-  route: Route;
-  target: number; // إلى أين تصل الرحلة: 0 البائع، 0.5 المندوب، 1 العميل
+  home: number; // محافظة المشروع، ترتيبها في OMAN_MAP
+  target: number; // إلى أين تصل الحكاية: 0 البيت، 1 قصة النجاح
   rtl: boolean;
   names: string[];
-  onRoute: (from: number, to: number) => void;
+  onHome: (place: number) => void;
   onProgress: (progress: number) => void;
 }
 
@@ -22,7 +17,7 @@ const ROWS = 410;
 const SQUASH = 0.82;
 const GAP = 7;
 const STEP = 3;
-const TRIP_MS = 3400;
+const TRIP_MS = 6000;
 const RISE_MS = 1800;
 
 // جبال الحجر من مسندم إلى صور، وجبال ظفار. شكل تقريبي وليس بيانات ارتفاع
@@ -76,11 +71,14 @@ const smooth = (k: number) => {
   return c * c * (3 - 2 * c);
 };
 
-/** عُمان مرسومة بخيوط أفقية ترتفع عند الجبال، والطلب يطير فوقها من البائع إلى العميل */
+// كل محافظة يوصلها الطلب بعد اللي أقرب منها للبيت
+const reachOf = (progress: number, rank: number) => Math.min(1, Math.max(0, (progress - 0.2 - rank * 0.06) / 0.2));
+
+/** عُمان مرسومة بخيوط أفقية: بيت في محافظة يكبر مشروعه، وتطلع منه الطلبات لين تضوي البلد كلها */
 export const ThreadLand: React.FC<ThreadLandProps> = (props) => {
   const live = useRef(props);
   live.current = props;
-  const restart = useRef<(kind: 'route' | 'target') => void>(() => {});
+  const restart = useRef<(kind: 'home' | 'target') => void>(() => {});
 
   const ref = useCanvas((canvas, wake, still) => {
     const land = buildLand();
@@ -111,7 +109,7 @@ export const ThreadLand: React.FC<ThreadLandProps> = (props) => {
     };
     restart.current = (kind) => {
       if (!shownAt) return;
-      setTrip(kind === 'route' ? 0 : progress, live.current.target);
+      setTrip(kind === 'home' ? 0 : progress, live.current.target);
     };
 
     const watcher = new IntersectionObserver(
@@ -159,9 +157,7 @@ export const ThreadLand: React.FC<ThreadLandProps> = (props) => {
       drag = null;
       canvas.style.cursor = '';
       wake();
-      if (start === null || place < 0) return;
-      // السحب يحدد الطرفين، والضغطة وحدها تختار وين يوصل
-      live.current.onRoute(start === place ? live.current.route.from : start, place);
+      if (start !== null && place >= 0) live.current.onHome(place);
     };
     const leave = () => {
       mouse = null;
@@ -178,7 +174,7 @@ export const ThreadLand: React.FC<ThreadLandProps> = (props) => {
     return {
       frame: (ctx, width, height) => {
         const now = performance.now();
-        const { route, rtl, names, onProgress } = live.current;
+        const { home, rtl, names, onProgress } = live.current;
         const style = getComputedStyle(canvas);
         const page = style.backgroundColor;
         const gold = style.color;
@@ -199,19 +195,24 @@ export const ThreadLand: React.FC<ThreadLandProps> = (props) => {
         if (progress !== trip.to || trip.from !== trip.to) {
           const k = still ? 1 : (now - trip.at) / Math.max(400, Math.abs(trip.to - trip.from) * TRIP_MS);
           const next = k >= 1 ? trip.to : trip.from + (trip.to - trip.from) * smooth(k);
-          if (next === 1 && progress < 1 && !still) ripple = { ...land.centers[route.to], at: now };
+          if (next === 1 && progress < 1 && !still) ripple = { ...land.centers[home], at: now };
           progress = next;
           if (k < 1) busy = true;
           else trip.from = trip.to;
         }
         onProgress(progress);
 
-        const a = land.centers[drag ?? route.from];
-        const b = drag !== null && mouse ? mouse : land.centers[route.to];
-        const flying = drag === null;
+        const moving = drag !== null && mouse !== null;
+        const at = moving ? mouse! : land.centers[home];
+        const order = land.centers
+          .map((c, i) => ({ i, far: Math.hypot(c.x - at.x, c.y - at.y) }))
+          .filter((c) => c.i !== home)
+          .sort((a, b) => a.far - b.far)
+          .map((c) => c.i);
+        const reach = OMAN_MAP.map((_, i) => (i === home || moving ? 0 : reachOf(progress, order.indexOf(i))));
 
         lift.forEach((value, i) => {
-          const goal = i === drag || i === hover ? 1 : flying && (i === route.from || i === route.to) ? 0.8 : 0;
+          const goal = i === hover ? 1 : !moving && (i === home || reach[i] === 1) ? 0.7 : 0;
           lift[i] = Math.abs(goal - value) < 0.01 || still ? goal : value + (goal - value) * 0.14;
           if (lift[i] !== goal) busy = true;
         });
@@ -228,8 +229,7 @@ export const ThreadLand: React.FC<ThreadLandProps> = (props) => {
         if (rippleAge >= 1) ripple = null;
         else busy = true;
 
-        const groundX = a.x + (b.x - a.x) * progress;
-        const groundY = a.y + (b.y - a.y) * progress;
+        const peak = moving ? 0.25 : 0.2 + 0.5 * progress;
 
         const steps = Math.ceil(width / STEP) + 1;
         const line = new Float32Array(steps);
@@ -242,17 +242,16 @@ export const ThreadLand: React.FC<ThreadLandProps> = (props) => {
           const up = smooth(risen * 1.6 - (1 - Math.min(1, Math.max(0, y / 795))) * 0.6);
           for (let i = 0; i < steps; i++) {
             const x = (i * STEP - view.ox) / s;
-            const at = cell(x, y);
-            const place = at < 0 ? -1 : land.place[at];
-            let h = place < 0 ? 0 : (land.height[at] + lift[place] * 0.16) * up;
+            const spot = cell(x, y);
+            const place = spot < 0 ? -1 : land.place[spot];
+            let h = place < 0 ? 0 : (land.height[spot] + lift[place] * 0.16) * up;
             if (glow.k > 0) h += 0.13 * glow.k * Math.exp(-((x - glow.x) ** 2 + (y - glow.y) ** 2) / 2600);
             if (ripple) {
               const edge = Math.hypot(x - ripple.x, y - ripple.y) - rippleAge * 760;
               h += 0.3 * (1 - rippleAge) * Math.exp(-(edge * edge) / 900);
             }
-            if (flying && progress > 0 && progress < 1) {
-              h += 0.12 * Math.exp(-((x - groundX) ** 2 + (y - groundY) ** 2) / 700);
-            }
+            // المشروع يرفع الأرض تحته كل ما كبر
+            h += peak * up * Math.exp(-((x - at.x) ** 2 + (y - at.y) ** 2) / 900);
             line[i] = base - h * view.amp;
             kind[i] = place < 0 || up < 0.02 ? 0 : lift[place] > 0.4 ? 2 : 1;
           }
@@ -280,69 +279,67 @@ export const ThreadLand: React.FC<ThreadLandProps> = (props) => {
 
         if (risen < 0.9) return busy;
 
-        // قوس الرحلة في الهواء، وخط ينزل منه إلى الأرض
-        const arch = Math.max(70, Math.hypot(b.x - a.x, b.y - a.y) * 0.55) * s;
-        const aHeight = groundAt(a.x, a.y);
-        const bHeight = groundAt(b.x, b.y);
-        const screen = (k: number, air: boolean) => {
-          const x = a.x + (b.x - a.x) * k;
-          const y = a.y + (b.y - a.y) * k;
-          return [
-            view.ox + x * s,
-            // القوس يصل بين الطرفين ولا يتبع تعرّج الجبال تحته
-            view.oy + y * s * SQUASH - (air ? (aHeight + (bHeight - aHeight) * k) * view.amp + Math.sin(Math.PI * k) * arch : groundAt(x, y) * view.amp),
-          ] as const;
-        };
-        const trace = (from: number, to: number) => {
-          ctx.beginPath();
-          for (let i = 0; i <= 48; i++) {
-            const [x, y] = screen(from + ((to - from) * i) / 48, true);
-            if (i) ctx.lineTo(x, y);
-            else ctx.moveTo(x, y);
-          }
-          ctx.stroke();
-        };
-        ctx.strokeStyle = style.getPropertyValue('--m-ink');
-        ctx.globalAlpha = 0.35;
-        ctx.lineWidth = 1;
-        trace(0, 1);
-        ctx.globalAlpha = 1;
-        ctx.lineWidth = 2;
-        trace(0, flying ? progress : 1);
+        const ink = style.getPropertyValue('--m-ink');
+        const project = (p: { x: number; y: number }, extra = 0) => ({
+          x: view.ox + p.x * s,
+          y: view.oy + p.y * s * SQUASH - (groundAt(p.x, p.y) + extra) * view.amp,
+        });
+        const top = project(at, peak);
 
-        const [px, py] = screen(flying ? progress : 1, true);
-        const [, floor] = screen(flying ? progress : 1, false);
-        ctx.globalAlpha = 0.4;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px, floor);
-        ctx.stroke();
+        // طلبات تطلع من البيت لكل محافظة
+        order.forEach((i) => {
+          const k = smooth(reach[i]);
+          if (k === 0) return;
+          const end = project(land.centers[i]);
+          const arch = 40 * s + Math.hypot(end.x - top.x, end.y - top.y) * 0.4;
+          const point = (q: number) =>
+            [top.x + (end.x - top.x) * q, top.y + (end.y - top.y) * q - Math.sin(Math.PI * q) * arch] as const;
+          ctx.strokeStyle = ink;
+          ctx.globalAlpha = k === 1 ? 0.45 : 1;
+          ctx.lineWidth = k === 1 ? 1 : 1.8;
+          ctx.beginPath();
+          for (let j = 0; j <= 36; j++) ctx.lineTo(...point((k * j) / 36));
+          ctx.stroke();
+          const [x, y] = point(k);
+          const size = k === 1 ? 4 : 7;
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = gold;
+          ctx.beginPath();
+          ctx.moveTo(x, y - size);
+          ctx.lineTo(x + size, y);
+          ctx.lineTo(x, y + size);
+          ctx.lineTo(x - size, y);
+          ctx.fill();
+        });
+
+        // البيت فوق القمة
+        const u = (wide ? 13 : 10) * (1 + 0.5 * progress);
         ctx.globalAlpha = 1;
-        ctx.lineWidth = 1.5;
-        ctx.fillStyle = gold;
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = ink;
+        ctx.fillStyle = page;
         ctx.beginPath();
-        ctx.moveTo(px, py - 9);
-        ctx.lineTo(px + 9, py);
-        ctx.lineTo(px, py + 9);
-        ctx.lineTo(px - 9, py);
+        ctx.moveTo(top.x - u, top.y);
+        ctx.lineTo(top.x - u, top.y - u);
+        ctx.lineTo(top.x, top.y - u * 1.9);
+        ctx.lineTo(top.x + u, top.y - u);
+        ctx.lineTo(top.x + u, top.y);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        ctx.fillStyle = gold;
+        ctx.fillRect(top.x - u * 0.28, top.y - u * 0.8, u * 0.56, u * 0.8);
 
         ctx.font = `500 ${wide ? 17 : 15}px ${style.fontFamily}`;
         ctx.textAlign = 'center';
-        const labels = new Set(flying ? [route.from, route.to] : [drag!]);
-        if (hover >= 0) labels.add(hover);
-        labels.forEach((i) => {
-          const c = land.centers[i];
-          const x = view.ox + c.x * s;
-          const y = view.oy + c.y * s * SQUASH - groundAt(c.x, c.y) * view.amp + (!flying && i === hover && i !== drag ? 52 : 24);
+        new Set([moving ? hover : home, hover]).forEach((i) => {
+          if (i < 0) return;
+          const c = i === home && !moving ? { x: top.x, y: top.y } : project(land.centers[i]);
           ctx.strokeStyle = page;
           ctx.lineWidth = 7;
-          ctx.strokeText(names[i], x, y);
-          ctx.fillStyle = style.getPropertyValue('--m-ink');
-          ctx.fillText(names[i], x, y);
+          ctx.strokeText(names[i], c.x, c.y + 24);
+          ctx.fillStyle = ink;
+          ctx.fillText(names[i], c.x, c.y + 24);
         });
         return busy;
       },
@@ -357,7 +354,7 @@ export const ThreadLand: React.FC<ThreadLandProps> = (props) => {
     };
   });
 
-  useEffect(() => restart.current('route'), [props.route, props.rtl]);
+  useEffect(() => restart.current('home'), [props.home, props.rtl]);
   useEffect(() => restart.current('target'), [props.target]);
 
   return (

@@ -80,7 +80,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate }) => {
 
       <Stories />
       <div className="weave" aria-hidden="true" />
-      <About onRegister={() => onNavigate('register.html')} />
+      <About onRegister={() => openRegister('')} />
     </div>
   );
 };
