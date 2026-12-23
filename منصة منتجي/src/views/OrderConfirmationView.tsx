@@ -8,27 +8,28 @@ import {
   ExternalLink,
   MailCheck,
 } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import { useCart, type Order } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
+import { PLATFORM_CONFIG } from '../config/platformConfig';
 
 interface OrderConfirmationViewProps {
   onNavigate: (view: string) => void;
 }
 
-const SECONDARY_EMAIL = 'montjimon@gmail.com';
 const MERCHANT_WHATSAPP = '96894842840';
 
 export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ onNavigate }) => {
-  const { lastOrder, orders } = useCart();
+  const { lastOrders, orders } = useCart();
   const { lang } = useLanguage();
   const [emailSentToast, setEmailSentToast] = useState(false);
 
-  const currentOrder = lastOrder || (orders.length > 0 ? orders[0] : null);
+  const currentOrders = lastOrders.length > 0 ? lastOrders : orders.slice(0, 1);
+  const currentOrder = currentOrders[0] as Order | undefined;
 
-  // إرسال بريد إلكتروني تلقائي للأدمن وصاحب المنتجات فور إتمام الطلب
+  // إشعار بريدي لإدارة المنصة بكل طلب جديد
   useEffect(() => {
-    if (!currentOrder) return;
-
+    // الطلب الجديد فقط، حتى لا يُعاد إرسال طلب قديم من جهاز آخر
+    lastOrders.forEach((currentOrder) => {
     const sentKey = `montaji_notified_${currentOrder.orderNumber}`;
     if (sessionStorage.getItem(sentKey)) return;
 
@@ -48,7 +49,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
 
     const sendMerchantEmail = async () => {
       try {
-        const res = await fetch(`https://formsubmit.co/ajax/${ADMIN_MERCHANT_EMAIL}`, {
+        const res = await fetch(`https://formsubmit.co/ajax/${PLATFORM_CONFIG.merchantEmail}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -56,10 +57,10 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
           },
           body: JSON.stringify({
             _subject: `طلبية جديدة في منصة مُنتَجي (${currentOrder.orderNumber}) — يرجى التأكيد`,
-            _cc: SECONDARY_EMAIL,
             _template: 'box',
             _captcha: 'false',
             'رقم الطلبية': currentOrder.orderNumber,
+            'البائع': currentOrder.sellerName,
             'اسم العميل': currentOrder.customerName,
             'رقم هاتف العميل': currentOrder.phone,
             'إيميل العميل': currentOrder.email || 'غير متوفر',
@@ -72,7 +73,9 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
           }),
         });
 
-        if (res.ok) {
+        // الخدمة ترد 200 حتى لو لم يُفعَّل الإيميل بعد، والنتيجة الفعلية في success
+        const result = await res.json();
+        if (res.ok && String(result.success) === 'true') {
           sessionStorage.setItem(sentKey, 'true');
           setEmailSentToast(true);
           setTimeout(() => setEmailSentToast(false), 4500);
@@ -83,7 +86,8 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
     };
 
     sendMerchantEmail();
-  }, [currentOrder]);
+    });
+  }, [lastOrders]);
 
   if (!currentOrder) {
     return (
@@ -106,31 +110,21 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
     window.print();
   };
 
-  const whatsappItemsText = currentOrder.items
-    .map((item) => `• ${item.title} (${item.quantity} × ${item.price.toFixed(3)} ر.ع.)`)
-    .join('\n');
-
-  const whatsappMessage =
-    `مرحباً لديك طلبية جديدة عبر منصة مُنتَجي\n` +
-    `━━━━━━━━━━━━━━\n` +
-    ` رقم الطلبية: ${currentOrder.orderNumber}\n` +
-    ` اسم العميل: ${currentOrder.customerName}\n` +
-    ` رقم العميل: ${currentOrder.phone}\n` +
-    ` إيميل العميل: ${currentOrder.email || 'غير محدد'}\n` +
-    ` العنوان: ${currentOrder.governorate} - ${currentOrder.wilayat} (${currentOrder.address})\n` +
-    ` الدفع: ${currentOrder.paymentMethod === 'thawani' ? 'بوابة ثواني' : 'الدفع عند الاستلام'}\n` +
-    `━━━━━━━━━━━━━━\n` +
-    ` الطلبية:\n${whatsappItemsText}\n` +
-    `━━━━━━━━━━━━━━\n` +
-    ` الإجمالي: ${currentOrder.total.toFixed(3)} ر.ع.\n` +
-    `يرجى الدخول إلى (متجري الخاص) في الموقع لتأكيد الطلبية.`;
+  const whatsappMessage = currentOrders
+    .map(
+      (order) =>
+        `طلب ${order.orderNumber} من ${order.sellerName}\n` +
+        order.items.map((item) => `${item.title} (${item.quantity} × ${item.price.toFixed(3)} ر.ع.)`).join('\n') +
+        `\nالإجمالي: ${order.total.toFixed(3)} ر.ع.`
+    )
+    .join('\n\n');
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {emailSentToast && (
         <div className="fixed bottom-24 end-6 z-50 px-5 py-3 rounded-lg flex items-center gap-2 text-xs sm:text-sm font-medium animate-in fade-in bg-gold text-on-gold hover:bg-gold-hover">
           <MailCheck className="w-5 h-5 text-good shrink-0" />
-          <span>تم إرسال تفاصيل الطلبية تلقائياً إلى بريد التاجر لتأكيدها</span>
+          <span>وصل إشعار بالطلب لإدارة منتجي</span>
         </div>
       )}
 
@@ -143,11 +137,13 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
           شكراً لك تم استلام طلبك بنجاح
         </h1>
         <p className="text-sm text-good max-w-lg mx-auto">
-          تم إرسال إشعار فوري لبريد التاجر وظهرت الطلبية في لوحة المتجر لتأكيدها وتجهيزها لك.
+          {currentOrders.length > 1
+            ? `سلتك فيها ${currentOrders.length} بائعين، فصار لكل بائع طلب منفصل. تابعها من صفحة طلباتي.`
+            : 'ظهر طلبك في صفحة البائع. تابع تجهيزه وتوصيله من صفحة طلباتي.'}
         </p>
         <div className="pt-2">
           <span className="inline-block bg-raised border border-line px-4 py-1.5 rounded-md text-xs tabular-nums font-medium">
-            رقم الطلب: {currentOrder.orderNumber}
+            رقم الطلب: {currentOrders.map((o) => o.orderNumber).join('، ')}
           </span>
         </div>
       </div>
@@ -191,10 +187,11 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
       </div>
 
       {/* Invoice and Delivery Summary */}
-      <div className="bg-surface rounded-xl p-6 sm:p-8 border border-line space-y-6">
+      {currentOrders.map((currentOrder) => (
+      <div key={currentOrder.id} className="bg-surface rounded-xl p-6 sm:p-8 border border-line space-y-6">
         <div className="flex flex-wrap items-center justify-between border-b border-line pb-4 gap-4">
           <div>
-            <h3 className="font-semibold text-ink text-lg">تفاصيل الفاتورة والشحن</h3>
+            <h3 className="font-semibold text-ink text-lg">{currentOrder.sellerName}</h3>
             <p className="text-xs text-ink-3">
               تاريخ الطلب:{' '}
               {new Date(currentOrder.createdAt).toLocaleDateString(lang === 'ar' ? 'ar-OM' : 'en-GB', {
@@ -233,10 +230,11 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
                 {currentOrder.email}
               </div>
             )}
-            <div className="text-ink-2 ps-5">
-              {currentOrder.governorate}، {currentOrder.wilayat}
-            </div>
-            <div className="text-ink-3 ps-5">{currentOrder.address}</div>
+            {currentOrder.needsDelivery && (
+              <div className="text-ink-2 ps-5">
+                {currentOrder.governorate}، {currentOrder.wilayat}، {currentOrder.address}
+              </div>
+            )}
           </div>
 
           <div className="space-y-1.5 md:border-s md:border-line md:ps-4">
@@ -253,14 +251,14 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
               </span>
             </div>
             <div className="text-ink-2 ps-5">
-              الشحن: توصيل سريع وموثوق إلى باب المنزل
+              {currentOrder.needsDelivery ? 'يوصلها مندوب من محافظة البائع' : 'ما يحتاج توصيل، يتواصل معك البائع'}
             </div>
           </div>
         </div>
 
         {/* Purchased Items List */}
         <div>
-          <h4 className="font-medium text-ink text-sm mb-3">المنتجات المطلوبة:</h4>
+          <h4 className="font-medium text-ink text-sm mb-3">المطلوب:</h4>
           <div className="divide-y divide-line border border-line rounded-lg overflow-hidden">
             {currentOrder.items.map((item, idx) => (
               <div key={idx} className="p-3.5 flex items-center justify-between text-xs">
@@ -300,7 +298,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
           <div className="flex justify-between">
             <span>رسوم الشحن:</span>
             <span>
-              {currentOrder.shippingFee === 0 ? 'مجاني' : `${currentOrder.shippingFee.toFixed(3)} ر.ع.`}
+              {currentOrder.shippingFee === 0 ? 'ما يحتاج توصيل' : `${currentOrder.shippingFee.toFixed(3)} ر.ع.`}
             </span>
           </div>
           <div className="flex justify-between">
@@ -308,15 +306,17 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
             <span>{currentOrder.tax.toFixed(3)} ر.ع.</span>
           </div>
           <div className="border-t border-line pt-2 flex justify-between items-baseline text-sm">
-            <span className="font-semibold text-ink">المجموع المدفوع:</span>
+            <span className="font-semibold text-ink">المجموع المستحق:</span>
             <span className="font-semibold text-good text-base">
               {currentOrder.total.toFixed(3)} ر.ع.
             </span>
           </div>
         </div>
+      </div>
+      ))}
 
         {/* Navigation Actions */}
-        <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line">
+        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => onNavigate('orders.html')}
@@ -330,7 +330,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
               rel="noopener noreferrer"
               className="px-4 py-2.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
             >
-              <span>إرسال تفاصيل الطلبية عبر WhatsApp للتاجر</span>
+              <span>أرسل التفاصيل لفريق منتجي واتساب</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
@@ -343,7 +343,6 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({ on
             <span>متابعة التسوق في السوق العماني</span>
           </button>
         </div>
-      </div>
     </div>
   );
 };

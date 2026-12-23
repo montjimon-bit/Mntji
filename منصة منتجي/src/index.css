@@ -131,6 +131,125 @@ html.dark .hero-photo img {
   filter: brightness(0.78);
 }
 
+/* الصورة الجديدة تنفتح من دائرة مكان المؤشر */
+.hero-open {
+  animation: hero-open 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes hero-open {
+  from { clip-path: circle(0 at var(--ox) var(--oy)); }
+  to { clip-path: circle(150% at var(--ox) var(--oy)); }
+}
+
+@property --lens {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.hero-photo {
+  --ox: 50%;
+  --oy: 50%;
+  transition: --lens 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .hero-photo:hover { --lens: 120px; }
+}
+.hero-lens {
+  --r: var(--lens);
+  clip-path: circle(var(--r) at var(--mx, 50%) var(--my, 50%));
+}
+.hero-lens-edge {
+  --r: calc(var(--lens) * 1.025);
+}
+.hero-words,
+.rise {
+  animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+.oman-map path {
+  fill: var(--m-hover);
+  fill-rule: evenodd;
+  stroke: var(--m-surface);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: fill 0.25s;
+}
+.oman-map path[data-makes='true'] {
+  fill: color-mix(in srgb, var(--m-gold) 42%, var(--m-hover));
+}
+.oman-map path:hover {
+  fill: color-mix(in srgb, var(--m-gold) 68%, var(--m-hover));
+}
+.oman-map path[data-selected='true'] {
+  fill: var(--m-gold);
+}
+
+.gift-lid {
+  transform-origin: 100% 100%;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gift[data-open='true'] .gift-lid {
+  transform: translateY(-14px) rotate(3deg);
+}
+.gift-item {
+  animation: gift-drop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes gift-drop {
+  from { opacity: 0; transform: translateY(-28px); }
+}
+.gift-progress {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-photo img {
+    scale: 1.05;
+    translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -14px);
+    transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tilt {
+    transform: perspective(900px) rotateX(calc(var(--ty, 0) * -14deg)) rotateY(calc(var(--tx, 0) * 14deg));
+    transition: transform 0.25s ease-out;
+  }
+  /* لمعة خفيفة مكان المؤشر */
+  .tilt::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at calc((var(--tx, 0) + 0.5) * 100%) calc((var(--ty, 0) + 0.5) * 100%), rgb(255 255 255 / 0.22), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .tilt:hover::after {
+    opacity: 1;
+  }
+
+  /* النقشة ترتسم مع التمرير، وتظهر كاملة في المتصفحات التي لا تدعمه */
+  @supports (animation-timeline: view()) {
+    .weave-draw {
+      animation: weave-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    [dir='ltr'] .weave-draw {
+      animation-name: weave-draw-ltr;
+    }
+  }
+}
+@keyframes weave-draw {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0); }
+}
+@keyframes weave-draw-ltr {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

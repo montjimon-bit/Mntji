@@ -1,5 +1,13 @@
+export type ListingKind = 'product' | 'service' | 'course';
+
 export interface Product {
   id: string;
+  kind?: ListingKind; // غير موجود = منتج
+  pricing?: 'fixed' | 'quote'; // quote: العميل يطلب عرض سعر (للخدمات)
+  status?: 'pending' | 'approved'; // الدورات تنتظر موافقة الإدارة
+  instructor?: string;
+  duration?: string;
+  createdAt?: string;
   title: string;
   description: string;
   price: number; // بالريال العماني OMR
@@ -240,37 +248,31 @@ export const TRAINING_COURSES_DATA: TrainingCourse[] = [
   },
 ];
 
-export const SUCCESS_STORIES_DATA: SuccessStory[] = [
-  {
-    id: 'story-1',
-    founder: 'أحمد بن حمد الشبيبي',
-    companyName: 'تقنيات النخلة الذكية',
-    sector: 'الابتكار والتقنية الزراعية',
-    governorate: 'محافظة الداخلية',
-    yearEstablished: 2023,
-    story: 'بدأ المشروع كمجسم ابتكاري ونموذج أولي لفحص النخيل ومكافحة سوسة النخيل الحمراء بواسطة الذكاء الاصطناعي، ثم تحول عبر منصة مُنتجي إلى شركة ناشئة تخدم مزارع السلطنة.',
-    achievements: [
-      'فحص أكثر من 15,000 نخلة في مختلف ولايات الداخلية',
-      'الحصول على شهادة اعتماد من ريادة ودعم الابتكار الوطني',
-      'تحقيق نمو في المبيعات بنسبة تفوق 140% خلال عام واحد',
-    ],
-    image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80',
-    growthRate: '+140%',
-  },
-  {
-    id: 'story-2',
-    founder: 'فاطمة بنت سالم الحبسية',
-    companyName: 'تقطير اللبان العضوي الفاخر',
-    sector: 'الصناعات العطرية والتحويلية',
-    governorate: 'محافظة ظفار',
-    yearEstablished: 2024,
-    story: 'استطاعت فاطمة تحويل استخلاص زيوت اللبان العماني الحوجري من عمل منزلي بسيط إلى خط إنتاج مسجل يصدّر لعدة دول خليجية بجودة ومواصفات عالمية.',
-    achievements: [
-      'إنتاج 6 مستحضرات طبيعية معتمدة من وزارة التجارة والصناعة',
-      'توزيع المنتجات عبر أكثر من 30 متجراً محلياً ومنصة مُنتجي',
-      'تحقيق مبيعات شهرية منتظمة تغطي تكاليف التوسع وتوظيف كادر عماني',
-    ],
-    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80',
-    growthRate: '+95%',
-  },
+// تُضاف هنا القصص الحقيقية فقط، بعد موافقة أصحابها، وتظهر في الرئيسية مباشرة
+export const SUCCESS_STORIES_DATA: SuccessStory[] = [];
+
+export const CATEGORIES: Record<ListingKind, string[]> = {
+  product: ['منتجات عطرية وتراثية', 'أغذية ومنتجات طبيعية', 'مشغولات يدوية وفخار', 'تقنية وابتكار'],
+  service: ['تصميم وهوية', 'برمجة ومواقع', 'تصوير ومونتاج', 'كتابة وترجمة', 'تسويق', 'استشارات', 'صيانة ومنزل', 'خدمات أخرى'],
+  course: ['إدارة الأعمال والاستثمار', 'التسويق الرقمي والمبيعات', 'الإدارة والمالية', 'تقنية وبرمجة', 'حرف ومهارات', 'دورات أخرى'],
+};
+
+// ما تبدأ به النسخة التجريبية
+export const SAMPLE_LISTINGS: Product[] = [
+  ...PRODUCTS_DATA,
+  ...TRAINING_COURSES_DATA.map((course): Product => ({
+    id: course.id,
+    kind: 'course',
+    title: course.title,
+    description: course.syllabus.join('، '),
+    price: typeof course.price === 'number' ? course.price : 0,
+    category: course.category,
+    governorate: 'محافظة مسقط',
+    seller: { name: 'منتجي', isRiyadaCertified: false, rating: 0 },
+    sellerId: 'hudifamoosa2007',
+    instructor: course.instructor,
+    duration: course.duration,
+    image: course.image,
+    stock: course.seatsAvailable,
+  })),
 ];

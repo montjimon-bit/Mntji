@@ -5,6 +5,7 @@ import { getProductRating, type RatingsMap } from '../data/mockReviews';
 import { useWishlist } from '../context/WishlistContext';
 import { useLanguage } from '../context/LanguageContext';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
+import { tilt } from '../utils/tilt';
 
 interface ProductCardProps {
   product: Product;
@@ -41,6 +42,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const stock = Number(product.stock) || 0;
   const soldOut = stock <= 0;
   const atMax = !soldOut && inCart >= stock;
+  const quote = product.pricing === 'quote';
   const saved = isInWishlist(product.id);
 
   return (
@@ -49,7 +51,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <button
           type="button"
           onClick={onOpen}
-          className="block w-full aspect-square overflow-hidden rounded-xl bg-raised cursor-pointer"
+          {...tilt}
+          className="tilt relative block w-full aspect-square overflow-hidden rounded-xl bg-raised cursor-pointer"
           aria-label={product.title}
         >
           <img
@@ -102,7 +105,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <p className="text-xs text-ink-2 truncate">{product.seller.name}</p>
         )}
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3 pt-0.5">
+        {PLATFORM_CONFIG.showRatings && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3 pt-0.5">
           <span className="inline-flex items-center gap-1 text-ink-2 tabular-nums">
             <Star className="w-3.5 h-3.5 fill-gold text-gold" />
             {rating.avg}
@@ -118,23 +121,31 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
           {!soldOut && stock <= 5 && <span className="text-gold">{t(`باقي ${stock} فقط`, `Only ${stock} left`)}</span>}
           {product.seller.isRiyadaCertified && <span>{t('بطاقة ريادة', 'Riyada card')}</span>}
-        </div>
+        </div>}
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
         <p className="text-lg font-semibold text-gold tabular-nums whitespace-nowrap">
-          {product.price.toFixed(3)}{' '}
-          <span className="text-xs font-normal text-ink-3">
-            {lang === 'ar' ? PLATFORM_CONFIG.currencyAr : PLATFORM_CONFIG.currencyEn}
-          </span>
+          {quote ? (
+            <span className="text-sm">{t('السعر حسب الطلب', 'Price on request')}</span>
+          ) : product.kind === 'course' && product.price === 0 ? (
+            t('مجاناً', 'Free')
+          ) : (
+            <>
+              {product.price.toFixed(3)}{' '}
+              <span className="text-xs font-normal text-ink-3">
+                {lang === 'ar' ? PLATFORM_CONFIG.currencyAr : PLATFORM_CONFIG.currencyEn}
+              </span>
+            </>
+          )}
         </p>
         <button
           type="button"
-          disabled={soldOut || atMax}
-          onClick={onAdd}
+          disabled={!quote && (soldOut || atMax)}
+          onClick={quote ? onOpen : onAdd}
           className="h-9 px-3.5 rounded-lg border border-line text-xs font-medium text-ink hover:border-gold hover:text-gold transition-colors cursor-pointer disabled:text-ink-3 disabled:hover:border-line disabled:cursor-not-allowed"
         >
-          {soldOut ? t('نفدت', 'Sold out') : atMax ? t('الحد الأقصى', 'Max') : t('أضف', 'Add')}
+          {quote ? t('اطلب سعر', 'Get a price') : soldOut ? t('نفدت', 'Sold out') : atMax ? t('الحد الأقصى', 'Max') : t('أضف', 'Add')}
         </button>
       </div>
     </article>

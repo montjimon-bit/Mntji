@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ShieldCheck,
   User,
@@ -18,7 +18,10 @@ import {
   AlertCircle,
   PackageCheck,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { authErrorMessage, homeForRole, useAuth, type AccountRole } from '../context/AuthContext';
+import { DemoLogins } from '../components/DemoLogins';
+import { RegionFields } from '../components/RegionFields';
+import { RolePicker, roleLabel } from '../components/RolePicker';
 import { validateOmaniPhone, validateCommercialRegister, validateRiyadaCard } from '../utils/validation';
 
 interface RegisterEntrepreneurViewProps {
@@ -35,6 +38,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
     userProfile,
     isAdmin,
     isSeller,
+    isDriver,
     isCustomer,
     hasStore,
     signInWithGoogle,
@@ -48,12 +52,15 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
   } = useAuth();
 
   const [authMode, setAuthMode] = useState<'register' | 'login' | 'forgot'>(initialMode);
-  // نوع الحساب: عميل (زبون) أو تاجر (بائع)
-  const [accountRole, setAccountRole] = useState<'customer' | 'seller'>('customer');
+  const [region, setRegion] = useState({ governorate: '', wilayat: '' });
+  const [accountRole, setAccountRole] = useState<AccountRole>(() =>
+    sessionStorage.getItem('montaji_store_name') === null ? 'customer' : 'seller'
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [storeName, setStoreName] = useState('');
+  const [storeName, setStoreName] = useState(() => sessionStorage.getItem('montaji_store_name') || '');
+  useEffect(() => sessionStorage.removeItem('montaji_store_name'), []);
   const [phone, setPhone] = useState('');
   const [crNumber, setCrNumber] = useState('');
   const [phoneError, setPhoneError] = useState<string | null>(null);
@@ -68,141 +75,72 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
   const [isEditing, setIsEditing] = useState(false);
   const [editPhone, setEditPhone] = useState(userProfile?.phone || '');
   const [editCr, setEditCr] = useState(userProfile?.commercialRegNumber || '');
-  const [editGov, setEditGov] = useState(userProfile?.governorate || 'محافظة مسقط');
+  const [editRegion, setEditRegion] = useState({ governorate: userProfile?.governorate || '', wilayat: userProfile?.wilayat || '' });
   const [profileUpdateToast, setProfileUpdateToast] = useState(false);
 
-  const handleGoogleAuth = async () => {
+  // حسابات البائع والمندوب تحتاج رقم هاتف، والمندوب يحتاج منطقته
+  const detailsOk = () => {
+    setPhoneError(null);
+    setCrError(null);
+    setErrorMessage(null);
+    if (authMode !== 'register' || accountRole === 'customer') return true;
+    const phoneCheck = validateOmaniPhone(phone);
+    const crCheck = validateCommercialRegister(accountRole === 'seller' ? crNumber : '');
+    if (!phoneCheck.isValid) setPhoneError(phoneCheck.error || 'رقم الهاتف غير صحيح.');
+    if (!crCheck.isValid) setCrError(crCheck.error || 'رقم السجل التجاري غير صحيح.');
+    const regionMissing = accountRole === 'driver' && !region.wilayat;
+    if (regionMissing) setErrorMessage('اختر محافظتك وولايتك.');
+    return phoneCheck.isValid && crCheck.isValid && !regionMissing;
+  };
+
+  const details = () => ({
+    storeName: storeName.trim(),
+    phone: validateOmaniPhone(phone).formatted,
+    commercialRegNumber: crNumber.trim(),
+    ...region,
+  });
+
+  const finish = (role: AccountRole) => {
+    setIsSuccess(true);
+    setTimeout(() => {
+      setIsSuccess(false);
+      onNavigate(homeForRole(role));
+    }, 1200);
+  };
+
+  const run = async (action: () => Promise<void>) => {
+    setLoading(true);
     try {
-      setErrorMessage(null);
-      setLoading(true);
-      await signInWithGoogle(accountRole);
-      setIsSuccess(true);
-      setTimeout(() => {
-        setIsSuccess(false);
-        if (accountRole === 'seller') {
-          onNavigate('dashboard.html');
-        } else {
-          onNavigate('marketplace.html');
-        }
-      }, 1200);
-    } catch (err: any) {
+      await action();
+    } catch (err) {
       console.error(err);
-      if (err?.code === 'auth/popup-closed-by-user') {
-        setErrorMessage('تم إلغاء نافذة تسجيل الدخول من Google.');
-      } else {
-        setErrorMessage('تعذر الاتصال بـ Google. يرجى المحاولة مجدداً.');
-      }
+      setErrorMessage(authErrorMessage(err));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleEmailAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPhoneError(null);
-    setCrError(null);
-    setErrorMessage(null);
+  const handleGoogleAuth = () => {
+    if (detailsOk()) run(async () => finish(await signInWithGoogle(accountRole, details())));
+  };
 
-    if (authMode === 'forgot') {
-      if (!email.trim()) {
-        setErrorMessage('يرجى إدخال البريد الإلكتروني لاستعادة الحساب.');
-        return;
-      }
-      try {
-        setLoading(true);
+  const handleEmailAuth = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!detailsOk()) return;
+    if (authMode === 'register' && password.length < 6) {
+      setErrorMessage('كلمة المرور يجب أن لا تقل عن 6 أحرف أو أرقام.');
+      return;
+    }
+    run(async () => {
+      if (authMode === 'forgot') {
         await resetPassword(email);
         setResetEmailSent(true);
-      } catch (err: any) {
-        setErrorMessage('تعذر إرسال رابط الاستعادة. يرجى التحقق من صحة البريد.');
-      } finally {
-        setLoading(false);
-      }
-      return;
-    }
-
-    if (!email.trim() || !password.trim()) {
-      setErrorMessage('يرجى كتابة البريد الإلكتروني وكلمة المرور.');
-      return;
-    }
-
-    if (authMode === 'register') {
-      if (accountRole === 'seller') {
-        if (phone.trim()) {
-          const phoneVal = validateOmaniPhone(phone);
-          if (!phoneVal.isValid) {
-            setPhoneError(phoneVal.error || 'رقم الهاتف العماني غير صحيح.');
-            return;
-          }
-        }
-        if (crNumber.trim()) {
-          const crVal = validateCommercialRegister(crNumber);
-          if (!crVal.isValid) {
-            setCrError(crVal.error || 'رقم السجل التجاري غير صحيح.');
-            return;
-          }
-        }
-      }
-      if (password.length < 6) {
-        setErrorMessage('كلمة المرور يجب أن لا تقل عن 6 أحرف أو أرقام.');
-        return;
-      }
-    }
-
-    try {
-      setErrorMessage(null);
-      setLoading(true);
-
-      if (authMode === 'login') {
-        await signInWithEmail(email, password);
-        setIsSuccess(true);
-        setTimeout(() => {
-          setIsSuccess(false);
-          // Customer does NOT get redirected to dashboard!
-          if (accountRole === 'seller' || isSeller) {
-            onNavigate('dashboard.html');
-          } else {
-            onNavigate('marketplace.html');
-          }
-        }, 1200);
+      } else if (authMode === 'login') {
+        finish(await signInWithEmail(email, password));
       } else {
-        if (accountRole === 'seller') {
-          await registerWithEmail(email, password, displayName, 'seller', {
-            storeName: storeName.trim() || `متجر ${displayName}`,
-            phone: phone.trim(),
-            commercialRegNumber: crNumber.trim(),
-          });
-          setIsSuccess(true);
-          setTimeout(() => {
-            setIsSuccess(false);
-            onNavigate('dashboard.html');
-          }, 1200);
-        } else {
-          // حساب عميل (بدون متجر خاص)
-          await registerWithEmail(email, password, displayName, 'customer');
-          setIsSuccess(true);
-          setTimeout(() => {
-            setIsSuccess(false);
-            onNavigate('marketplace.html');
-          }, 1200);
-        }
+        finish(await registerWithEmail(email, password, displayName, accountRole, details()));
       }
-    } catch (err: any) {
-      console.error(err);
-      const code = err?.code;
-      if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
-        setErrorMessage('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
-      } else if (code === 'auth/email-already-in-use') {
-        setErrorMessage('هذا البريد مسجل بالفعل. يرجى اختيار تسجيل الدخول.');
-      } else if (code === 'auth/invalid-email') {
-        setErrorMessage('البريد الإلكتروني المدخل غير صالح.');
-      } else if (code === 'auth/weak-password') {
-        setErrorMessage('كلمة المرور ضعيفة. يرجى إدخال كلمة مرور أطول.');
-      } else {
-        setErrorMessage('حدث خطأ أثناء المصادقة. يرجى المحاولة مجدداً.');
-      }
-    } finally {
-      setLoading(false);
-    }
+    });
   };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -229,7 +167,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
       await saveUserProfileDetails({
         phone: editPhone.trim(),
         commercialRegNumber: editCr.trim(),
-        governorate: editGov,
+        ...editRegion,
       });
       setProfileUpdateToast(true);
       setIsEditing(false);
@@ -248,7 +186,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
         await deleteAccount();
         onNavigate('home');
       } catch (err: any) {
-        setErrorMessage('تعذر حذف الحساب. يرجى إعادة تسجيل الدخول أولاً ثم المحاولة.');
+        setErrorMessage(authErrorMessage(err));
       } finally {
         setLoading(false);
       }
@@ -351,7 +289,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium border border-line">
                   {isAdmin ? (
-                    <span className="text-gold bg-raised border-line">المشرف العام (Admin)</span>
+                    <span className="text-gold bg-raised border-line">مشرف المنصة</span>
                   ) : isSeller ? (
                     <span className="text-gold bg-raised border-line flex items-center gap-1">
                       <Store className="w-3.5 h-3.5 text-gold" />
@@ -360,7 +298,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                   ) : (
                     <span className="text-ink-2 bg-raised border-line flex items-center gap-1">
                       <ShoppingBag className="w-3.5 h-3.5 text-ink" />
-                      <span>حساب عميل</span>
+                      <span>{isDriver ? 'حساب مندوب' : 'حساب عميل'}</span>
                     </span>
                   )}
                 </div>
@@ -446,26 +384,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                     </div>
                   )}
 
-                  <div>
-                    <label className="block text-xs font-medium text-ink-2 mb-1">المحافظة</label>
-                    <select
-                      value={editGov}
-                      onChange={(e) => setEditGov(e.target.value)}
-                      className="w-full px-3 py-2 text-xs rounded-lg border border-line font-medium"
-                    >
-                      <option value="محافظة مسقط">محافظة مسقط</option>
-                      <option value="محافظة ظفار">محافظة ظفار</option>
-                      <option value="محافظة الداخلية">محافظة الداخلية</option>
-                      <option value="محافظة شمال الباطنة">محافظة شمال الباطنة</option>
-                      <option value="محافظة جنوب الباطنة">محافظة جنوب الباطنة</option>
-                      <option value="محافظة شمال الشرقية">محافظة شمال الشرقية</option>
-                      <option value="محافظة جنوب الشرقية">محافظة جنوب الشرقية</option>
-                      <option value="محافظة الظاهرة">محافظة الظاهرة</option>
-                      <option value="محافظة البريمي">محافظة البريمي</option>
-                      <option value="محافظة مسندم">محافظة مسندم</option>
-                      <option value="محافظة الوسطى">محافظة الوسطى</option>
-                    </select>
-                  </div>
+                  <RegionFields {...editRegion} onChange={setEditRegion} />
 
                   <div className="flex items-center gap-2 pt-1">
                     <button
@@ -508,11 +427,11 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                 ) : (
                   <button
                     type="button"
-                    onClick={() => onNavigate('orders.html')}
+                    onClick={() => onNavigate(isDriver ? 'driver.html' : 'orders.html')}
                     className="w-full py-3.5 font-semibold rounded-lg text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer bg-gold text-on-gold hover:bg-gold-hover"
                   >
                     <PackageCheck className="w-4 h-4 text-gold" />
-                    <span>متابعة مشترياتي وطلباتي</span>
+                    <span>{isDriver ? 'صفحة التوصيل' : 'متابعة مشترياتي وطلباتي'}</span>
                   </button>
                 )}
 
@@ -596,73 +515,20 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                 </button>
               </div>
 
-              {/* تحديد نوع الحساب: عميل (زبون) أو تاجر (بائع) */}
-              {authMode !== 'forgot' && (
-                <div className="space-y-2 pt-1">
-                  <div className="flex items-center justify-between text-xs font-medium text-ink">
-                    <span>تحديد نوع الحساب في المنصة:</span>
-                    <span className="text-xs text-ink-2 font-normal">اختر صفتك للمتابعة</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    {/* عميل (زبون) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAccountRole('customer');
-                        setErrorMessage(null);
-                      }}
-                      className={`p-3.5 rounded-lg border text-right transition-colors cursor-pointer flex flex-col justify-between ${
-                        accountRole === 'customer'
-                          ? 'border-line bg-raised ring-2 ring-gold'
-                          : 'border-line bg-raised hover:bg-hover'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className={`p-2 rounded-lg ${accountRole === 'customer' ? 'bg-raised text-gold' : 'bg-raised text-ink-2'}`}>
-                          <ShoppingBag className="w-5 h-5" />
-                        </div>
-                        {accountRole === 'customer' && (
-                          <span className="text-xs font-medium text-good"> مفعّل</span>
-                        )}
-                      </div>
-                      <div>
-                        <div className="text-base font-semibold text-ink">عميل (زبون)</div>
-                        <div className="text-xs text-ink-2 mt-1 leading-snug">
-                          تصفح المنتجات والشراء، السلة، والمفضلة (بدون متجر)
-                        </div>
-                      </div>
-                    </button>
+              {authMode === 'login' && (
+                <DemoLogins
+                onPick={(demoEmail) => run(async () => finish(await signInWithEmail(demoEmail, '')))}
+              />
+              )}
 
-                    {/* تاجر (بائع) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAccountRole('seller');
-                        setErrorMessage(null);
-                      }}
-                      className={`p-3.5 rounded-lg border text-right transition-colors cursor-pointer flex flex-col justify-between ${
-                        accountRole === 'seller'
-                          ? 'border-gold bg-raised ring-2 ring-gold'
-                          : 'border-line bg-raised hover:bg-hover'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className={`p-2 rounded-lg ${accountRole === 'seller' ? 'bg-gold text-on-gold font-semibold' : 'bg-raised text-ink-2'}`}>
-                          <Store className="w-5 h-5" />
-                        </div>
-                        {accountRole === 'seller' && (
-                          <span className="text-xs font-medium text-gold"> مفعّل</span>
-                        )}
-                      </div>
-                      <div>
-                        <div className="text-base font-semibold text-ink">تاجر (بائع)</div>
-                        <div className="text-xs text-ink-2 mt-1 leading-snug">
-                          متجر إلكتروني خاص بك، إضافة المنتجات، وإدارة المبيعات
-                        </div>
-                      </div>
-                    </button>
-                  </div>
-                </div>
+              {authMode === 'register' && (
+                <RolePicker
+                  value={accountRole}
+                  onChange={(role) => {
+                    setAccountRole(role);
+                    setErrorMessage(null);
+                  }}
+                />
               )}
 
               {errorMessage && (
@@ -726,6 +592,86 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                 </form>
               ) : (
                 <>
+                  {authMode === 'register' && accountRole !== 'customer' && (
+                    <div className="space-y-3">
+                      {accountRole === 'seller' && (
+                            <div>
+                              <label className="block text-xs font-medium text-ink mb-1">
+                                اسم المتجر الخاص / المشروع
+                              </label>
+                              <div className="relative">
+                                <input
+                                  type="text"
+                                  value={storeName}
+                                  onChange={(e) => setStoreName(e.target.value)}
+                                  placeholder="مثال: لبان ظفار الفاخر"
+                                  className="w-full pr-9 pl-3 py-2 text-xs rounded-lg border border-line bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line"
+                                />
+                                <Store className="w-4 h-4 text-gold absolute right-3 top-2.5 pointer-events-none" />
+                              </div>
+                            </div>
+                      )}
+                            <div>
+                              <label className="block text-xs font-medium text-ink mb-1">
+                                رقم الهاتف العُماني (يبدأ بـ 9 أو 7)
+                              </label>
+                              <div className="relative">
+                                <input
+                                  type="tel"
+                                  value={phone}
+                                  onChange={(e) => {
+                                    setPhone(e.target.value);
+                                    setPhoneError(null);
+                                  }}
+                                  placeholder="94842840"
+                                  className={`w-full pr-9 pl-3 py-2 text-xs rounded-lg border ${
+                                    phoneError ? 'border-bad' : 'border-line'
+                                  } bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line text-left tabular-nums`}
+                                  dir="ltr"
+                                />
+                                <Phone className="w-4 h-4 text-ink-3 absolute right-3 top-2.5 pointer-events-none" />
+                              </div>
+                              {phoneError && (
+                                <p className="text-xs text-bad font-medium mt-1">{phoneError}</p>
+                              )}
+                            </div>
+                      {accountRole === 'seller' && (
+                            <div>
+                              <label className="block text-xs font-medium text-ink mb-1">
+                                رقم السجل التجاري (CR) أو بطاقة ريادة (اختياري)
+                              </label>
+                              <div className="relative">
+                                <input
+                                  type="text"
+                                  value={crNumber}
+                                  onChange={(e) => {
+                                    setCrNumber(e.target.value);
+                                    setCrError(null);
+                                  }}
+                                  placeholder="مثال: 1428590 أو OM-RIYADA-XXXX"
+                                  className={`w-full pr-9 pl-3 py-2 text-xs rounded-lg border ${
+                                    crError ? 'border-bad' : 'border-line'
+                                  } bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line text-left tabular-nums`}
+                                  dir="ltr"
+                                />
+                                <Building className="w-4 h-4 text-ink-3 absolute right-3 top-2.5 pointer-events-none" />
+                              </div>
+                              {crError && (
+                                <p className="text-xs text-bad font-medium mt-1">{crError}</p>
+                              )}
+                            </div>
+                      )}
+                      {accountRole === 'driver' && (
+                        <>
+                          <RegionFields {...region} onChange={setRegion} />
+                          <p className="text-xs text-ink-2">
+                            توصلك طلبات البائعين في محافظتك، والأقرب لولايتك أولاً. يبدأ حسابك بعد موافقة الإدارة.
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  )}
+
                   {/* Google Button */}
                   <button
                     type="button"
@@ -751,7 +697,7 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                         d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
                       />
                     </svg>
-                    <span>المتابعة بنقرة واحدة عبر Google كـ ({accountRole === 'seller' ? 'تاجر • متجر خاص' : 'عميل • تصفح وشراء'})</span>
+                    <span>المتابعة عبر Google{authMode === 'register' && ` كحساب ${roleLabel(accountRole)}`}</span>
                   </button>
 
                   {/* Divider */}
@@ -781,77 +727,6 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
                             <User className="w-4 h-4 text-ink-3 absolute right-3 top-2.5 pointer-events-none" />
                           </div>
                         </div>
-
-                        {/* إظهار بيانات المتجر والسجل للبائع فقط */}
-                        {accountRole === 'seller' && (
-                          <>
-                            <div>
-                              <label className="block text-xs font-medium text-ink mb-1">
-                                اسم المتجر الخاص / المشروع
-                              </label>
-                              <div className="relative">
-                                <input
-                                  type="text"
-                                  value={storeName}
-                                  onChange={(e) => setStoreName(e.target.value)}
-                                  placeholder="مثال: لبان ظفار الفاخر"
-                                  className="w-full pr-9 pl-3 py-2 text-xs rounded-lg border border-line bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line"
-                                />
-                                <Store className="w-4 h-4 text-gold absolute right-3 top-2.5 pointer-events-none" />
-                              </div>
-                            </div>
-
-                            <div>
-                              <label className="block text-xs font-medium text-ink mb-1">
-                                رقم الهاتف العُماني (يبدأ بـ 9 أو 7)
-                              </label>
-                              <div className="relative">
-                                <input
-                                  type="tel"
-                                  value={phone}
-                                  onChange={(e) => {
-                                    setPhone(e.target.value);
-                                    setPhoneError(null);
-                                  }}
-                                  placeholder="94842840"
-                                  className={`w-full pr-9 pl-3 py-2 text-xs rounded-lg border ${
-                                    phoneError ? 'border-bad' : 'border-line'
-                                  } bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line text-left tabular-nums`}
-                                  dir="ltr"
-                                />
-                                <Phone className="w-4 h-4 text-ink-3 absolute right-3 top-2.5 pointer-events-none" />
-                              </div>
-                              {phoneError && (
-                                <p className="text-xs text-bad font-medium mt-1">{phoneError}</p>
-                              )}
-                            </div>
-
-                            <div>
-                              <label className="block text-xs font-medium text-ink mb-1">
-                                رقم السجل التجاري (CR) أو بطاقة ريادة (اختياري)
-                              </label>
-                              <div className="relative">
-                                <input
-                                  type="text"
-                                  value={crNumber}
-                                  onChange={(e) => {
-                                    setCrNumber(e.target.value);
-                                    setCrError(null);
-                                  }}
-                                  placeholder="مثال: 1428590 أو OM-RIYADA-XXXX"
-                                  className={`w-full pr-9 pl-3 py-2 text-xs rounded-lg border ${
-                                    crError ? 'border-bad' : 'border-line'
-                                  } bg-surface text-ink placeholder:text-ink-3 font-medium focus:border-line text-left tabular-nums`}
-                                  dir="ltr"
-                                />
-                                <Building className="w-4 h-4 text-ink-3 absolute right-3 top-2.5 pointer-events-none" />
-                              </div>
-                              {crError && (
-                                <p className="text-xs text-bad font-medium mt-1">{crError}</p>
-                              )}
-                            </div>
-                          </>
-                        )}
                       </>
                     )}
 

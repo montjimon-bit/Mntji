@@ -16,10 +16,11 @@ const VIEW_METADATA: Record<
   { title: string }
 > = {
   'marketplace': { title: 'سوق المنتجات العمانية' },
+  'services': { title: 'الخدمات' },
+  'driver': { title: 'التوصيل' },
   'ai-platform': { title: 'المستشار الذكي "عوني"' },
   'ai-business-idea': { title: 'دراسات الجدوى الاستثمارية' },
-  'training-courses': { title: 'الدورات والورش التدريبية' },
-  'success-stories': { title: 'قصص النجاح العمانية' },
+  'training-courses': { title: 'الدورات' },
   'wishlist': { title: 'قائمة المفضلة' },
   'cart': { title: 'سلة المشتريات' },
   'checkout': { title: 'إنهاء الطلب والدفع' },

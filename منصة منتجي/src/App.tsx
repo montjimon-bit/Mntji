@@ -19,13 +19,13 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobilePlatformHub } from './components/MobilePlatformHub';
 import { PlatformBreadcrumbs } from './components/PlatformBreadcrumbs';
 
+import { PLATFORM_CONFIG } from './config/platformConfig';
 import { HomeView } from './views/HomeView';
 import { MarketplaceView } from './views/MarketplaceView';
 import { WishlistView } from './views/WishlistView';
 import { AiPlatformView } from './views/AiPlatformView';
 import { AiBusinessIdeaView } from './views/AiBusinessIdeaView';
-import { TrainingCoursesView } from './views/TrainingCoursesView';
-import { SuccessStoriesView } from './views/SuccessStoriesView';
+import { DriverView } from './views/DriverView';
 import { CartView } from './views/CartView';
 import { CheckoutView } from './views/CheckoutView';
 import { OrderConfirmationView } from './views/OrderConfirmationView';
@@ -34,8 +34,12 @@ import { RegisterEntrepreneurView } from './views/RegisterEntrepreneurView';
 import { LegalView } from './views/LegalView';
 import { EntrepreneurDashboardView } from './views/EntrepreneurDashboardView';
 
+// قصص النجاح ومن نحن أقسام داخل الرئيسية
+const homeSection = (view: string) =>
+  view.includes('stories') ? 'stories' : view.includes('about') ? 'about' : undefined;
+
 function MainAppContent() {
-  const { isSeller, isAdmin } = useAuth();
+  const { isSeller, isAdmin, isDriver } = useAuth();
   const { lang, t } = useLanguage();
   const canAccessSellerTools = isSeller || isAdmin;
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
@@ -79,21 +83,9 @@ function MainAppContent() {
       clean = 'home';
     }
 
-    // صفحات البائع / التاجر محصورة للبائع والمشرف
-    if (
-      !canAccessSellerTools &&
-      (lower.includes('ai-platform') ||
-        lower.includes('ai-business-idea') ||
-        lower.includes('business-idea') ||
-        lower.includes('dashboard') ||
-        lower.includes('admin'))
-    ) {
-      clean = 'home';
-    }
-
     setCurrentView(clean);
     window.location.hash = clean === 'home' ? '' : clean;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!homeSection(clean)) window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -160,29 +152,29 @@ function MainAppContent() {
     // الأسئلة المحددة أولاً، لأن كلمة "منتج" ترد في أغلب الأسئلة
     if (q.includes('تسعير') || q.includes('سعر') || q.includes('ربح') || q.includes('جدوى') || q.includes('price') || q.includes('pricing') || q.includes('feasibility')) {
       return t(
-        'قاعدة عوني الذهبية للتسعير بالريال العُماني: احسب تكلفة المواد الخام + التغليف + 5% هالك، افصل رسوم التوصيل حسب المحافظة (من 1.500 إلى 3.500 ر.ع)، وأضف هامش ربح صافي بين 35% و 45% مع رقم عشري نظيف مثل 14.500 ر.ع.',
-        'Awni OMR pricing formula: sum raw materials + packaging + 5% wastage, keep governorate delivery separate (1.500 to 3.500 OMR), and add a 35%–45% sustainable margin.'
+        `قاعدة عوني الذهبية للتسعير بالريال العُماني: احسب تكلفة المواد الخام + التغليف + 5% هالك، لا تدخل رسوم التوصيل في سعرك لأن العميل يدفعها منفصلة (${PLATFORM_CONFIG.standardShippingFee.toFixed(3)} ر.ع)، وأضف هامش ربح صافي بين 35% و 45% مع رقم عشري نظيف مثل 14.500 ر.ع.`,
+        `Awni OMR pricing formula: sum raw materials + packaging + 5% wastage, leave delivery out of your price since the customer pays it separately (${PLATFORM_CONFIG.standardShippingFee.toFixed(3)} OMR), and add a 35%–45% sustainable margin.`
       );
     }
 
     if (q.includes('ريادة') || q.includes('بطاق') || q.includes('ضريب') || q.includes('riyada')) {
       return t(
-        'بطاقة ريادة من هيئة تنمية المؤسسات الصغيرة والمتوسطة تعطيك: 1) أولوية 10% في المناقصات والمشتريات الحكومية. 2) تمويل ميسر من بنك التنمية العُماني بدون فوائد. 3) شارة "موثق · ريادة" على متجرك في مُنتَجي لزيادة ثقة المشترين.',
-        'The Riyada Card grants: 1) 10% priority allocation in government tenders. 2) Interest-free concessional loans from Oman Development Bank. 3) The Riyada Verified badge on your Montaji store.'
+        'بطاقة ريادة من هيئة تنمية المؤسسات الصغيرة والمتوسطة تعطيك: 1) أولوية 10% في المناقصات والمشتريات الحكومية. 2) تمويل ميسر من بنك التنمية العُماني بدون فوائد.',
+        'The Riyada Card grants: 1) 10% priority allocation in government tenders. 2) Interest-free concessional loans from Oman Development Bank.'
       );
     }
 
     if (q.includes('دور') || q.includes('تدريب') || q.includes('course')) {
       return t(
-        'أكاديمية مُنتَجي توفر دورات مجانية في التراخيص التجارية، المحاسبة المالية، والتسويق الرقمي للمشاريع العُمانية. ادخل قسم "الدورات التدريبية" وسجّل مقعدك الحين.',
-        'Montaji Academy offers free workshops in business licensing, financial accounting, and digital marketing. Head to Training Courses to reserve your seat.'
+        'تحصل الدورات في السوق، قسم "الدورات". اختر الدورة وأضفها للسلة، ويتواصل معك مقدمها.',
+        'Courses are in the market, under Courses. Add one to your cart and the instructor will contact you.'
       );
     }
 
     if (q.includes('هدي') || q.includes('لبان') || q.includes('عسل') || q.includes('سوق') || q.includes('منتج') || q.includes('gift') || q.includes('market')) {
       return t(
-        'أبشر طال عمرك في سوق مُنتَجي بتحصل أفخم الهدايا العُمانية: اللبان الحوجري الظفاري الأخضر، عسل السدر الجبلي المفحوص، والحلوى العُمانية الأصيلة. تقدر تضغط على اسم أي تاجر تحت المنتج وتشوف كل منتجاته وتقييمه.',
-        'In Montaji Marketplace you will find luxury Omani gifts: Royal Green Hojari Frankincense, lab-tested Jabal Akhdar Sidr honey, and Omani Halwa. Click any seller name under a product to view their full store.'
+        'أبشر طال عمرك في سوق مُنتَجي بتحصل أفخم الهدايا العُمانية: اللبان الحوجري الظفاري الأخضر، عسل السدر الجبلي، والحلوى العُمانية الأصيلة. تقدر تضغط على اسم أي تاجر تحت المنتج وتشوف كل منتجاته.',
+        'In Montaji Marketplace you will find luxury Omani gifts: Royal Green Hojari Frankincense, Jabal Akhdar Sidr honey, and Omani Halwa. Click any seller name under a product to view their full store.'
       );
     }
 
@@ -229,16 +221,19 @@ function MainAppContent() {
     const normalized = currentView.toLowerCase().trim();
 
     if (normalized === 'home' || normalized === '') {
-      return <HomeView onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
+      return <HomeView onNavigate={navigateTo} />;
     }
 
     if (normalized.includes('marketplace')) {
-      return <MarketplaceView onNavigate={navigateTo} />;
+      return <MarketplaceView key="product" kind="product" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
     }
-
+    if (normalized.includes('services')) {
+      return <MarketplaceView key="service" kind="service" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
+    }
     if (normalized.includes('training') || normalized.includes('courses')) {
-      return <TrainingCoursesView />;
+      return <MarketplaceView key="course" kind="course" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
     }
+    if (isDriver && normalized.includes('driver')) return <DriverView />;
 
     // صفحات البائع / التاجر (تظهر عند تسجيل الدخول كبائع في الشريط العلوي)
     if (canAccessSellerTools) {
@@ -251,14 +246,11 @@ function MainAppContent() {
       }
     }
 
-    if (normalized.includes('success-stories') || normalized.includes('stories')) {
-      return <SuccessStoriesView onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
-    }
     if (normalized.includes('wishlist') || normalized.includes('favorites') || normalized.includes('favorite')) {
       return <WishlistView onNavigate={navigateTo} />;
     }
     if (normalized.includes('cart')) return <CartView onNavigate={navigateTo} />;
-    if (normalized.includes('checkout')) return <CheckoutView onNavigate={navigateTo} />;
+    if (normalized.includes('checkout')) return <CheckoutView onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
     if (normalized.includes('order-confirmation') || normalized.includes('confirmation')) {
       return <OrderConfirmationView onNavigate={navigateTo} />;
     }
@@ -268,11 +260,17 @@ function MainAppContent() {
     if (normalized.includes('terms')) return <LegalView initialTab="terms" onNavigate={navigateTo} />;
     if (normalized.includes('privacy')) return <LegalView initialTab="privacy" onNavigate={navigateTo} />;
 
-    return <HomeView onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
+    return <HomeView section={homeSection(normalized)} onNavigate={navigateTo} />;
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-page text-ink antialiased selection:bg-gold selection:text-on-gold font-sans relative">
+      <p className="shop bg-gold text-on-gold text-center text-xs py-1.5 px-4 print:hidden">
+        {t(
+          'نسخة تجريبية: الطلبات للتجربة فقط ولا تُنفَّذ',
+          'Trial version: orders are for testing and are not fulfilled'
+        )}
+      </p>
       <Navbar
         currentView={currentView}
         onNavigate={navigateTo}
@@ -425,11 +423,13 @@ function MainAppContent() {
         <button
           onClick={() => setAwniOpen(!awniOpen)}
           aria-expanded={awniOpen}
-          className="h-11 px-4 rounded-lg bg-raised text-ink border border-line hover:border-gold transition-colors flex items-center gap-2 text-sm cursor-pointer"
-          title={t('المستشار عوني', 'Advisor Awni')}
+          aria-label={t('اسأل عوني', 'Ask Awni')}
+          className="h-11 min-w-11 px-3 justify-center rounded-lg bg-raised text-ink border border-line hover:border-gold transition-colors flex items-center gap-2 text-sm cursor-pointer"
+          title={t('اسأل عوني', 'Ask Awni')}
         >
           <MessageCircle className="w-[18px] h-[18px] text-gold" strokeWidth={1.5} />
-          <span>{t('اسأل عوني', 'Ask Awni')}</span>
+          {/* النص يظهر فقط حين تتسع الحواف، حتى لا يغطي المحتوى */}
+          <span className="hidden 2xl:inline">{t('اسأل عوني', 'Ask Awni')}</span>
         </button>
       </div>
 
@@ -453,14 +453,10 @@ function MainAppContent() {
         isOpen={authModalOpen}
         initialMode={authModalMode}
         onClose={() => setAuthModalOpen(false)}
-        onSuccess={(u) => {
-          if (u?.role === 'seller' || u?.role === 'admin' || u?.role === 'entrepreneur') {
-            navigateTo('dashboard.html');
-          } else {
-            navigateTo('home');
-          }
+        onNavigateToFullPage={(view) => {
+          // من سجّل دخوله وهو يكمل الطلب يبقى في صفحة الطلب
+          if (!currentView.includes('checkout')) navigateTo(view);
         }}
-        onNavigateToFullPage={navigateTo}
       />
     </div>
   );

@@ -1,6 +1,5 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import {
-  TrendingUp,
   ShoppingBag,
   Package,
   PlusCircle,
@@ -9,7 +8,6 @@ import {
   BarChart3,
   DollarSign,
   ArrowUpRight,
-  Zap,
   Target,
   UserCheck,
   Store,
@@ -29,109 +27,56 @@ import {
 } from 'lucide-react';
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
   BarChart,
   Bar,
-  LineChart,
-  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
 } from 'recharts';
-import { useCart, Order } from '../context/CartContext';
+import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { OMAN_GOVERNORATES } from '../data/mockData';
+import { CATEGORIES, OMAN_GOVERNORATES, type ListingKind } from '../data/mockData';
+import { AdminApprovals } from '../components/AdminApprovals';
+import { SellerOrderActions } from '../components/SellerOrderActions';
+import { listenSellerDeliveries, type Delivery } from '../services/marketplace-service';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
+import { monthlySales, orderSales } from '../utils/orders';
 
 interface EntrepreneurDashboardViewProps {
   onNavigate: (view: string) => void;
 }
 
-const MONTHLY_PERFORMANCE_DATA = [
-  { month: 'يناير', revenue: 1650.0, cost: 980.0, profit: 670.0, orders: 48, profitMargin: 40.6 },
-  { month: 'فبراير', revenue: 2120.5, cost: 1220.0, profit: 900.5, orders: 62, profitMargin: 42.4 },
-  { month: 'مارس', revenue: 2890.0, cost: 1540.0, profit: 1350.0, orders: 84, profitMargin: 46.7 },
-  { month: 'أبريل', revenue: 3620.0, cost: 1850.0, profit: 1770.0, orders: 104, profitMargin: 48.8 },
-  { month: 'مايو', revenue: 3340.0, cost: 1780.0, profit: 1560.0, orders: 96, profitMargin: 46.7 },
-  { month: 'يونيو', revenue: 3980.5, cost: 2050.0, profit: 1930.5, orders: 118, profitMargin: 48.5 },
-  { month: 'يوليو', revenue: 4450.0, cost: 2240.0, profit: 2210.0, orders: 132, profitMargin: 49.6 },
-  { month: 'أغسطس', revenue: 5120.0, cost: 2510.0, profit: 2610.0, orders: 152, profitMargin: 50.9 },
-  { month: 'سبتمبر', revenue: 5890.0, cost: 2790.0, profit: 3100.0, orders: 174, profitMargin: 52.6 },
-  { month: 'أكتوبر', revenue: 6480.0, cost: 2980.0, profit: 3500.0, orders: 190, profitMargin: 54.0 },
-  { month: 'نوفمبر', revenue: 7150.0, cost: 3200.0, profit: 3950.0, orders: 210, profitMargin: 55.2 },
-  { month: 'ديسمبر', revenue: 8250.0, cost: 3550.0, profit: 4700.0, orders: 242, profitMargin: 56.9 },
-];
-
-const CustomSalesTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-[#0d232d]/95 backdrop-blur-md text-white p-3.5 rounded-2xl shadow-2xl border border-slate-700/80 text-xs font-sans space-y-2 min-w-[210px] text-right" dir="rtl">
-        <div className="flex items-center justify-between border-b border-slate-700/60 pb-1.5">
-          <span className="font-black text-[#dfba83] text-sm">{label}</span>
-          <span className="text-[10px] bg-[#c59b5f]/20 text-[#dfba83] px-2 py-0.5 rounded-full font-bold">
-            مؤشر الأداء المالي
-          </span>
-        </div>
-        {payload.map((entry: any, index: number) => {
-          const isOrders = entry.dataKey === 'orders';
-          return (
-            <div key={`item-${index}`} className="flex items-center justify-between text-xs pt-0.5">
-              <span className="text-slate-300 flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: entry.color }} />
-                {entry.name}:
-              </span>
-              <span className="font-bold font-mono text-white">
-                {isOrders
-                  ? `${entry.value} طلب`
-                  : `${Number(entry.value).toLocaleString('ar-OM', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${PLATFORM_CONFIG.currencyAr}`}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    );
-  }
-  return null;
-};
-
 export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps> = ({ onNavigate }) => {
   const { user, userProfile, isAdmin, isCustomer, signInWithGoogle, switchUserRole } = useAuth();
-  const { products, allOrders, orders, updateOrderStatus, addNewProduct } = useCart();
+  const { myListings: myStoreProducts, storeOrders, addNewProduct } = useCart();
 
-  const storeOrders = useMemo(() => {
-    const map = new Map<string, Order>();
-    [...allOrders, ...orders].forEach((o) => {
-      if (o && o.id) map.set(o.id, o);
-    });
-    return Array.from(map.values()).sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-  }, [allOrders, orders]);
+  const uid = user?.uid;
+  const [deliveries, setDeliveries] = useState<Delivery[]>([]);
+  useEffect(() => (uid ? listenSellerDeliveries(isAdmin ? null : uid, setDeliveries) : undefined), [uid, isAdmin]);
 
   const pendingConfirmationCount = useMemo(
-    () => storeOrders.filter((o) => o.status === 'تم الاستلام').length,
+    () => storeOrders.filter((o) => o.status === 'تم الاستلام' || o.status === 'طلب عرض سعر').length,
     [storeOrders]
   );
 
-  const [activeTab, setActiveTab] = useState<'analytics' | 'products' | 'orders' | 'fease' | 'add-product'>(
+  const [activeTab, setActiveTab] = useState<'analytics' | 'products' | 'orders' | 'fease' | 'add-product' | 'approvals'>(
     pendingConfirmationCount > 0 ? 'orders' : 'analytics'
   );
-  const [salesChartType, setSalesChartType] = useState<'area' | 'bar' | 'line'>('area');
-  const [statusChangeToast, setStatusChangeToast] = useState<string | null>(null);
   const [isUpgrading, setIsUpgrading] = useState(false);
-  const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null);
 
   // نموذج إضافة منتج جديد
   const [newTitle, setNewTitle] = useState('');
   const [newPrice, setNewPrice] = useState('');
-  const [newCategory, setNewCategory] = useState('عطور وبخور');
+  const [newKind, setNewKind] = useState<ListingKind>('product');
+  const [newPricing, setNewPricing] = useState<'fixed' | 'quote'>('fixed');
+  const [newInstructor, setNewInstructor] = useState(userProfile?.displayName || '');
+  const [newDuration, setNewDuration] = useState('');
+  const [newCategory, setNewCategory] = useState(CATEGORIES.product[0]);
   const [newGovernorate, setNewGovernorate] = useState(userProfile?.governorate || 'محافظة مسقط');
   const [newStock, setNewStock] = useState('25');
   const [newDescription, setNewDescription] = useState('');
-  const [newImage, setNewImage] = useState('https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80');
+  const [newImage, setNewImage] = useState('');
   const [isCompressingImage, setIsCompressingImage] = useState(false);
   const [imageFileName, setImageFileName] = useState<string | null>(null);
   const [isSuccessAdd, setIsSuccessAdd] = useState(false);
@@ -192,66 +137,49 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
   const breakevenUnits = Math.ceil(calcMonthlyOpex / unitContribution);
   const breakevenRevenue = (breakevenUnits * calcUnitPrice).toLocaleString('ar-OM');
 
-  const currentStoreName = userProfile?.storeName || (user?.displayName ? `متجر ${user.displayName}` : 'منصة مُنتجي الوطنية');
-  const isMasterAdmin = user?.email === 'hudifamoosa2007@gmail.com' || isAdmin;
-
-  const myStoreProducts = useMemo(() => {
-    if (!user) return [];
-    if (isMasterAdmin) return products;
-    return products.filter((prod: any) => {
-      const matchId = prod.sellerId && prod.sellerId === user.uid;
-      const matchEmail = prod.sellerEmail && prod.sellerEmail.toLowerCase() === (user.email || '').toLowerCase();
-      const matchLegacyName = userProfile?.storeName && prod.seller?.name === userProfile.storeName;
-      return matchId || matchEmail || matchLegacyName;
-    });
-  }, [products, user, isMasterAdmin, userProfile]);
+  const currentStoreName = userProfile?.storeName || (user?.displayName ? `متجر ${user.displayName}` : 'متجري');
+  const isMasterAdmin = isAdmin;
 
   // الإحصائيات الفعلية من الطلبيات الحقيقية المسجلة
-  const actualRevenue = useMemo(
-    () => storeOrders.reduce((sum, ord) => sum + (Number(ord.total) || 0), 0),
-    [storeOrders]
-  );
-
-  const actualNetProfit = useMemo(
-    () => Number((actualRevenue * 0.45).toFixed(3)),
-    [actualRevenue]
-  );
-
+  const actualRevenue = useMemo(() => storeOrders.reduce((sum, order) => sum + orderSales(order), 0), [storeOrders]);
+  const salesByMonth = useMemo(() => monthlySales(storeOrders, new Date()), [storeOrders]);
   const actualOrdersCount = storeOrders.length;
-
-  const actualProfitMargin =
-    actualRevenue > 0 ? ((actualNetProfit / actualRevenue) * 100).toFixed(1) : '0.0';
 
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     setAddError(null);
 
-    if (!newTitle.trim() || !newPrice) {
-      setAddError('يرجى إدخال اسم المنتج والسعر بالريال العُماني.');
+    const quote = newKind === 'service' && newPricing === 'quote';
+    if (!newTitle.trim() || (!quote && newPrice === '')) {
+      setAddError('اكتب الاسم والسعر.');
+      return;
+    }
+    if (!newImage) {
+      setAddError('أضف صورة، لأن العميل يشوفها أول شي في السوق.');
       return;
     }
 
     setIsSubmittingProduct(true);
     try {
       await addNewProduct({
+        kind: newKind,
+        pricing: quote ? 'quote' : 'fixed',
         title: newTitle.trim(),
-        description: newDescription.trim() || 'منتج عماني عالي الجودة ومعتمد من منصة منتجي.',
-        price: parseFloat(newPrice) || 15,
+        description: newDescription.trim(),
+        price: quote ? 0 : Number(newPrice),
         category: newCategory,
         governorate: newGovernorate,
+        ...(newKind === 'course' && { instructor: newInstructor.trim(), duration: newDuration.trim() }),
         seller: {
           name: currentStoreName,
-          isRiyadaCertified: true,
-          rating: 5.0,
-          email: user?.email || PLATFORM_CONFIG.merchantEmail,
+          isRiyadaCertified: Boolean(userProfile?.hasRiyadaCard),
+          rating: 0,
         },
-        sellerId: user?.uid || 'hudifamoosa2007',
-        sellerEmail: user?.email || PLATFORM_CONFIG.merchantEmail,
-        image:
-          newImage ||
-          'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80',
-        stock: parseInt(newStock) || 20,
-        featured: true,
+        sellerId: user?.uid,
+        image: newImage,
+        // shortcut: الخدمة ما لها مخزون، والعدد هنا حد أعلى للكمية في الطلب الواحد
+        stock: newKind === 'service' ? 99 : Math.max(1, parseInt(newStock) || 1),
+        featured: false,
       });
 
       setIsSuccessAdd(true);
@@ -260,30 +188,16 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
         setNewTitle('');
         setNewPrice('');
         setNewDescription('');
+        setNewDuration('');
+        setNewImage('');
         setImageFileName(null);
         setActiveTab('products');
-      }, 1000);
+      }, newKind === 'course' ? 3000 : 1000);
     } catch {
-      setAddError('حدث خطأ أثناء نشر المنتج، يرجى المحاولة مرة أخرى.');
+      setAddError('تعذر النشر. تأكد من الإنترنت وحاول مرة ثانية.');
     } finally {
       setIsSubmittingProduct(false);
     }
-  };
-
-  const handleUpdateStatus = async (orderId: string, newStatus: Order['status'], orderNumber?: string) => {
-    setConfirmingOrderId(orderId);
-    try {
-      await updateOrderStatus(orderId, newStatus);
-    } catch {
-      // تجاهل
-    }
-    setConfirmingOrderId(null);
-    setStatusChangeToast(
-      newStatus === 'قيد التجهيز'
-        ? `تم تأكيد الطلبية ${orderNumber || orderId} وتحويلها إلى قيد التجهيز بنجاح!`
-        : `تم تحديث حالة الطلبية ${orderNumber || orderId} إلى "${newStatus}"`
-    );
-    setTimeout(() => setStatusChangeToast(null), 3500);
   };
 
   if (!user) {
@@ -374,13 +288,6 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" dir="rtl">
-      {statusChangeToast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#153e4d] text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-bold border border-[#c59b5f]/50 animate-in slide-in-from-bottom-5">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>{statusChangeToast}</span>
-        </div>
-      )}
-
       {/* تنبيه فوري عند وجود طلبيات جديدة بانتظار تأكيد التاجر */}
       {pendingConfirmationCount > 0 && (
         <div className="bg-gradient-to-r from-amber-500/15 via-emerald-500/15 to-amber-500/15 border-2 border-[#c59b5f] rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-md">
@@ -393,7 +300,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                 لديك {pendingConfirmationCount} {pendingConfirmationCount === 1 ? 'طلبية جديدة' : 'طلبيات جديدة'} بانتظار تأكيدك!
               </div>
               <p className="text-xs text-slate-600">
-                راجع تفاصيل العميل والمنتجات واضغط على زر "تأكيد الطلبية" للبدء في التجهيز والتوصيل.
+                راجع التفاصيل، وأكد الطلب أو أرسل السعر.
               </p>
             </div>
           </div>
@@ -416,12 +323,12 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
               {isMasterAdmin ? (
                 <>
                   <Crown className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                  <span>المشرف العام والتاجر المعتمد ({PLATFORM_CONFIG.merchantEmail}) 👑</span>
+                  <span>إدارة منتجي</span>
                 </>
               ) : (
                 <>
                   <Award className="w-3.5 h-3.5 text-[#dfba83]" />
-                  <span>بائع معتمد في منصة مُنتجي الوطنية 🇴🇲</span>
+                  <span>بائع في منتجي</span>
                 </>
               )}
             </div>
@@ -449,7 +356,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
               <div className="text-right">
                 <div className="text-xs font-bold text-white line-clamp-1">{user.displayName || user.email}</div>
                 <div className="text-[10px] text-[#dfba83] font-semibold">
-                  {isMasterAdmin ? 'المدير العام والتاجر 👑' : 'بائع نشط 🟢'}
+                  {isMasterAdmin ? 'مشرف المنصة' : 'بائع'}
                 </div>
               </div>
             </div>
@@ -460,14 +367,14 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
               className="px-4 py-3 bg-[#c59b5f] hover:bg-[#dfba83] text-slate-950 font-black text-xs rounded-2xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>إضافة منتج لمتجري</span>
+              <span>أضف للسوق</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* صف بطاقات المؤشرات الفعلية */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-bold">إجمالي المبيعات الفعلية</span>
@@ -482,23 +389,6 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
           <div className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-600 font-bold">
             <ArrowUpRight className="w-3.5 h-3.5" />
             <span>محدث تلقائياً من الطلبيات</span>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold">صافي الأرباح التقديرية</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-[#c59b5f] flex items-center justify-center">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl sm:text-2xl font-black text-[#c59b5f] font-mono">
-            {actualNetProfit.toFixed(3)}{' '}
-            <span className="text-xs font-sans text-slate-500">{PLATFORM_CONFIG.currencyAr}</span>
-          </div>
-          <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[#1f5b70] font-bold">
-            <Zap className="w-3.5 h-3.5 text-[#c59b5f]" />
-            <span>هامش ربح {actualProfitMargin}%</span>
           </div>
         </div>
 
@@ -528,14 +418,14 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
         <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-bold">
-              {isMasterAdmin ? 'جميع منتجات المنصة' : 'منتجات متجري المعروضة'}
+              {isMasterAdmin ? 'كل المعروض في المنصة' : 'المعروض في متجري'}
             </span>
             <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
               <Package className="w-4 h-4" />
             </div>
           </div>
           <div className="text-xl sm:text-2xl font-black text-purple-700 font-mono">
-            {myStoreProducts.length} <span className="text-xs font-sans text-slate-500">منتجات نشطة</span>
+            {myStoreProducts.length} <span className="text-xs font-sans text-slate-500">معروض</span>
           </div>
           <div className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-600 font-bold">
             <CheckCircle2 className="w-3.5 h-3.5" />
@@ -574,7 +464,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
           }`}
         >
           <BarChart3 className="w-4 h-4 text-[#dfba83]" />
-          <span>مؤشرات المبيعات والربحية</span>
+          <span>المبيعات</span>
         </button>
 
         <button
@@ -588,7 +478,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
         >
           <Package className="w-4 h-4 text-[#dfba83]" />
           <span>
-            {isMasterAdmin ? `منتجات المنصة (${myStoreProducts.length})` : `منتجاتي الخاصة (${myStoreProducts.length})`}
+            {isMasterAdmin ? `معروضات المنصة (${myStoreProducts.length})` : `معروضاتي (${myStoreProducts.length})`}
           </span>
         </button>
 
@@ -605,6 +495,21 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
           <span>حاسبة الجدوى الاقتصادية</span>
         </button>
 
+        {isMasterAdmin && (
+          <button
+            type="button"
+            onClick={() => setActiveTab('approvals')}
+            className={`px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === 'approvals'
+                ? 'bg-[#153e4d] text-white shadow-xs font-black'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            <UserCheck className="w-4 h-4 text-[#dfba83]" />
+            <span>الموافقات</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => setActiveTab('add-product')}
@@ -615,9 +520,11 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
           }`}
         >
           <PlusCircle className="w-4 h-4" />
-          <span>إضافة منتج لمتجري</span>
+          <span>أضف للسوق</span>
         </button>
       </div>
+
+      {activeTab === 'approvals' && isMasterAdmin && <AdminApprovals />}
 
       {/* التبويب: طلبات الزبائن وتأكيد الطلبيات */}
       {activeTab === 'orders' && (
@@ -628,7 +535,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                 الطلبيات الواردة لمتجري ({storeOrders.length})
               </h3>
               <p className="text-xs text-slate-500">
-                راجع بيانات العميل (الاسم، الهاتف، الإيميل، العنوان) واضغط على "تأكيد الطلبية" لتجهيزها وتوصيلها
+                أكد الطلب، جهّزه، ثم اطلب مندوب من محافظتك
               </p>
             </div>
           </div>
@@ -648,8 +555,8 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                 const cleanPhone = (ord.phone || '').replace(/\D/g, '');
                 const waPhone = cleanPhone.startsWith('968') ? cleanPhone : `968${cleanPhone}`;
                 const customerConfirmMsg =
-                  `مرحباً ${ord.customerName} 🇴🇲\n` +
-                  `تم تأكيد طلبيتك رقم (${ord.orderNumber}) بنجاح في منصة مُنتَجي وجارٍ تجهيزها للتوصيل إلى ${ord.governorate} - ${ord.wilayat}.\n` +
+                  `مرحباً ${ord.customerName}\n` +
+                  `تم تأكيد طلبيتك رقم (${ord.orderNumber}) في منتجي وجارٍ تجهيزها.\n` +
                   `شكراً لتسوقك معنا!`;
 
                 return (
@@ -679,7 +586,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                               : 'bg-amber-100 text-amber-800 animate-pulse'
                           }`}
                         >
-                          {isNewOrder ? '🟡 بانتظار تأكيدك' : ord.status}
+                          {isNewOrder ? 'بانتظار تأكيدك' : ord.status}
                         </span>
 
                         <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">
@@ -742,7 +649,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                         <div className="flex items-start gap-1.5 text-slate-700 font-semibold">
                           <MapPin className="w-3.5 h-3.5 text-[#c59b5f] shrink-0 mt-0.5" />
                           <span>
-                            {ord.governorate} - {ord.wilayat} ({ord.address})
+                            {ord.needsDelivery ? `${ord.governorate}، ${ord.wilayat}، ${ord.address}` : 'ما يحتاج توصيل'}
                           </span>
                         </div>
                       </div>
@@ -750,7 +657,10 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
 
                     {/* المنتجات المطلوبة */}
                     <div className="space-y-2">
-                      <div className="text-xs font-bold text-slate-700">المنتجات المطلوبة:</div>
+                      <div className="text-xs font-bold text-slate-700">المطلوب:</div>
+                      {ord.note && (
+                        <p className="text-xs text-slate-700 bg-slate-50 rounded-xl p-3 whitespace-pre-line">{ord.note}</p>
+                      )}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         {ord.items.map((item, idx) => (
                           <div
@@ -779,57 +689,18 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                       </div>
                     </div>
 
-                    {/* أزرار التأكيد والمتابعة */}
-                    <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {isNewOrder ? (
-                          <button
-                            type="button"
-                            disabled={confirmingOrderId === ord.id}
-                            onClick={() => handleUpdateStatus(ord.id, 'قيد التجهيز', ord.orderNumber)}
-                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-md transition flex items-center gap-2 cursor-pointer"
-                          >
-                            <CheckCircle2 className="w-4 h-4" />
-                            <span>
-                              {confirmingOrderId === ord.id ? 'جاري التأكيد...' : 'تأكيد الطلبية والبدء بالتجهيز ✓'}
-                            </span>
-                          </button>
-                        ) : (
-                          <div className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            <span>الطلبية مؤكدة ({ord.status})</span>
-                          </div>
-                        )}
-
-                        {cleanPhone && (
-                          <a
-                            href={`https://wa.me/${waPhone}?text=${encodeURIComponent(customerConfirmMsg)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-4 py-2.5 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5"
-                          >
-                            <MessageCircle className="w-4 h-4" />
-                            <span>إشعار العميل عبر WhatsApp</span>
-                          </a>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-slate-500 font-bold">تحديث الحالة:</span>
-                        <select
-                          value={ord.status}
-                          onChange={(e) =>
-                            handleUpdateStatus(ord.id, e.target.value as Order['status'], ord.orderNumber)
-                          }
-                          className="text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-[#1f5b70] cursor-pointer"
-                        >
-                          <option value="تم الاستلام">تم الاستلام (بانتظار التأكيد)</option>
-                          <option value="قيد التجهيز">قيد التجهيز (مؤكدة)</option>
-                          <option value="قيد التوصيل">قيد التوصيل</option>
-                          <option value="تم التسليم">تم التسليم</option>
-                        </select>
-                      </div>
-                    </div>
+                    <SellerOrderActions order={ord} delivery={deliveries.find((d) => d.id === ord.id)} />
+                    {cleanPhone && ord.status !== 'طلب عرض سعر' && ord.status !== 'ملغي' && (
+                      <a
+                        href={`https://wa.me/${waPhone}?text=${encodeURIComponent(customerConfirmMsg)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:underline"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        <span>راسل العميل واتساب</span>
+                      </a>
+                    )}
                   </div>
                 );
               })}
@@ -842,98 +713,33 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
       {activeTab === 'analytics' && (
         <div className="space-y-8 animate-in fade-in">
           <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/90 shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black text-[#153e4d]">
-                    منحنى نمو المبيعات وصافي الأرباح (2025)
-                  </h3>
-                  <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
-                    تحديث حي
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  مقارنة تفاعلية بين إجمالي المبيعات، تكاليف المنتجات، والأرباح الصافية بالريال العماني.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl text-xs font-bold self-start">
-                <button
-                  type="button"
-                  onClick={() => setSalesChartType('area')}
-                  className={`px-3 py-1.5 rounded-xl transition cursor-pointer ${
-                    salesChartType === 'area' ? 'bg-white text-[#153e4d] shadow-2xs font-black' : 'text-slate-600'
-                  }`}
-                >
-                  مساحي (Area)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSalesChartType('bar')}
-                  className={`px-3 py-1.5 rounded-xl transition cursor-pointer ${
-                    salesChartType === 'bar' ? 'bg-white text-[#153e4d] shadow-2xs font-black' : 'text-slate-600'
-                  }`}
-                >
-                  أعمدة (Bar)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSalesChartType('line')}
-                  className={`px-3 py-1.5 rounded-xl transition cursor-pointer ${
-                    salesChartType === 'line' ? 'bg-white text-[#153e4d] shadow-2xs font-black' : 'text-slate-600'
-                  }`}
-                >
-                  خطي (Line)
-                </button>
-              </div>
+            <div className="border-b border-slate-100 pb-4">
+              <h3 className="text-base sm:text-lg font-black text-[#153e4d]">المبيعات في آخر 6 أشهر</h3>
+              <p className="text-xs text-slate-500 mt-1">
+                من الطلبات المسجلة في متجرك، مع الضريبة وبدون رسوم التوصيل.
+              </p>
             </div>
 
-            <div className="h-[360px] w-full" dir="ltr">
-              <ResponsiveContainer width="100%" height="100%">
-                {salesChartType === 'area' ? (
-                  <AreaChart data={MONTHLY_PERFORMANCE_DATA} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#1f5b70" stopOpacity={0.8} />
-                        <stop offset="95%" stopColor="#1f5b70" stopOpacity={0.05} />
-                      </linearGradient>
-                      <linearGradient id="colorProfit" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#c59b5f" stopOpacity={0.9} />
-                        <stop offset="95%" stopColor="#c59b5f" stopOpacity={0.1} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="month" stroke="#64748b" fontSize={11} tickLine={false} />
-                    <YAxis stroke="#64748b" fontSize={11} tickLine={false} unit={` ${PLATFORM_CONFIG.currencyAr}`} />
-                    <Tooltip content={<CustomSalesTooltip />} />
-                    <Legend verticalAlign="top" height={36} />
-                    <Area type="monotone" dataKey="revenue" name="إجمالي المبيعات" stroke="#1f5b70" strokeWidth={2.5} fillOpacity={1} fill="url(#colorRevenue)" />
-                    <Area type="monotone" dataKey="profit" name="صافي الأرباح" stroke="#c59b5f" strokeWidth={2.5} fillOpacity={1} fill="url(#colorProfit)" />
-                  </AreaChart>
-                ) : salesChartType === 'bar' ? (
-                  <BarChart data={MONTHLY_PERFORMANCE_DATA} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="month" stroke="#64748b" fontSize={11} tickLine={false} />
-                    <YAxis stroke="#64748b" fontSize={11} tickLine={false} unit={` ${PLATFORM_CONFIG.currencyAr}`} />
-                    <Tooltip content={<CustomSalesTooltip />} />
-                    <Legend verticalAlign="top" height={36} />
-                    <Bar dataKey="revenue" name="إجمالي المبيعات" fill="#153e4d" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="profit" name="صافي الأرباح" fill="#c59b5f" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="cost" name="التكاليف" fill="#94a3b8" radius={[6, 6, 0, 0]} />
+            {salesByMonth.every((m) => m.sales === 0) ? (
+              <p className="py-16 text-center text-sm text-slate-500">ما في مبيعات بعد. أول طلب يوصلك يظهر هنا.</p>
+            ) : (
+              <div className="h-[320px] w-full" dir="ltr">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={salesByMonth} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#94a3b8" strokeOpacity={0.3} />
+                    <XAxis dataKey="month" stroke="#64748b" fontSize={12} tickLine={false} />
+                    <YAxis stroke="#64748b" fontSize={12} tickLine={false} width={70} />
+                    <Tooltip
+                      cursor={{ fillOpacity: 0.15 }}
+                      contentStyle={{ background: '#0d232d', border: 0, borderRadius: 12, color: '#fff', direction: 'rtl' }}
+                      itemStyle={{ color: '#dfba83' }}
+                      formatter={(value) => [`${Number(value).toFixed(3)} ${PLATFORM_CONFIG.currencyAr}`, 'المبيعات']}
+                    />
+                    <Bar dataKey="sales" fill="#c59b5f" radius={[6, 6, 0, 0]} maxBarSize={64} />
                   </BarChart>
-                ) : (
-                  <LineChart data={MONTHLY_PERFORMANCE_DATA} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="month" stroke="#64748b" fontSize={11} tickLine={false} />
-                    <YAxis stroke="#64748b" fontSize={11} tickLine={false} unit={` ${PLATFORM_CONFIG.currencyAr}`} />
-                    <Tooltip content={<CustomSalesTooltip />} />
-                    <Legend verticalAlign="top" height={36} />
-                    <Line type="monotone" dataKey="revenue" name="إجمالي المبيعات" stroke="#1f5b70" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 7 }} />
-                    <Line type="monotone" dataKey="profit" name="صافي الأرباح" stroke="#c59b5f" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 7 }} />
-                  </LineChart>
-                )}
-              </ResponsiveContainer>
-            </div>
+                </ResponsiveContainer>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -945,13 +751,13 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
             <div>
               <h3 className="text-lg font-black text-[#153e4d]">
                 {isMasterAdmin
-                  ? 'جميع المنتجات الوطنية المسجلة في منصة مُنتجي'
-                  : 'منتجات ومجسمات متجري الخاص المعروضة للبيع'}
+                  ? 'كل المعروض في المنصة'
+                  : 'المعروض في متجري'}
               </h3>
               <p className="text-xs text-slate-500">
                 {isMasterAdmin
-                  ? 'كامل منتجات السوق العام كمسؤول للنظام'
-                  : 'المنتجات التي قمت برفعها وتصويرها وتظهر للزبائن في السوق'}
+                  ? 'منتجات وخدمات ودورات كل البائعين'
+                  : 'منتجاتك وخدماتك ودوراتك كما تظهر في السوق'}
               </p>
             </div>
             <button
@@ -960,7 +766,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
               className="px-4 py-2 bg-[#1f5b70] text-white rounded-xl text-xs font-bold hover:bg-[#153e4d] flex items-center gap-2 cursor-pointer shadow-2xs"
             >
               <PlusCircle className="w-4 h-4 text-[#dfba83]" />
-              <span>إضافة منتج جديد</span>
+              <span>أضف للسوق</span>
             </button>
           </div>
 
@@ -970,9 +776,9 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                 <Package className="w-8 h-8" />
               </div>
               <div className="space-y-1">
-                <h4 className="font-black text-slate-800 text-sm">لا توجد منتجات مسجلة في متجرك حتى الآن</h4>
+                <h4 className="font-black text-slate-800 text-sm">متجرك فاضي</h4>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  اضغط "إضافة منتج جديد" لعرض منتجاتك فوراً في السوق الوطني.
+                  أضف منتجاً أو خدمة أو دورة، وتظهر للعملاء في السوق.
                 </p>
               </div>
               <button
@@ -980,7 +786,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                 onClick={() => setActiveTab('add-product')}
                 className="px-5 py-2.5 bg-[#c59b5f] text-slate-950 font-black text-xs rounded-xl shadow cursor-pointer"
               >
-                + صوّر واعرض منتجك الآن
+                أضف للسوق
               </button>
             </div>
           ) : (
@@ -994,16 +800,22 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                         {prod.category}
                       </span>
                       <span className="absolute bottom-3 left-3 bg-[#153e4d] text-[#dfba83] text-xs font-black px-2.5 py-1 rounded-xl shadow-xs font-mono">
-                        {prod.price.toFixed(3)} {PLATFORM_CONFIG.currencyAr}
+                        {prod.pricing === 'quote' ? 'حسب الطلب' : prod.price === 0 ? 'مجاناً' : `${prod.price.toFixed(3)} ${PLATFORM_CONFIG.currencyAr}`}
                       </span>
                     </div>
                     <div className="p-4 space-y-2">
                       <h4 className="font-bold text-sm text-slate-900 line-clamp-1">{prod.title}</h4>
                       <p className="text-xs text-slate-500 line-clamp-2">{prod.description}</p>
                       <div className="flex items-center justify-between text-[11px] text-slate-600 pt-2 border-t border-slate-100">
-                        <span>الجهة: {prod.seller?.name || 'متجر معتمد'}</span>
+                        <span>{prod.seller?.name}</span>
                         <span className={`font-bold ${prod.stock > 0 ? 'text-[#008450]' : 'text-rose-600'}`}>
-                          {prod.stock > 0 ? `المخزون: ${prod.stock}` : 'نفدت الكمية'}
+                          {prod.status === 'pending'
+                            ? 'تنتظر موافقة الإدارة'
+                            : prod.kind === 'service'
+                            ? 'خدمة'
+                            : prod.stock > 0
+                            ? `${prod.kind === 'course' ? 'المقاعد' : 'المخزون'}: ${prod.stock}`
+                            : 'نفدت الكمية'}
                         </span>
                       </div>
                     </div>
@@ -1011,10 +823,12 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                   <div className="p-4 pt-0">
                     <button
                       type="button"
-                      onClick={() => onNavigate('marketplace.html')}
+                      onClick={() =>
+                        onNavigate(prod.kind === 'service' ? 'services.html' : prod.kind === 'course' ? 'training-courses.html' : 'marketplace.html')
+                      }
                       className="w-full py-2 bg-slate-100 hover:bg-[#1f5b70] hover:text-white text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer text-center"
                     >
-                      معاينة في السوق الوطني 🛍️
+                      شوفه في السوق
                     </button>
                   </div>
                 </div>
@@ -1120,8 +934,8 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
       {activeTab === 'add-product' && (
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/90 shadow-sm max-w-2xl mx-auto space-y-6 animate-in fade-in">
           <div>
-            <h3 className="text-lg font-black text-[#153e4d]">إضافة منتج جديد لمتجرك في منصة مُنتجي</h3>
-            <p className="text-xs text-slate-500">سيتم إدراج المنتج فوراً في السوق الوطني العماني باسم متجرك</p>
+            <h3 className="text-lg font-black text-[#153e4d]">إيش تبغى تضيف للسوق؟</h3>
+            <p className="text-xs text-slate-500">{newKind === 'course' ? 'الدورة تظهر في السوق بعد موافقة إدارة منتجي' : 'يظهر في السوق مباشرة باسم متجرك'}</p>
           </div>
 
           {addError && (
@@ -1134,42 +948,89 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
           {isSuccessAdd && (
             <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-800 font-bold flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>تمت إضافة المنتج بنجاح إلى متجرك في المنصة!</span>
+              <span>{newKind === 'course' && !isMasterAdmin ? 'وصلت دورتك للإدارة، وتظهر في السوق بعد الموافقة.' : 'صار معروضاً في السوق.'}</span>
             </div>
           )}
 
           <form onSubmit={handleCreateProduct} className="space-y-4">
+            <div className="grid grid-cols-3 gap-2" role="group" aria-label="نوع الإضافة">
+              {([['product', 'منتج'], ['service', 'خدمة'], ['course', 'دورة']] as const).map(([kind, label]) => (
+                <button
+                  key={kind}
+                  type="button"
+                  aria-pressed={newKind === kind}
+                  onClick={() => {
+                    setNewKind(kind);
+                    setNewCategory(CATEGORIES[kind][0]);
+                  }}
+                  className={`py-2.5 rounded-xl border text-xs font-bold cursor-pointer ${
+                    newKind === kind ? 'border-[#153e4d] bg-[#153e4d] text-white' : 'border-slate-300 text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {newKind === 'service' && (
+              <label className="block">
+                <span className="block text-xs font-bold text-slate-700 mb-1">كيف تسعّر الخدمة؟</span>
+                <select
+                  value={newPricing}
+                  onChange={(e) => setNewPricing(e.target.value as 'fixed' | 'quote')}
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold"
+                >
+                  <option value="fixed">سعر ثابت، يضيفها العميل للسلة</option>
+                  <option value="quote">حسب الطلب، يشرح العميل وترد بالسعر</option>
+                </select>
+              </label>
+            )}
+
+            {newKind === 'course' && (
+              <div className="grid grid-cols-2 gap-4">
+                <label>
+                  <span className="block text-xs font-bold text-slate-700 mb-1">اسم المدرب *</span>
+                  <input required maxLength={100} value={newInstructor} onChange={(e) => setNewInstructor(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+                </label>
+                <label>
+                  <span className="block text-xs font-bold text-slate-700 mb-1">المدة والموعد *</span>
+                  <input required maxLength={100} value={newDuration} onChange={(e) => setNewDuration(e.target.value)} placeholder="مثال: 3 أيام، عن بعد" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+                </label>
+              </div>
+            )}
+
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">اسم المنتج *</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">{{ product: 'اسم المنتج', service: 'اسم الخدمة', course: 'اسم الدورة' }[newKind]} *</label>
               <input
                 type="text"
                 required
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="مثال: لبان حوجري ظفاري ملكي فاخر"
+                maxLength={150}
+                placeholder={{ product: 'مثال: لبان حوجري', service: 'مثال: تصميم شعار', course: 'مثال: أساسيات التصوير بالجوال' }[newKind]}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:border-[#1f5b70]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div>
+              {!(newKind === 'service' && newPricing === 'quote') && <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  السعر ({PLATFORM_CONFIG.currencyAr}) *
+                  {newKind === 'course' ? 'السعر، و0 للمجانية' : 'السعر'} ({PLATFORM_CONFIG.currencyAr}) *
                 </label>
                 <input
                   type="number"
                   step="0.001"
-                  min="0.1"
+                  min={newKind === 'course' ? '0' : '0.1'}
                   required
                   value={newPrice}
                   onChange={(e) => setNewPrice(e.target.value)}
                   placeholder="15.000"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold focus:border-[#1f5b70]"
                 />
-              </div>
+              </div>}
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">الكمية المتوفرة</label>
+              {newKind !== 'service' && <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">{newKind === 'course' ? 'عدد المقاعد' : 'الكمية المتوفرة'}</label>
                 <input
                   type="number"
                   min="1"
@@ -1177,7 +1038,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                   onChange={(e) => setNewStock(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold focus:border-[#1f5b70]"
                 />
-              </div>
+              </div>}
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -1188,10 +1049,9 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
                   onChange={(e) => setNewCategory(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:border-[#1f5b70]"
                 >
-                  <option value="عطور وبخور">عطور وبخور</option>
-                  <option value="أغذية ومنتجات طبيعية">أغذية ومنتجات طبيعية</option>
-                  <option value="مشغولات يدوية وفخار">مشغولات يدوية وفخار</option>
-                  <option value="تقنية وابتكار">تقنية وابتكار</option>
+                  {CATEGORIES[newKind].map((category) => (
+                    <option key={category} value={category}>{category}</option>
+                  ))}
                 </select>
               </div>
 
@@ -1212,7 +1072,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-bold text-slate-700">
-                  صورة المنتج (رفع مباشر من الهاتف أو الجهاز):
+                  الصورة *
                 </label>
                 {newImage && (
                   <button
@@ -1279,12 +1139,13 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">وصف المنتج</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">الوصف</label>
               <textarea
                 rows={3}
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
-                placeholder="وصف تفصيلي لمزايا المنتج والمكونات العمانية الطبيعية..."
+                maxLength={3000}
+                placeholder="إيش يحصل عليه العميل؟"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:border-[#1f5b70]"
               />
             </div>
@@ -1297,7 +1158,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
               >
                 <PlusCircle className="w-4 h-4" />
                 <span>
-                  {isSubmittingProduct ? 'جاري نشر المنتج...' : 'نشر المنتج في منصة مُنتجي بالسوق الوطني'}
+                  {isSubmittingProduct ? 'جارٍ النشر...' : newKind === 'course' && !isMasterAdmin ? 'أرسلها للموافقة' : 'انشر في السوق'}
                 </span>
               </button>
             </div>

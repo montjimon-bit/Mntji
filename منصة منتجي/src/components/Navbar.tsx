@@ -14,7 +14,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenAuth }) => {
   const { cartCount } = useCart();
-  const { user, isAdmin, isSeller, logout } = useAuth();
+  const { user, isAdmin, isSeller, isDriver, logout } = useAuth();
   const { toggleTheme, isDark } = useTheme();
   const { lang, toggleLanguage, t } = useLanguage();
 
@@ -31,14 +31,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
           label: isAdmin ? t('الإدارة', 'Admin') : t('متجري', 'My store'),
         },
         { id: 'marketplace.html', label: t('السوق', 'Market') },
-        { id: 'training-courses.html', label: t('الدورات', 'Courses') },
         { id: 'ai-business-idea.html', label: t('الجدوى', 'Feasibility') },
         { id: 'ai-platform.html', label: t('عوني', 'Awni') },
       ]
     : [
+        ...(isDriver ? [{ id: 'driver.html', label: t('التوصيل', 'Deliveries') }] : []),
         { id: 'marketplace.html', label: t('السوق', 'Market') },
-        { id: 'training-courses.html', label: t('الدورات', 'Courses') },
-        { id: 'success-stories.html', label: t('قصص النجاح', 'Stories') },
+        { id: 'about', label: t('من نحن', 'About') },
       ];
 
   const handleSearchSubmit = (e: React.FormEvent) => {

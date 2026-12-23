@@ -552,11 +552,11 @@ export const AiBusinessIdeaView: React.FC<AiBusinessIdeaViewProps> = ({ onNaviga
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-            دراسة جدوى استثمارية تخصصية معتمدة
+            دراسة جدوى استرشادية لمشروعك
           </h1>
 
           <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-normal">
-            صنّف فكرتك ضمن قطاعات رؤية عُمان 2040 للحصول على دراسة جدوى استرشادية عميقة وشديدة الدقة، تشمل حساب التكاليف الرأسمالية والتشغيلية بالريال العماني (OMR)، والتراخيص الرسمية، وتسهيلات بنك التنمية وبطاقة ريادة.
+            صنّف فكرتك ضمن قطاعات رؤية عُمان 2040 للحصول على دراسة أولية تساعدك تبدأ، تشمل تقدير التكاليف الرأسمالية والتشغيلية بالريال العماني (OMR)، والتراخيص الرسمية، وتسهيلات بنك التنمية وبطاقة ريادة.
           </p>
         </div>
       </div>
@@ -570,12 +570,12 @@ export const AiBusinessIdeaView: React.FC<AiBusinessIdeaViewProps> = ({ onNaviga
               <span>1. اختر تصنيف القطاع الاستثماري المستهدف</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              تحديد القطاع يوجّه المحلل الاستشاري لتقديم أرقام واشتراطات وتراخيص دقيقة ومطابقة لأنظمة السلطنة
+              تحديد القطاع يوجّه المحلل الاستشاري لتقديم أرقام تقديرية والتراخيص التي تحتاج تسأل عنها
             </p>
           </div>
 
           <span className="text-xs bg-[#153e4d]/10 text-[#153e4d] font-bold px-3 py-1 rounded-full border border-[#1f5b70]/20">
-            8 قطاعات اقتصادية معتمدة
+            8 قطاعات
           </span>
         </div>
 
@@ -689,7 +689,7 @@ export const AiBusinessIdeaView: React.FC<AiBusinessIdeaViewProps> = ({ onNaviga
           <div className="bg-white p-3 rounded-2xl border border-slate-200/80 flex items-start gap-2.5">
             <Building className="w-4 h-4 text-[#c59b5f] shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-slate-900 block">جهة الترخيص الحكومية الرسمية:</span>
+              <span className="font-bold text-slate-900 block">جهة الترخيص:</span>
               <span className="text-slate-600 text-[11px] leading-relaxed">
                 {currentSector.licensingAuthority}
               </span>
@@ -699,7 +699,7 @@ export const AiBusinessIdeaView: React.FC<AiBusinessIdeaViewProps> = ({ onNaviga
           <div className="bg-white p-3 rounded-2xl border border-slate-200/80 flex items-start gap-2.5">
             <Coins className="w-4 h-4 text-[#c59b5f] shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-slate-900 block">تسهيلات التمويل والحوافز الوطنية:</span>
+              <span className="font-bold text-slate-900 block">فرص التمويل:</span>
               <span className="text-slate-600 text-[11px] leading-relaxed">
                 {currentSector.fundingOpportunities}
               </span>

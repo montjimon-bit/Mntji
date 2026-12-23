@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { OMAN_GOVERNORATES } from '../data/mockData';
 
 export interface FeasibilityDataInput {
   projectTitle?: string;
@@ -49,25 +50,25 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
   const { user, userProfile } = useAuth();
 
   const [projectTitle, setProjectTitle] = useState(
-    initialData?.projectTitle || 'مشروع تصنيع وتعبئة منتجات اللبان الظفاري الملكي'
+    initialData?.projectTitle || ''
   );
   const [applicantName, setApplicantName] = useState(
-    initialData?.applicantName || userProfile?.displayName || user?.displayName || 'حذيفة بن موسى المعمري'
+    initialData?.applicantName || userProfile?.displayName || user?.displayName || ''
   );
   const [phone, setPhone] = useState(
-    initialData?.phone || userProfile?.phone || '94842840'
+    initialData?.phone || userProfile?.phone || ''
   );
   const [governorate, setGovernorate] = useState(
-    initialData?.governorate || userProfile?.governorate || 'محافظة ظفار'
+    initialData?.governorate || userProfile?.governorate || 'محافظة مسقط'
   );
   const [sector, setSector] = useState(
-    initialData?.sector || 'الصناعات الحرفية والتحويلية (أولوية وطنية)'
+    initialData?.sector || ''
   );
   const [crNumber, setCrNumber] = useState(
-    initialData?.crNumber || '1428590'
+    initialData?.crNumber || userProfile?.commercialRegNumber || ''
   );
   const [riyadaNumber, setRiyadaNumber] = useState(
-    initialData?.riyadaNumber || 'OM-RIYADA-88421'
+    initialData?.riyadaNumber || ''
   );
   const [targetEntity, setTargetEntity] = useState<'odb' | 'riyada' | 'both'>('odb');
   const [requestedAmount, setRequestedAmount] = useState<number>(
@@ -96,14 +97,13 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
       month: 'long',
       day: 'numeric',
     });
-    const refCode = `ODB-OM-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
 
     const printableHtml = `
       <!DOCTYPE html>
       <html lang="ar" dir="rtl">
       <head>
         <meta charset="UTF-8">
-        <title>استمارة دراسة الجدوى وطلب التمويل - بنك التنمية وهيئة ريادة</title>
+        <title>مسودة طلب تمويل</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -205,15 +205,6 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
             align-items: flex-end;
             page-break-inside: avoid;
           }
-          .stamp-box {
-            border: 2px dashed #008450;
-            color: #008450;
-            padding: 12px 20px;
-            border-radius: 12px;
-            text-align: center;
-            font-weight: 800;
-            font-size: 12px;
-          }
           .signature-box {
             text-align: right;
             font-size: 12px;
@@ -233,7 +224,7 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
       <body>
         <div class="no-print-bar">
           <div>
-            <strong>جاهز للطباعة والتنزيل بصيغة PDF:</strong> ملف التمويل الرسمي لبنك التنمية وهيئة ريادة
+            <strong>جاهز للطباعة والتنزيل بصيغة PDF:</strong> مسودة ترتب بياناتك، وليست استمارة رسمية
           </div>
           <button class="print-btn" onclick="window.print()">
             🖨️ طباعة / حفظ كملف PDF
@@ -242,12 +233,11 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
 
         <div class="header-box">
           <div>
-            <h1 class="logo-text">سلطنة عُمان - منظومة ريادة الأعمال الوطنية</h1>
-            <div class="sub-logo">نموذج دراسة الجدوى وطلب التمويل التنموي المعتمد · رؤية عُمان 2040</div>
+            <h1 class="logo-text">مسودة طلب تمويل</h1>
+            <div class="sub-logo">أعدّها صاحب المشروع في مُنتجي. ليست استمارة رسمية ولا معتمدة من أي جهة</div>
           </div>
           <div class="ref-badge">
-            <div>الجهة: <strong>${targetEntity === 'odb' ? 'بنك التنمية العماني' : targetEntity === 'riyada' ? 'هيئة ريادة' : 'بنك التنمية + هيئة ريادة'}</strong></div>
-            <div>الرقم المرجعي: <span style="font-family: monospace;">${refCode}</span></div>
+            <div>الجهة المقصودة: <strong>${targetEntity === 'odb' ? 'بنك التنمية العماني' : targetEntity === 'riyada' ? 'هيئة ريادة' : 'بنك التنمية + هيئة ريادة'}</strong></div>
             <div>التاريخ: ${todayDate}</div>
           </div>
         </div>
@@ -266,15 +256,15 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
           </tr>
           <tr>
             <th>القطاع والنشاط الاقتصادي</th>
-            <td>${sector}</td>
+            <td>${sector || 'لم يُذكر'}</td>
             <th>المحافظة المقر</th>
             <td>${governorate}</td>
           </tr>
           <tr>
             <th>رقم السجل التجاري (CR)</th>
-            <td>${crNumber || 'قيد الإصدار التلقائي'}</td>
+            <td>${crNumber || 'لم يُذكر'}</td>
             <th>رقم بطاقة ريادة</th>
-            <td>${riyadaNumber} (رائد أعمال متفرغ)</td>
+            <td>${riyadaNumber || 'لا يوجد'}</td>
           </tr>
         </table>
 
@@ -289,23 +279,23 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
           </thead>
           <tbody>
             <tr>
-              <td><strong>خطوط الإنتاج والآلات والمعدات</strong></td>
-              <td>أجهزة التقطير والتعبئة والتغليف الآلي للمنتجات</td>
+              <td><strong>الآلات والمعدات</strong></td>
+              <td>الأجهزة اللازمة للتشغيل</td>
               <td>${equipmentCost.toLocaleString('ar-OM')} ر.ع.</td>
             </tr>
             <tr>
               <td><strong>تجهيز المقر والديكور والاشتراطات</strong></td>
-              <td>تهيئة مساحة الورشة وتركيب أنظمة السلامة والتهوية</td>
+              <td>تهيئة المكان واشتراطات السلامة</td>
               <td>${premisesCost.toLocaleString('ar-OM')} ر.ع.</td>
             </tr>
             <tr>
               <td><strong>المواد الخام والمحاصيل الأولية</strong></td>
-              <td>شراء محاصيل اللبان والأعشاب من الموردين المحليين بظفار</td>
+              <td>المواد الأولية للبداية</td>
               <td>${rawMaterialsCost.toLocaleString('ar-OM')} ر.ع.</td>
             </tr>
             <tr>
               <td><strong>التراخيص والهوية والتسويق</strong></td>
-              <td>السجل، الفحص المخبري، وتصاميم الهوية الوطنية للعبوات</td>
+              <td>السجل والتراخيص والهوية والتسويق</td>
               <td>${licensingCost.toLocaleString('ar-OM')} ر.ع.</td>
             </tr>
             <tr>
@@ -326,7 +316,7 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
             <th>مبلغ القرض المطلوب من بنك التنمية</th>
             <td><strong style="color: #153e4d; font-size: 14px;">${loanAmount.toLocaleString('ar-OM')} ريال عماني</strong></td>
             <th>نسبة التمويل التنموي</th>
-            <td><strong>${100 - equityPercent}%</strong> (قرض ميسر)</td>
+            <td><strong>${100 - equityPercent}%</strong></td>
           </tr>
           <tr>
             <th>المساهمة الذاتية لصاحب المشروع</th>
@@ -334,43 +324,9 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
             <th>نسبة المساهمة الذاتية</th>
             <td>${equityPercent}%</td>
           </tr>
-          <tr>
-            <th>فترة السماح المقترحة</th>
-            <td>6 أشهر من تاريخ بدء الإنتاج</td>
-            <th>فترة سداد القرض</th>
-            <td>60 شهراً (أقساط ميسرة مدعومة)</td>
-          </tr>
         </table>
 
-        <div class="section-heading">4. مؤشرات الجدوى ونقطة التعادل (Break-Even & Feasibility)</div>
-        <table>
-          <tr>
-            <th>متوسط سعر بيع الوحدة</th>
-            <td>18.500 ر.ع.</td>
-            <th>التكلفة المباشرة المتغيرة</th>
-            <td>7.200 ر.ع.</td>
-          </tr>
-          <tr>
-            <th>هامش المساهمة للوحدة</th>
-            <td>11.300 ر.ع. (61%)</td>
-            <th>حجم التعادل الشهري</th>
-            <td>110 وحدة شهرياً</td>
-          </tr>
-          <tr>
-            <th>المبيعات السنوية المتوقعة (السنة الأولى)</th>
-            <td>${(totalBudget * 1.8).toLocaleString('ar-OM')} ر.ع.</td>
-            <th>صافي الربح السنوي المتوقع</th>
-            <td>${(totalBudget * 0.42).toLocaleString('ar-OM')} ر.ع. (38%)</td>
-          </tr>
-          <tr>
-            <th>فترة استرداد رأس المال (Payback)</th>
-            <td>15 شهراً</td>
-            <th>العائد المتوقع على الاستثمار (ROI)</th>
-            <td>32.4% سنوياً</td>
-          </tr>
-        </table>
-
-        <div class="section-heading">5. الإقرار والاعتماد والتعهد الرسمي</div>
+        <div class="section-heading">4. إقرار مقدم الطلب</div>
         <p style="font-size: 11px; color: #475569; margin: 4px 0 16px 0;">
           أقر أنا مقدم الطلب الموقع أدناه بصحة واكتمال كافة البيانات الواردة في دراسة الجدوى هذه، وأتعهد باستخدام مبلغ التمويل في الأغراض المحددة للمشروع وفق اشتراطات بنك التنمية العماني وضوابط هيئة تنمية المؤسسات الصغيرة والمتوسطة (ريادة)، وتخصيص نسبة التعمين المقررة.
         </p>
@@ -382,11 +338,6 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
             <div style="margin-top: 6px;">التاريخ: ${todayDate}</div>
           </div>
 
-          <div class="stamp-box">
-            <div>معتمد رقمياً عبر منصة مُنتجي 🇴🇲</div>
-            <div style="font-size: 10px; margin-top: 3px; font-family: monospace;">MONTAJI VERIFIED DOSSIER</div>
-            <div style="font-size: 10px; color: #0f172a; margin-top: 2px;">رمز التحقق: ${refCode}</div>
-          </div>
         </div>
       </body>
       </html>
@@ -440,14 +391,14 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-lg font-black text-[#153e4d] dark:text-white">
-                  محرك استمارة تمويل بنك التنمية وهيئة ريادة (PDF)
+                  مسودة طلب تمويل (PDF)
                 </h3>
                 <span className="text-[10px] bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-bold px-2 py-0.5 rounded-full">
-                  معتمد 2026
+                  غير رسمية
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                توليد وثيقة دراسة الجدوى الاقتصادية وجداول CAPEX/OPEX المعتمدة للتقديم المباشر
+                ترتب بيانات مشروعك وتكاليفه قبل ما تقدم على الجهة. الأرقام مثال، فعدّلها
               </p>
             </div>
           </div>
@@ -492,12 +443,7 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
                 onChange={(e) => setGovernorate(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-xs font-semibold"
               >
-                <option value="محافظة ظفار">محافظة ظفار</option>
-                <option value="محافظة مسقط">محافظة مسقط</option>
-                <option value="محافظة الداخلية">محافظة الداخلية</option>
-                <option value="محافظة شمال الباطنة">محافظة شمال الباطنة</option>
-                <option value="محافظة جنوب الباطنة">محافظة جنوب الباطنة</option>
-                <option value="محافظة مسندم">محافظة مسندم</option>
+                {OMAN_GOVERNORATES.map((name) => <option key={name}>{name}</option>)}
               </select>
             </div>
 
@@ -508,21 +454,30 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
                 onChange={(e) => setTargetEntity(e.target.value as any)}
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-xs font-semibold"
               >
-                <option value="odb">بنك التنمية العماني (قرض ميسر بدون فوائد)</option>
+                <option value="odb">بنك التنمية العماني</option>
                 <option value="riyada">هيئة تنمية المؤسسات الصغيرة والمتوسطة (ريادة)</option>
                 <option value="both">بنك التنمية + هيئة ريادة (ملف موحد)</option>
               </select>
             </div>
 
-            <div>
-              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">تكلفة الآلات والمعدات (ر.ع.):</label>
-              <input
-                type="number"
-                value={equipmentCost}
-                onChange={(e) => setEquipmentCost(Number(e.target.value) || 0)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-xs font-mono font-bold"
-              />
-            </div>
+            {([
+              ['الآلات والمعدات', equipmentCost, setEquipmentCost],
+              ['تجهيز المقر', premisesCost, setPremisesCost],
+              ['المواد الخام', rawMaterialsCost, setRawMaterialsCost],
+              ['التراخيص والتسويق', licensingCost, setLicensingCost],
+              ['مصاريف أول 3 أشهر', workingCapital, setWorkingCapital],
+            ] as const).map(([label, value, setValue]) => (
+              <label key={label} className="block font-bold text-slate-700 dark:text-slate-300">
+                <span className="block mb-1">{label} (ر.ع.):</span>
+                <input
+                  type="number"
+                  min="0"
+                  value={value}
+                  onChange={(e) => setValue(Math.max(0, Number(e.target.value) || 0))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-xs font-mono font-bold"
+                />
+              </label>
+            ))}
 
             <div>
               <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">نسبة مساهمتك الذاتية (%):</label>
@@ -531,9 +486,9 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
                 onChange={(e) => setEquityPercent(Number(e.target.value) || 10)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-xs font-semibold"
               >
-                <option value={10}>10% (الحد الأدنى لرواد الأعمال)</option>
-                <option value={15}>15% (الموصى به)</option>
-                <option value={20}>20% (مساهمة متوازنة)</option>
+                <option value={10}>10%</option>
+                <option value={15}>15%</option>
+                <option value={20}>20%</option>
               </select>
             </div>
           </div>
@@ -562,7 +517,7 @@ export const OdbLoanPdfModal: React.FC<OdbLoanPdfModalProps> = ({
               className="w-full sm:flex-1 py-3.5 bg-[#153e4d] hover:bg-[#1f5b70] text-[#dfba83] font-black rounded-2xl text-xs transition shadow-lg flex items-center justify-center gap-2 cursor-pointer"
             >
               <Printer className="w-4 h-4" />
-              <span>تحميل استمارة بنك التنمية PDF</span>
+              <span>احفظ المسودة PDF</span>
             </button>
 
             <button

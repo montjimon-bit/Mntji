@@ -60,14 +60,14 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
         role: 'model',
         text: `يا هلا والله ومرحبا بيك في منصة "مُنتجي"! 🇴🇲✨
 
-أنا **عوني**، كبير المستشارين الاقتصاديين والرياديين لتمكين المشاريع العمانية.
-أنا هنا لأرافقك خطوة بخطوة بالخبرة العملية والأرقام الدقيقة:
+أنا **عوني**، مساعدك الذكي في مُنتجي.
+أنا هنا لأرافقك خطوة بخطوة، ومعلوماتي استرشادية فتأكد من الجهة المختصة قبل أي قرار:
 
 1. 💼 **رواد الأعمال وتأسيس المشاريع:** شروط وإعفاءات بطاقة ريادة 2026، التمويل الميسر من بنك التنمية العماني، السجل التجاري واستثمر بسهولة، وتراخيص الأعمال المنزلية.
 2. 📊 **دراسات الجدوى الاستثمارية:** تقدير رأس المال التأسيسي، وتكاليف التشغيل، ونقطة التعادل وهوامش الربح بالريال العماني (OMR).
-3. 🛍️ **سوق المنتجات العمانية:** ترشيح الهدايا الوطنية الفاخرة، وسائل الدفع الحديثة، والشحن لكافة المحافظات الـ 11.
+3. 🛍️ **سوق المنتجات العمانية:** أفكار هدايا، والدفع نقداً عند الاستلام، والتوصيل.
 
-عن موه حاب نستشير أو نبدأ اليوم؟ تفضل بطرح موضوعك كتابياً أو صوتياً، أو اضغط على «تحميل استمارة بنك التنمية PDF» لإنشاء ملف التمويل المعتمد فوراً!`,
+عن موه حاب نستشير أو نبدأ اليوم؟ تفضل بطرح موضوعك كتابياً أو صوتياً، أو اضغط على «تجهيز مسودة طلب تمويل» لترتيب بياناتك قبل التقديم.`,
         timestamp: new Date().toLocaleTimeString('ar-OM', { hour: '2-digit', minute: '2-digit' }),
       },
     ];
@@ -633,10 +633,10 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
                 setShowOdbModal(true);
               }}
               className="px-3 py-1 bg-[#153e4d] hover:bg-[#1f5b70] text-[#dfba83] border border-[#c59b5f]/50 font-bold text-xs rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-              title="توليد استمارة بنك التنمية وهيئة ريادة الرسمية PDF"
+              title="مسودة تساعدك ترتب بياناتك، وليست استمارة رسمية"
             >
               <Printer className="w-3.5 h-3.5 text-[#c59b5f]" />
-              <span>تحميل استمارة بنك التنمية PDF 📄</span>
+              <span>تجهيز مسودة طلب تمويل</span>
             </button>
           </>
         )}
@@ -775,48 +775,10 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
         {/* Financial Snapshot Card if Feasibility detected */}
         {hasFeasibilityMetrics && (
           <div className="mt-4 p-4 rounded-2xl bg-gradient-to-br from-amber-50/80 via-white to-amber-50/50 dark:from-[#0d232d] dark:via-[#122e3a] dark:to-[#0d232d] border border-amber-200/80 dark:border-amber-700/60 shadow-xs space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-[#153e4d] text-[#dfba83] flex items-center justify-center font-bold">
-                  🇴🇲
-                </div>
-                <div>
-                  <h5 className="font-black text-xs text-[#153e4d] dark:text-white">
-                    بطاقة المؤشرات المالية والتمويل المعتمد (ملخص سريع)
-                  </h5>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                    متوافق مع نماذج بنك التنمية العماني وبطاقة ريادة 2026
-                  </p>
-                </div>
-              </div>
-              <span className="text-[10px] bg-[#008450]/15 text-[#008450] dark:text-emerald-400 font-bold px-2 py-0.5 rounded-full">
-                مؤشرات معتمدة ✓
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-              <div className="p-2.5 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">تمويل بنك التنمية</span>
-                <strong className="text-xs sm:text-sm font-black text-[#008450] dark:text-emerald-400 font-mono">قرض ميسر (85%)</strong>
-              </div>
-              <div className="p-2.5 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">فترة السماح</span>
-                <strong className="text-xs sm:text-sm font-black text-[#153e4d] dark:text-[#dfba83]">6 أشهر مدعومة</strong>
-              </div>
-              <div className="p-2.5 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">سداد الأقساط</span>
-                <strong className="text-xs sm:text-sm font-black text-slate-800 dark:text-white font-mono">حتى 5 سنوات</strong>
-              </div>
-              <div className="p-2.5 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">إعفاءات ريادة</span>
-                <strong className="text-xs sm:text-sm font-black text-[#c59b5f]">100% ضريبية</strong>
-              </div>
-            </div>
-
             {/* Quick PDF Action */}
             <div className="pt-1 flex items-center justify-between gap-2">
               <span className="text-[11px] text-slate-600 dark:text-slate-300 hidden sm:inline">
-                تصدير هذه الدراسة كملف رسمي مطابق لنماذج التمويل:
+                رتّب بيانات مشروعك في مسودة قبل التقديم على تمويل:
               </span>
               <button
                 type="button"
@@ -829,7 +791,7 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
                 className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-[#008450] to-[#153e4d] hover:opacity-95 text-white font-black text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-emerald-400/40"
               >
                 <Printer className="w-3.5 h-3.5 text-[#dfba83]" />
-                <span>تحميل استمارة بنك التنمية PDF 📄</span>
+                <span>تجهيز مسودة طلب تمويل</span>
               </button>
             </div>
           </div>
@@ -944,16 +906,13 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-black text-white">المستشار الوطني "عوني"</h1>
+                <h1 className="text-2xl font-black text-white">المستشار "عوني"</h1>
                 <span className="text-[10px] bg-[#c59b5f]/25 text-[#f5e3c7] border border-[#c59b5f]/50 px-2.5 py-0.5 rounded-full font-bold">
-                  مستشار ريادي معتمد 🇴🇲
-                </span>
-                <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">
-                  متصل مباشرة
+                  مساعد ذكي
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-1">
-                المنظومة الاستشارية الرسمية لتمكين رواد الأعمال • دراسات جدوى وأفكار مشاريع وتصنيف ذكي للملفات
+                دراسات جدوى استرشادية وأفكار مشاريع وحفظ لملفاتك
               </p>
             </div>
           </div>
@@ -969,7 +928,7 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
               title="توليد استمارة قرض بنك التنمية وهيئة ريادة PDF"
             >
               <Printer className="w-4 h-4 text-[#dfba83]" />
-              <span>تحميل استمارة بنك التنمية PDF</span>
+              <span>تجهيز مسودة طلب تمويل</span>
             </button>
 
             {/* Archive and Folders Manager Button */}
@@ -1187,7 +1146,7 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
                   <div className="w-2 h-2 bg-[#1f5b70] rounded-full animate-bounce [animation-delay:0.2s]"></div>
                   <div className="w-2 h-2 bg-[#c59b5f] rounded-full animate-bounce [animation-delay:0.4s]"></div>
                 </div>
-                <span>المستشار "عوني" يصيغ لك الإجابة الاقتصادية المعتمدة...</span>
+                <span>المستشار "عوني" يكتب لك الإجابة...</span>
               </div>
             </div>
           )}
@@ -1327,7 +1286,7 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
 
           <div className="mt-2 text-center">
             <span className="text-[11px] text-slate-400 dark:text-slate-400">
-              المستشار "عوني" المنظومة الوطنية المعتمدة لرواد الأعمال والمشاريع العُمانية في سلطنة عُمان.
+              معلومات عوني استرشادية وقد يخطئ. تأكد من الجهة المختصة قبل أي قرار.
             </span>
           </div>
         </div>

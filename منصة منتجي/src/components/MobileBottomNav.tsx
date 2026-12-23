@@ -2,7 +2,8 @@ import React from 'react';
 import {
   Home,
   ShoppingBag,
-  BookOpen,
+  Package,
+  Truck,
   Store,
   Sparkles,
   LayoutGrid,
@@ -23,7 +24,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   onNavigate,
   onOpenHub,
 }) => {
-  const { isSeller, isAdmin } = useAuth();
+  const { isSeller, isAdmin, isDriver } = useAuth();
   const { cartCount } = useCart();
   const { t } = useLanguage();
 
@@ -48,7 +49,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           id: 'marketplace.html',
           label: t('السوق', 'Market'),
           icon: ShoppingBag,
-          active: normalized.includes('marketplace'),
+          active: /marketplace|services|courses/.test(normalized),
         },
         {
           id: 'ai-platform.html',
@@ -68,14 +69,21 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           id: 'marketplace.html',
           label: t('السوق', 'Market'),
           icon: ShoppingBag,
-          active: normalized.includes('marketplace'),
+          active: /marketplace|services|courses/.test(normalized),
         },
-        {
-          id: 'training-courses.html',
-          label: t('الدورات', 'Courses'),
-          icon: BookOpen,
-          active: normalized.includes('training') || normalized.includes('courses'),
-        },
+        isDriver
+          ? {
+              id: 'driver.html',
+              label: t('التوصيل', 'Deliveries'),
+              icon: Truck,
+              active: normalized.includes('driver'),
+            }
+          : {
+              id: 'orders.html',
+              label: t('طلباتي', 'Orders'),
+              icon: Package,
+              active: normalized.includes('orders'),
+            },
         {
           id: 'cart.html',
           label: t('السلة', 'Cart'),

@@ -3,6 +3,7 @@ import { Heart, ShoppingBag, Trash2, ShieldCheck, Star, MapPin, CheckCircle2, X 
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { Product } from '../data/mockData';
+import { PLATFORM_CONFIG } from '../config/platformConfig';
 import { getProductRating } from '../data/mockReviews';
 import { PageHeader } from '../components/PageHeader';
 import { ProductCard } from '../components/ProductCard';
@@ -17,7 +18,13 @@ export const WishlistView: React.FC<WishlistViewProps> = ({ onNavigate }) => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [addAllSuccess, setAddAllSuccess] = useState(false);
 
-  const totalValue = wishlist.reduce((acc, curr) => acc + curr.price, 0);
+  const totalValue = wishlist.reduce((acc, curr) => acc + (curr.price || 0), 0);
+
+  const openProduct = (product: Product) => {
+    if (product.pricing !== 'quote') return setSelectedProduct(product);
+    window.history.replaceState({}, '', `${window.location.pathname}?product=${encodeURIComponent(product.id)}`);
+    onNavigate('services.html');
+  };
 
   const handleAddAllToCart = () => {
     wishlist.forEach((prod) => addToCart(prod, 1));
@@ -111,7 +118,7 @@ export const WishlistView: React.FC<WishlistViewProps> = ({ onNavigate }) => {
             <ProductCard
               key={product.id}
               product={product}
-              onOpen={() => setSelectedProduct(product)}
+              onOpen={() => openProduct(product)}
               onAdd={() => addToCart(product, 1)}
             />
           ))}
@@ -153,11 +160,12 @@ export const WishlistView: React.FC<WishlistViewProps> = ({ onNavigate }) => {
                     <MapPin className="w-3.5 h-3.5 text-gold" />
                     {selectedProduct.governorate}
                   </span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1 text-gold font-medium">
-                    <Star className="w-3.5 h-3.5 fill-gold text-gold" />
-                    {getProductRating(selectedProduct).avg}
-                  </span>
+                  {PLATFORM_CONFIG.showRatings && (
+                    <span className="flex items-center gap-1 text-gold font-medium">
+                      <Star className="w-3.5 h-3.5 fill-gold text-gold" />
+                      {getProductRating(selectedProduct).avg}
+                    </span>
+                  )}
                 </div>
 
                 <p className="text-xs text-ink-2 leading-relaxed">
@@ -169,7 +177,7 @@ export const WishlistView: React.FC<WishlistViewProps> = ({ onNavigate }) => {
                     <span className="text-ink-3">التاجر / الأسرة المنتجة:</span>
                     <span className="font-medium text-ink">{selectedProduct.seller.name}</span>
                   </div>
-                  {selectedProduct.seller.isRiyadaCertified && (
+                  {PLATFORM_CONFIG.showRatings && selectedProduct.seller.isRiyadaCertified && (
                     <div className="flex items-center gap-1 text-good font-medium pt-1">
                       <ShieldCheck className="w-3.5 h-3.5 text-good" />
                       <span>حامل بطاقة ريادة</span>

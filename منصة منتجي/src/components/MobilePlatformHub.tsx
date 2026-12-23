@@ -4,6 +4,9 @@ import {
   Home,
   ShoppingBag,
   BookOpen,
+  Briefcase,
+  Info,
+  Truck,
   Award,
   Heart,
   Package,
@@ -35,7 +38,7 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
   onNavigate,
   onOpenAuth,
 }) => {
-  const { user, isSeller, isAdmin, logout } = useAuth();
+  const { user, isSeller, isAdmin, isDriver, logout } = useAuth();
   const { lang, toggleLanguage, t } = useLanguage();
 
   if (!isOpen) return null;
@@ -49,10 +52,13 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
 
   // روابط العميل والزائر
   const publicSections = [
+    ...(isDriver ? [{ id: 'driver.html', label: t('التوصيل', 'Deliveries'), icon: Truck }] : []),
     { id: 'home', label: t('الواجهة الرئيسية', 'Home'), icon: Home },
-    { id: 'marketplace.html', label: t('سوق المنتجات العُمانية', 'Omani Marketplace'), icon: ShoppingBag },
-    { id: 'training-courses.html', label: t('الدورات التدريبية', 'Training Courses'), icon: BookOpen },
-    { id: 'success-stories.html', label: t('قصص نجاح رواد الأعمال', 'Success Stories'), icon: Award },
+    { id: 'marketplace.html', label: t('المنتجات', 'Products'), icon: ShoppingBag },
+    { id: 'services.html', label: t('الخدمات', 'Services'), icon: Briefcase },
+    { id: 'training-courses.html', label: t('الدورات', 'Courses'), icon: BookOpen },
+    { id: 'success-stories.html', label: t('قصص النجاح', 'Success Stories'), icon: Award },
+    { id: 'about', label: t('من نحن', 'About'), icon: Info },
     { id: 'cart.html', label: t('سلة التسوق', 'Shopping Cart'), icon: ShoppingCart },
     { id: 'wishlist.html', label: t('قائمة المفضلة', 'My Wishlist'), icon: Heart },
     { id: 'orders.html', label: t('متابعة طلباتي', 'My Orders'), icon: Package },
@@ -123,6 +129,8 @@ export const MobilePlatformHub: React.FC<MobilePlatformHubProps> = ({
                     ? t('مشرف المنصة', 'Platform Admin')
                     : isSeller
                     ? t('حساب بائع / تاجر', 'Seller Account')
+                    : isDriver
+                    ? t('حساب مندوب', 'Driver Account')
                     : t('حساب عميل', 'Customer Account')}
                 </span>
               </div>
