@@ -87,9 +87,10 @@ export const DiamondField: React.FC = () => {
       ripple = { ...point(e), at: performance.now() };
       wake();
     };
+    area.addEventListener('pointermove', move);
+    area.addEventListener('pointerleave', leave);
+    // مع تقليل الحركة تبقى الإضاءة حول المؤشر، وتتوقف الموجة التي تعبر الشاشة
     if (!still) {
-      area.addEventListener('pointermove', move);
-      area.addEventListener('pointerleave', leave);
       area.addEventListener('pointerdown', down);
       ripple = { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2, at: performance.now() + 300 };
     }
