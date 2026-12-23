@@ -21,6 +21,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { ProductReviewsSection } from '../components/ProductReviewsSection';
 import { getProductRating, readSavedRatings, RATINGS_STORAGE_KEY, type RatingsMap } from '../data/mockReviews';
 import { PageHeader } from '../components/PageHeader';
+import { OmanMap } from '../components/OmanMap';
 import { ProductCard } from '../components/ProductCard';
 
 interface MarketplaceViewProps {
@@ -98,12 +99,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
   });
   const [selectedCategory, setSelectedCategory] = useState<string>('الكل');
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('الكل');
-  const [selectedGovernorate, setSelectedGovernorate] = useState<string>(() => {
-    // محافظة مختارة من الصفحة الرئيسية
-    const picked = sessionStorage.getItem('montaji_governorate');
-    sessionStorage.removeItem('montaji_governorate');
-    return picked || 'الكل';
-  });
+  const [selectedGovernorate, setSelectedGovernorate] = useState<string>('الكل');
   const [onlyRiyada, setOnlyRiyada] = useState(false);
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'rating'>('featured');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -516,6 +512,14 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
         </div>
       </div>
 
+      {/* الخريطة تصفّي المنتجات بجانبها مباشرة */}
+      <div className={activeSellerStore ? '' : 'grid md:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)] gap-8 items-start'}>
+      {!activeSellerStore && (
+        <aside className="md:sticky md:top-20">
+          <OmanMap products={products} selected={selectedGovernorate} onSelect={setSelectedGovernorate} />
+        </aside>
+      )}
+      <div className="space-y-8 min-w-0">
       {/* Results Count & Cart quick trigger */}
       <div className="flex items-center justify-between text-xs text-ink-3">
         <div>
@@ -556,9 +560,21 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
           >
             {t('إعادة تعيين الفلاتر', 'Reset Filters')}
           </button>
+          {selectedGovernorate !== 'الكل' && !products.some((p) => p.governorate === selectedGovernorate) && (
+            <button
+              type="button"
+              onClick={() => {
+                sessionStorage.setItem('montaji_store_name', '');
+                onNavigate('register.html');
+              }}
+              className="block mx-auto h-11 px-5 rounded-lg bg-gold text-on-gold hover:bg-gold-hover text-sm font-medium transition-colors cursor-pointer"
+            >
+              {t('كن أول متجر من هنا', 'Be the first store from here')}
+            </button>
+          )}
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 sm:gap-x-8 gap-y-12">
+        <div className={`grid grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-12 ${activeSellerStore ? 'md:grid-cols-3' : 'xl:grid-cols-3'}`}>
           {filteredProducts.map((product) => {
             const hasPurchased = orders.some((o) => o.items && o.items.some((it) => it.id === product.id));
             const canDelete = isAdmin || (user?.displayName && user.displayName === product.seller.name);
@@ -585,6 +601,9 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
           })}
         </div>
       )}
+
+      </div>
+      </div>
 
       {/* Product Details Modal */}
       {currentSelectedProduct && (() => {
