@@ -56,3 +56,21 @@ export const nearestFirst = (deliveries: Delivery[], wilayat: string) =>
       Number(b.pickupWilayat === wilayat) - Number(a.pickupWilayat === wilayat) ||
       a.createdAt.localeCompare(b.createdAt)
   );
+
+/** مبيعات البائع من طلب واحد: رسوم التوصيل للمندوب، والملغي وعرض السعر الذي لم يُقبل لا يُحسبان */
+export const orderSales = (order: Order) =>
+  ['ملغي', 'طلب عرض سعر', 'بانتظار موافقة العميل'].includes(order.status) ? 0 : omr(order.total - order.shippingFee);
+
+/** مبيعات آخر الأشهر حتى الشهر الحالي، والشهر بدون طلبات يظهر صفراً */
+export const monthlySales = (orders: Order[], now: Date, months = 6) =>
+  Array.from({ length: months }, (_, i) => {
+    const start = new Date(now.getFullYear(), now.getMonth() - months + 1 + i, 1);
+    const inMonth = orders.filter((order) => {
+      const date = new Date(order.createdAt);
+      return date.getFullYear() === start.getFullYear() && date.getMonth() === start.getMonth();
+    });
+    return {
+      month: start.toLocaleDateString('ar-OM', { month: 'long' }),
+      sales: omr(inMonth.reduce((sum, order) => sum + orderSales(order), 0)),
+    };
+  });

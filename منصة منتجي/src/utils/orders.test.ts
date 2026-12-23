@@ -1,6 +1,6 @@
 // npx tsx src/utils/orders.test.ts
 import assert from 'node:assert/strict';
-import { nearestFirst, priceMismatch, priceTotals, splitBySeller } from './orders';
+import { monthlySales, nearestFirst, orderSales, priceMismatch, priceTotals, splitBySeller } from './orders';
 
 const item = (id: string, sellerId: string, price: number, quantity = 1, kind?: string) =>
   ({ product: { id, sellerId, price, kind, seller: { name: sellerId } }, quantity }) as any;
@@ -23,4 +23,9 @@ assert.equal(priceMismatch(order({ fromQuote: true, total: 1 }), products), fals
 
 const d = (id: string, pickupWilayat: string, createdAt: string) => ({ id, pickupWilayat, createdAt }) as any;
 assert.deepEqual(nearestFirst([d('1', 'نزوى', '1'), d('2', 'بهلاء', '3'), d('3', 'بهلاء', '2')], 'بهلاء').map((x) => x.id), ['3', '2', '1']);
+const sale = (createdAt: Date, total: number, status = 'تم التسليم') => ({ createdAt: createdAt.toISOString(), total, shippingFee: 2, status }) as any;
+assert.equal(orderSales(sale(new Date(), 21.425)), 19.425);
+assert.equal(orderSales(sale(new Date(), 21.425, 'ملغي')), 0);
+const sales = [sale(new Date(2027, 0, 1), 12), sale(new Date(2027, 0, 20), 7), sale(new Date(2026, 11, 31), 5), sale(new Date(2026, 0, 15), 99)];
+assert.deepEqual(monthlySales(sales, new Date(2027, 0, 31), 3).map((m) => m.sales), [0, 3, 15]); // يعبر السنة، ولا يخلط يناير الماضي بالحالي
 console.log('ok');

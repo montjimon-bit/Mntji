@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import {
-  TrendingUp,
   ShoppingBag,
   Package,
   PlusCircle,
@@ -9,7 +8,6 @@ import {
   BarChart3,
   DollarSign,
   ArrowUpRight,
-  Zap,
   Target,
   UserCheck,
   Store,
@@ -29,17 +27,12 @@ import {
 } from 'lucide-react';
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
   BarChart,
   Bar,
-  LineChart,
-  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
 } from 'recharts';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -48,57 +41,11 @@ import { AdminApprovals } from '../components/AdminApprovals';
 import { SellerOrderActions } from '../components/SellerOrderActions';
 import { listenSellerDeliveries, type Delivery } from '../services/marketplace-service';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
+import { monthlySales, orderSales } from '../utils/orders';
 
 interface EntrepreneurDashboardViewProps {
   onNavigate: (view: string) => void;
 }
-
-const MONTHLY_PERFORMANCE_DATA = [
-  { month: 'يناير', revenue: 1650.0, cost: 980.0, profit: 670.0, orders: 48, profitMargin: 40.6 },
-  { month: 'فبراير', revenue: 2120.5, cost: 1220.0, profit: 900.5, orders: 62, profitMargin: 42.4 },
-  { month: 'مارس', revenue: 2890.0, cost: 1540.0, profit: 1350.0, orders: 84, profitMargin: 46.7 },
-  { month: 'أبريل', revenue: 3620.0, cost: 1850.0, profit: 1770.0, orders: 104, profitMargin: 48.8 },
-  { month: 'مايو', revenue: 3340.0, cost: 1780.0, profit: 1560.0, orders: 96, profitMargin: 46.7 },
-  { month: 'يونيو', revenue: 3980.5, cost: 2050.0, profit: 1930.5, orders: 118, profitMargin: 48.5 },
-  { month: 'يوليو', revenue: 4450.0, cost: 2240.0, profit: 2210.0, orders: 132, profitMargin: 49.6 },
-  { month: 'أغسطس', revenue: 5120.0, cost: 2510.0, profit: 2610.0, orders: 152, profitMargin: 50.9 },
-  { month: 'سبتمبر', revenue: 5890.0, cost: 2790.0, profit: 3100.0, orders: 174, profitMargin: 52.6 },
-  { month: 'أكتوبر', revenue: 6480.0, cost: 2980.0, profit: 3500.0, orders: 190, profitMargin: 54.0 },
-  { month: 'نوفمبر', revenue: 7150.0, cost: 3200.0, profit: 3950.0, orders: 210, profitMargin: 55.2 },
-  { month: 'ديسمبر', revenue: 8250.0, cost: 3550.0, profit: 4700.0, orders: 242, profitMargin: 56.9 },
-];
-
-const CustomSalesTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-[#0d232d]/95 backdrop-blur-md text-white p-3.5 rounded-2xl shadow-2xl border border-slate-700/80 text-xs font-sans space-y-2 min-w-[210px] text-right" dir="rtl">
-        <div className="flex items-center justify-between border-b border-slate-700/60 pb-1.5">
-          <span className="font-black text-[#dfba83] text-sm">{label}</span>
-          <span className="text-[10px] bg-[#c59b5f]/20 text-[#dfba83] px-2 py-0.5 rounded-full font-bold">
-            مؤشر الأداء المالي
-          </span>
-        </div>
-        {payload.map((entry: any, index: number) => {
-          const isOrders = entry.dataKey === 'orders';
-          return (
-            <div key={`item-${index}`} className="flex items-center justify-between text-xs pt-0.5">
-              <span className="text-slate-300 flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: entry.color }} />
-                {entry.name}:
-              </span>
-              <span className="font-bold font-mono text-white">
-                {isOrders
-                  ? `${entry.value} طلب`
-                  : `${Number(entry.value).toLocaleString('ar-OM', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${PLATFORM_CONFIG.currencyAr}`}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    );
-  }
-  return null;
-};
 
 export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps> = ({ onNavigate }) => {
   const { user, userProfile, isAdmin, isCustomer, signInWithGoogle, switchUserRole } = useAuth();
@@ -116,7 +63,6 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
   const [activeTab, setActiveTab] = useState<'analytics' | 'products' | 'orders' | 'fease' | 'add-product' | 'approvals'>(
     pendingConfirmationCount > 0 ? 'orders' : 'analytics'
   );
-  const [salesChartType, setSalesChartType] = useState<'area' | 'bar' | 'line'>('area');
   const [isUpgrading, setIsUpgrading] = useState(false);
 
   // نموذج إضافة منتج جديد
@@ -195,24 +141,9 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
   const isMasterAdmin = isAdmin;
 
   // الإحصائيات الفعلية من الطلبيات الحقيقية المسجلة
-  const actualRevenue = useMemo(
-    () =>
-      storeOrders
-        .filter((ord) => ord.status !== 'ملغي' && ord.status !== 'بانتظار موافقة العميل')
-        // رسوم التوصيل للمندوب، فلا تدخل في مبيعات البائع
-        .reduce((sum, ord) => sum + (Number(ord.total) || 0) - (Number(ord.shippingFee) || 0), 0),
-    [storeOrders]
-  );
-
-  const actualNetProfit = useMemo(
-    () => Number((actualRevenue * 0.45).toFixed(3)),
-    [actualRevenue]
-  );
-
+  const actualRevenue = useMemo(() => storeOrders.reduce((sum, order) => sum + orderSales(order), 0), [storeOrders]);
+  const salesByMonth = useMemo(() => monthlySales(storeOrders, new Date()), [storeOrders]);
   const actualOrdersCount = storeOrders.length;
-
-  const actualProfitMargin =
-    actualRevenue > 0 ? ((actualNetProfit / actualRevenue) * 100).toFixed(1) : '0.0';
 
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -443,7 +374,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
       </div>
 
       {/* صف بطاقات المؤشرات الفعلية */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-bold">إجمالي المبيعات الفعلية</span>
@@ -458,23 +389,6 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
           <div className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-600 font-bold">
             <ArrowUpRight className="w-3.5 h-3.5" />
             <span>محدث تلقائياً من الطلبيات</span>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-bold">صافي الأرباح التقديرية</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-[#c59b5f] flex items-center justify-center">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl sm:text-2xl font-black text-[#c59b5f] font-mono">
-            {actualNetProfit.toFixed(3)}{' '}
-            <span className="text-xs font-sans text-slate-500">{PLATFORM_CONFIG.currencyAr}</span>
-          </div>
-          <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[#1f5b70] font-bold">
-            <Zap className="w-3.5 h-3.5 text-[#c59b5f]" />
-            <span>هامش ربح {actualProfitMargin}%</span>
           </div>
         </div>
 
@@ -550,7 +464,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
           }`}
         >
           <BarChart3 className="w-4 h-4 text-[#dfba83]" />
-          <span>مؤشرات المبيعات والربحية</span>
+          <span>المبيعات</span>
         </button>
 
         <button
@@ -799,98 +713,33 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
       {activeTab === 'analytics' && (
         <div className="space-y-8 animate-in fade-in">
           <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/90 shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-base sm:text-lg font-black text-[#153e4d]">
-                    منحنى نمو المبيعات وصافي الأرباح (2025)
-                  </h3>
-                  <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
-                    تحديث حي
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  مقارنة تفاعلية بين إجمالي المبيعات، تكاليف المنتجات، والأرباح الصافية بالريال العماني.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl text-xs font-bold self-start">
-                <button
-                  type="button"
-                  onClick={() => setSalesChartType('area')}
-                  className={`px-3 py-1.5 rounded-xl transition cursor-pointer ${
-                    salesChartType === 'area' ? 'bg-white text-[#153e4d] shadow-2xs font-black' : 'text-slate-600'
-                  }`}
-                >
-                  مساحي (Area)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSalesChartType('bar')}
-                  className={`px-3 py-1.5 rounded-xl transition cursor-pointer ${
-                    salesChartType === 'bar' ? 'bg-white text-[#153e4d] shadow-2xs font-black' : 'text-slate-600'
-                  }`}
-                >
-                  أعمدة (Bar)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSalesChartType('line')}
-                  className={`px-3 py-1.5 rounded-xl transition cursor-pointer ${
-                    salesChartType === 'line' ? 'bg-white text-[#153e4d] shadow-2xs font-black' : 'text-slate-600'
-                  }`}
-                >
-                  خطي (Line)
-                </button>
-              </div>
+            <div className="border-b border-slate-100 pb-4">
+              <h3 className="text-base sm:text-lg font-black text-[#153e4d]">المبيعات في آخر 6 أشهر</h3>
+              <p className="text-xs text-slate-500 mt-1">
+                من الطلبات المسجلة في متجرك، مع الضريبة وبدون رسوم التوصيل.
+              </p>
             </div>
 
-            <div className="h-[360px] w-full" dir="ltr">
-              <ResponsiveContainer width="100%" height="100%">
-                {salesChartType === 'area' ? (
-                  <AreaChart data={MONTHLY_PERFORMANCE_DATA} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#1f5b70" stopOpacity={0.8} />
-                        <stop offset="95%" stopColor="#1f5b70" stopOpacity={0.05} />
-                      </linearGradient>
-                      <linearGradient id="colorProfit" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#c59b5f" stopOpacity={0.9} />
-                        <stop offset="95%" stopColor="#c59b5f" stopOpacity={0.1} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="month" stroke="#64748b" fontSize={11} tickLine={false} />
-                    <YAxis stroke="#64748b" fontSize={11} tickLine={false} unit={` ${PLATFORM_CONFIG.currencyAr}`} />
-                    <Tooltip content={<CustomSalesTooltip />} />
-                    <Legend verticalAlign="top" height={36} />
-                    <Area type="monotone" dataKey="revenue" name="إجمالي المبيعات" stroke="#1f5b70" strokeWidth={2.5} fillOpacity={1} fill="url(#colorRevenue)" />
-                    <Area type="monotone" dataKey="profit" name="صافي الأرباح" stroke="#c59b5f" strokeWidth={2.5} fillOpacity={1} fill="url(#colorProfit)" />
-                  </AreaChart>
-                ) : salesChartType === 'bar' ? (
-                  <BarChart data={MONTHLY_PERFORMANCE_DATA} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="month" stroke="#64748b" fontSize={11} tickLine={false} />
-                    <YAxis stroke="#64748b" fontSize={11} tickLine={false} unit={` ${PLATFORM_CONFIG.currencyAr}`} />
-                    <Tooltip content={<CustomSalesTooltip />} />
-                    <Legend verticalAlign="top" height={36} />
-                    <Bar dataKey="revenue" name="إجمالي المبيعات" fill="#153e4d" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="profit" name="صافي الأرباح" fill="#c59b5f" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="cost" name="التكاليف" fill="#94a3b8" radius={[6, 6, 0, 0]} />
+            {salesByMonth.every((m) => m.sales === 0) ? (
+              <p className="py-16 text-center text-sm text-slate-500">ما في مبيعات بعد. أول طلب يوصلك يظهر هنا.</p>
+            ) : (
+              <div className="h-[320px] w-full" dir="ltr">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={salesByMonth} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#94a3b8" strokeOpacity={0.3} />
+                    <XAxis dataKey="month" stroke="#64748b" fontSize={12} tickLine={false} />
+                    <YAxis stroke="#64748b" fontSize={12} tickLine={false} width={70} />
+                    <Tooltip
+                      cursor={{ fillOpacity: 0.15 }}
+                      contentStyle={{ background: '#0d232d', border: 0, borderRadius: 12, color: '#fff', direction: 'rtl' }}
+                      itemStyle={{ color: '#dfba83' }}
+                      formatter={(value) => [`${Number(value).toFixed(3)} ${PLATFORM_CONFIG.currencyAr}`, 'المبيعات']}
+                    />
+                    <Bar dataKey="sales" fill="#c59b5f" radius={[6, 6, 0, 0]} maxBarSize={64} />
                   </BarChart>
-                ) : (
-                  <LineChart data={MONTHLY_PERFORMANCE_DATA} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="month" stroke="#64748b" fontSize={11} tickLine={false} />
-                    <YAxis stroke="#64748b" fontSize={11} tickLine={false} unit={` ${PLATFORM_CONFIG.currencyAr}`} />
-                    <Tooltip content={<CustomSalesTooltip />} />
-                    <Legend verticalAlign="top" height={36} />
-                    <Line type="monotone" dataKey="revenue" name="إجمالي المبيعات" stroke="#1f5b70" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 7 }} />
-                    <Line type="monotone" dataKey="profit" name="صافي الأرباح" stroke="#c59b5f" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 7 }} />
-                  </LineChart>
-                )}
-              </ResponsiveContainer>
-            </div>
+                </ResponsiveContainer>
+              </div>
+            )}
           </div>
         </div>
       )}

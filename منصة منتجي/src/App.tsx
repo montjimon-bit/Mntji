@@ -19,6 +19,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobilePlatformHub } from './components/MobilePlatformHub';
 import { PlatformBreadcrumbs } from './components/PlatformBreadcrumbs';
 
+import { PLATFORM_CONFIG } from './config/platformConfig';
 import { HomeView } from './views/HomeView';
 import { MarketplaceView } from './views/MarketplaceView';
 import { WishlistView } from './views/WishlistView';
@@ -151,15 +152,15 @@ function MainAppContent() {
     // الأسئلة المحددة أولاً، لأن كلمة "منتج" ترد في أغلب الأسئلة
     if (q.includes('تسعير') || q.includes('سعر') || q.includes('ربح') || q.includes('جدوى') || q.includes('price') || q.includes('pricing') || q.includes('feasibility')) {
       return t(
-        'قاعدة عوني الذهبية للتسعير بالريال العُماني: احسب تكلفة المواد الخام + التغليف + 5% هالك، افصل رسوم التوصيل حسب المحافظة (من 1.500 إلى 3.500 ر.ع)، وأضف هامش ربح صافي بين 35% و 45% مع رقم عشري نظيف مثل 14.500 ر.ع.',
-        'Awni OMR pricing formula: sum raw materials + packaging + 5% wastage, keep governorate delivery separate (1.500 to 3.500 OMR), and add a 35%–45% sustainable margin.'
+        `قاعدة عوني الذهبية للتسعير بالريال العُماني: احسب تكلفة المواد الخام + التغليف + 5% هالك، لا تدخل رسوم التوصيل في سعرك لأن العميل يدفعها منفصلة (${PLATFORM_CONFIG.standardShippingFee.toFixed(3)} ر.ع)، وأضف هامش ربح صافي بين 35% و 45% مع رقم عشري نظيف مثل 14.500 ر.ع.`,
+        `Awni OMR pricing formula: sum raw materials + packaging + 5% wastage, leave delivery out of your price since the customer pays it separately (${PLATFORM_CONFIG.standardShippingFee.toFixed(3)} OMR), and add a 35%–45% sustainable margin.`
       );
     }
 
     if (q.includes('ريادة') || q.includes('بطاق') || q.includes('ضريب') || q.includes('riyada')) {
       return t(
-        'بطاقة ريادة من هيئة تنمية المؤسسات الصغيرة والمتوسطة تعطيك: 1) أولوية 10% في المناقصات والمشتريات الحكومية. 2) تمويل ميسر من بنك التنمية العُماني بدون فوائد. 3) شارة "موثق · ريادة" على متجرك في مُنتَجي لزيادة ثقة المشترين.',
-        'The Riyada Card grants: 1) 10% priority allocation in government tenders. 2) Interest-free concessional loans from Oman Development Bank. 3) The Riyada Verified badge on your Montaji store.'
+        'بطاقة ريادة من هيئة تنمية المؤسسات الصغيرة والمتوسطة تعطيك: 1) أولوية 10% في المناقصات والمشتريات الحكومية. 2) تمويل ميسر من بنك التنمية العُماني بدون فوائد.',
+        'The Riyada Card grants: 1) 10% priority allocation in government tenders. 2) Interest-free concessional loans from Oman Development Bank.'
       );
     }
 
@@ -172,8 +173,8 @@ function MainAppContent() {
 
     if (q.includes('هدي') || q.includes('لبان') || q.includes('عسل') || q.includes('سوق') || q.includes('منتج') || q.includes('gift') || q.includes('market')) {
       return t(
-        'أبشر طال عمرك في سوق مُنتَجي بتحصل أفخم الهدايا العُمانية: اللبان الحوجري الظفاري الأخضر، عسل السدر الجبلي المفحوص، والحلوى العُمانية الأصيلة. تقدر تضغط على اسم أي تاجر تحت المنتج وتشوف كل منتجاته.',
-        'In Montaji Marketplace you will find luxury Omani gifts: Royal Green Hojari Frankincense, lab-tested Jabal Akhdar Sidr honey, and Omani Halwa. Click any seller name under a product to view their full store.'
+        'أبشر طال عمرك في سوق مُنتَجي بتحصل أفخم الهدايا العُمانية: اللبان الحوجري الظفاري الأخضر، عسل السدر الجبلي، والحلوى العُمانية الأصيلة. تقدر تضغط على اسم أي تاجر تحت المنتج وتشوف كل منتجاته.',
+        'In Montaji Marketplace you will find luxury Omani gifts: Royal Green Hojari Frankincense, Jabal Akhdar Sidr honey, and Omani Halwa. Click any seller name under a product to view their full store.'
       );
     }
 
