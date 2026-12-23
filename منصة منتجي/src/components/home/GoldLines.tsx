@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react';
 type Frame = (ctx: CanvasRenderingContext2D, width: number, height: number) => boolean;
 
 // يضبط اللوحة على مقاسها ولون المظهر، ويرسم فقط ما دامت الحركة مستمرة
-const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, still: boolean) => { frame: Frame; stop: () => void }) => {
+export const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, still: boolean) => { frame: Frame; stop: () => void }) => {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

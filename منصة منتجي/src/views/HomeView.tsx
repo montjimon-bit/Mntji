@@ -5,7 +5,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { HeroStage } from '../components/home/HeroStage';
 import { Threads } from '../components/home/GoldLines';
 import { GiftBox } from '../components/home/GiftBox';
-import { About, Stories } from '../components/home/StoriesAndAbout';
+import { About } from '../components/home/About';
+import { Stories } from '../components/home/Stories';
 import { StorePreview } from '../components/home/StorePreview';
 
 interface HomeViewProps {
