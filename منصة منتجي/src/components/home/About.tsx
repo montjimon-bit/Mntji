@@ -1,99 +1,124 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { Loom, type Motif } from './Loom';
 
-const HOLD_MS = 1700;
+const HEADER = 64; // ارتفاع شريط الموقع الثابت
 
 export const About: React.FC<{ onRegister: () => void }> = ({ onRegister }) => {
-  const { t } = useLanguage();
-  const [active, setActive] = useState(0);
-  const [running, setRunning] = useState(false);
-  const auto = useRef(true); // يكمل الكلمات وحده مرة واحدة، ويتوقف أول ما يلمسه الزائر
-  const timer = useRef(0);
-  const sectionRef = useRef<HTMLElement>(null);
+  const { t, lang, isRtl } = useLanguage();
+  const [step, setStep] = useState(0);
+  // still: بدون مشهد متحرك، إما لأن الزائر طلب تقليل الحركة أو جهازه ما يدعم 3D
+  const [still, setStill] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const track = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const tag = useRef<HTMLDivElement>(null);
 
-  // كل كلمة: ما قبلها في النص، ثم الكلمة، ثم ما يُنسج على النول
-  const words: { lead: string; word: string; woven: string; motif: Motif }[] = [
-    { lead: t('منتجي منصة رقمية مبتكرة تمكّن ', 'Montaji is a digital platform that helps '), word: t('الأسر المنتجة', 'productive families'), woven: t('الأسر المنتجة', 'families'), motif: 'people' },
-    { lead: t(' وأصحاب ', ', '), word: t('المشاريع المنزلية', 'home businesses'), woven: t('المشاريع المنزلية', 'home business'), motif: 'house' },
-    { lead: t(' ', ' and '), word: t('ورواد الأعمال', 'entrepreneurs'), woven: t('رواد الأعمال', 'entrepreneurs'), motif: 'palm' },
-    { lead: t(' من بيع منتجاتهم ', ' sell their products '), word: t('بسهولة وسرعة وأمان', 'easily, quickly and safely'), woven: t('سهولة وسرعة وأمان', 'easy, fast, safe'), motif: 'arrow' },
-    { lead: t(' باستخدام أدوات ذكية وتقنيات ', ' with smart tools and '), word: t('الذكاء الاصطناعي', 'artificial intelligence'), woven: t('الذكاء الاصطناعي', 'smart tools'), motif: 'net' },
-    { lead: t('. نساعدهم في إدارة منتجاتهم ومتابعة ', '. We help them manage products, follow '), word: t('المبيعات', 'sales'), woven: t('المبيعات', 'sales'), motif: 'bars' },
-    { lead: t(' وتحليل الأداء، لتحويل كل مشروع منزلي أو ناشئ إلى ', ' and analyse performance, turning every home or early-stage business into a '), word: t('قصة نجاح', 'success story'), woven: t('قصة نجاح', 'success story'), motif: 'star' },
+  const lines = [
+    t('تمكّن الأسر المنتجة وأصحاب المشاريع المنزلية ورواد الأعمال', 'Helping productive families, home businesses and entrepreneurs'),
+    t('من بيع منتجاتهم بسهولة وسرعة وأمان', 'sell their products easily, quickly and safely'),
+    t('باستخدام أدوات ذكية وتقنيات الذكاء الاصطناعي', 'with smart tools and artificial intelligence'),
+    t('نساعدهم في إدارة منتجاتهم ومتابعة المبيعات وتحليل الأداء', 'We help them manage products, follow sales and analyse performance'),
+    t('لتحويل كل مشروع منزلي أو ناشئ إلى قصة نجاح حقيقية يثق بها العملاء', 'turning every home or early-stage business into a success story customers trust'),
   ];
-  const last = words.length - 1;
+  const full = t(
+    'منتجي منصة رقمية مبتكرة تمكّن الأسر المنتجة وأصحاب المشاريع المنزلية ورواد الأعمال من بيع منتجاتهم بسهولة وسرعة وأمان باستخدام أدوات ذكية وتقنيات الذكاء الاصطناعي. نساعدهم في إدارة منتجاتهم ومتابعة المبيعات وتحليل الأداء، لتحويل كل مشروع منزلي أو ناشئ إلى قصة نجاح حقيقية يثق بها العملاء.',
+    'Montaji is a digital platform that helps productive families, home businesses and entrepreneurs sell their products easily, quickly and safely with smart tools and artificial intelligence. We help them manage products, follow sales and analyse performance, turning every home or early-stage business into a success story that customers trust.',
+  );
 
   useEffect(() => {
-    const watcher = new IntersectionObserver(([entry]) => entry.isIntersecting && setRunning(true), { threshold: 0.35 });
-    watcher.observe(sectionRef.current!);
+    let gone = false;
+    let unmount = () => {};
+    // المشهد ثقيل، فلا نحمّله إلا لما يقرب الزائر من القسم
+    const near = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        try {
+          const { mountMandoos } = await import('./mandoos');
+          if (gone) return;
+          unmount = mountMandoos({
+            track: track.current!,
+            stage: stage.current!,
+            tag: tag.current!,
+            rtl: isRtl,
+            still,
+            top: HEADER,
+            onStep: setStep,
+            copy: {
+              pottery: t('فخار', 'Pottery'),
+              halwa: t('حلوى عُمانية', 'Omani halwa'),
+              incense: t('بخور', 'Incense'),
+              kumma: t('كمّة', 'Kumma'),
+              dallah: t('دلّة قهوة', 'Coffee dallah'),
+              frankincense: t('لبان', 'Frankincense'),
+              screen: [t('فخار', 'Pottery'), t('حلوى', 'Halwa'), t('بخور', 'Incense'), t('كمّة', 'Kumma')],
+              store: t('متجرك', 'Your store'),
+              sales: t('المبيعات', 'Sales'),
+            },
+          });
+        } catch {
+          if (!gone) setStill(true);
+        }
+      },
+      { rootMargin: '100% 0px' },
+    );
+    near.observe(track.current!);
     return () => {
-      watcher.disconnect();
-      clearTimeout(timer.current);
+      gone = true;
+      near.disconnect();
+      unmount();
     };
-  }, []);
+  }, [lang, still]);
 
-  const takeOver = () => {
-    auto.current = false;
-    clearTimeout(timer.current);
-  };
-  const onDone = () => {
-    if (!auto.current || active === last || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setActive((i) => Math.min(last, i + 1)), HOLD_MS);
-  };
+  const register = (
+    <button
+      type="button"
+      onClick={onRegister}
+      className="pointer-events-auto h-13 px-7 rounded bg-[#f4efe6] text-[#0b2029] hover:bg-[#dfba83] text-base font-semibold transition-colors cursor-pointer"
+    >
+      {t('ابدأ مشروعك معنا', 'Start your business with us')}
+    </button>
+  );
 
   return (
-    <section id="about" ref={sectionRef} className="scroll-mt-16 overflow-hidden py-12 sm:py-14">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-5">
-        <h2 className="text-3xl sm:text-4xl text-ink">{t('من نحن', 'About us')}</h2>
-        <p className="text-sm text-ink-2">{t('اسحب على النول وانسج حكايتنا', 'Drag across the loom to weave our story')}</p>
-      </div>
-
-      <Loom
-        word={words[active].woven}
-        motif={words[active].motif}
-        running={running}
-        onProgress={(progress) => sectionRef.current?.style.setProperty('--woven', String(progress))}
-        onDone={onDone}
-        onNext={() => setActive((active + 1) % words.length)}
-        onTouch={takeOver}
-      />
-
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-7">
-        <p className="font-display text-2xl sm:text-3xl !leading-[2]">
-          {words.map((item, i) => {
-            const tone = `transition-colors duration-700 ${i <= active ? 'text-ink' : 'text-ink-3'}`;
-            return (
-              <React.Fragment key={item.motif}>
-                <span className={tone}>{item.lead}</span>
-                <button
-                  type="button"
-                  aria-pressed={i === active}
-                  onClick={() => {
-                    takeOver();
-                    setActive(i);
-                  }}
-                  className={`loom-word cursor-pointer hover:text-gold transition-colors duration-300 ${
-                    i === active ? 'text-gold' : tone
-                  }`}
-                >
-                  {item.word}
-                </button>
-              </React.Fragment>
-            );
-          })}
-          <span className={`transition-colors duration-700 ${active === last ? 'text-ink' : 'text-ink-3'}`}>
-            {t(' حقيقية يثق بها العملاء.', ' that customers trust.')}
-          </span>
-        </p>
-        <button
-          type="button"
-          onClick={onRegister}
-          className="h-12 px-6 rounded-lg bg-gold text-on-gold hover:bg-gold-hover text-sm font-medium transition-colors cursor-pointer"
-        >
-          {t('ابدأ مشروعك معنا', 'Start your business with us')}
-        </button>
+    <section
+      id="about"
+      ref={track}
+      aria-label={t('من نحن', 'About us')}
+      className={`relative scroll-mt-16 ${still ? '' : 'h-[560vh]'}`}
+    >
+      {!still && <p className="sr-only">{full}</p>}
+      <div
+        ref={stage}
+        className={`mandoos-stage overflow-hidden text-[#f4efe6] h-[calc(100svh-4rem)] min-h-[420px] ${still ? 'relative' : 'sticky top-16'}`}
+      >
+        <div className="mandoos-say">
+          {still ? (
+            <div data-on="true">
+              <h2 className="!text-4xl">{t('من نحن', 'About us')}</h2>
+              <p className="mandoos-full">{full}</p>
+              {register}
+            </div>
+          ) : (
+            <>
+              <div data-on={step === 0}>
+                <h2>{t('من نحن', 'About us')}</h2>
+                <p aria-hidden="true">{t('منتجي منصة رقمية مبتكرة', 'Montaji is a digital platform')}</p>
+                <span className="text-base text-[#a9c0c6]">{t('انزل وافتح المندوس', 'Scroll to open the mandoos chest')}</span>
+              </div>
+              {lines.map((line, i) => (
+                <div key={i} data-on={step === i + 1}>
+                  <p aria-hidden="true">{line}</p>
+                  {i === lines.length - 1 && register}
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+        <div
+          ref={tag}
+          aria-hidden="true"
+          className="absolute left-0 top-0 pointer-events-none whitespace-nowrap font-medium border-b-2 border-[#dfba83] pb-0.5 opacity-0 transition-opacity"
+        />
       </div>
     </section>
   );

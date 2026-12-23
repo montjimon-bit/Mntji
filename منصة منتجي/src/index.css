@@ -187,16 +187,90 @@ html.dark .hero-photo img {
   fill: var(--m-gold);
 }
 
-/* كلمات من نحن: خط تحتها يُنسج مع النول */
-.loom-word {
-  display: inline;
-  background: linear-gradient(var(--m-gold), var(--m-gold)) right 100% / 0 2px no-repeat, linear-gradient(var(--m-line), var(--m-line)) 0 100% / 100% 1px no-repeat;
+/* من نحن: مشهد المندوس، ليلي في الوضعين */
+.mandoos-stage {
+  background: radial-gradient(90% 80% at 36% 56%, #15404f 0, #0c2733 42%, #07171e 100%);
+  touch-action: pan-y;
 }
-[dir='ltr'] .loom-word {
-  background-position: left 100%, 0 100%;
+[dir='ltr'] .mandoos-stage {
+  background: radial-gradient(90% 80% at 64% 56%, #15404f 0, #0c2733 42%, #07171e 100%);
 }
-.loom-word[aria-pressed='true'] {
-  background-size: calc(var(--woven, 0) * 100%) 2px, 100% 1px;
+.mandoos-stage[data-tall='true'] {
+  background: radial-gradient(130% 55% at 50% 66%, #15404f 0, #0c2733 45%, #07171e 100%);
+}
+.mandoos-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: mandoos-in 0.9s both;
+}
+@keyframes mandoos-in {
+  from {
+    opacity: 0;
+  }
+}
+.mandoos-say {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: max(5vw, 20px);
+  width: min(41vw, 720px);
+  pointer-events: none;
+}
+.mandoos-say > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 22px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(26px);
+  transition: opacity 0.35s, transform 0.6s, visibility 0s 0.35s;
+}
+.mandoos-say > div[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.6s 0.15s, transform 0.8s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+}
+.mandoos-say h2,
+.mandoos-say p {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-wrap: balance;
+}
+.mandoos-say h2 {
+  font-size: clamp(52px, 9vw, 140px);
+  line-height: 1.15;
+}
+.mandoos-say p {
+  font-size: clamp(28px, 4.1vw, 64px);
+  line-height: 1.38;
+}
+.mandoos-say h2 + p {
+  font-size: clamp(20px, 2.3vw, 34px);
+  font-weight: 400;
+}
+[dir='ltr'] .mandoos-say p {
+  line-height: 1.2;
+}
+.mandoos-stage[data-tall='true'] .mandoos-say {
+  inset: 4% 20px auto;
+  width: auto;
+  height: 32%;
+}
+.mandoos-stage[data-tall='true'] .mandoos-say > div {
+  gap: 12px;
+}
+.mandoos-stage[data-tall='true'] .mandoos-say p {
+  font-size: clamp(27px, 5.6vw, 46px);
+}
+.mandoos-stage .mandoos-say p.mandoos-full {
+  font-size: clamp(18px, 2vw, 28px);
+  line-height: 1.6;
 }
 
 .gift-lid {
