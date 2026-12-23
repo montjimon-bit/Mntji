@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ShieldCheck,
   User,
@@ -49,11 +49,14 @@ export const RegisterEntrepreneurView: React.FC<RegisterEntrepreneurViewProps> =
 
   const [authMode, setAuthMode] = useState<'register' | 'login' | 'forgot'>(initialMode);
   // نوع الحساب: عميل (زبون) أو تاجر (بائع)
-  const [accountRole, setAccountRole] = useState<'customer' | 'seller'>('customer');
+  const [accountRole, setAccountRole] = useState<'customer' | 'seller'>(() =>
+    sessionStorage.getItem('montaji_store_name') === null ? 'customer' : 'seller'
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [storeName, setStoreName] = useState('');
+  const [storeName, setStoreName] = useState(() => sessionStorage.getItem('montaji_store_name') || '');
+  useEffect(() => sessionStorage.removeItem('montaji_store_name'), []);
   const [phone, setPhone] = useState('');
   const [crNumber, setCrNumber] = useState('');
   const [phoneError, setPhoneError] = useState<string | null>(null);

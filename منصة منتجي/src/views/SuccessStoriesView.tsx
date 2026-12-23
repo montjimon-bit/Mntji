@@ -12,6 +12,7 @@ import { ProjectRatingBadge } from '../components/ProjectRatingBadge';
 import { ProjectRatingModal } from '../components/ProjectRatingModal';
 import { ProjectRatingsService } from '../services/project-ratings-service';
 import { ProjectRatingStats } from '../data/mockProjectRatings';
+import { PLATFORM_CONFIG } from '../config/platformConfig';
 import { PageHeader } from '../components/PageHeader';
 
 interface SuccessStoriesViewProps {
@@ -132,7 +133,7 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
           <Share2 className="w-4 h-4" />
           <span>شارك قصة نجاح مشروعك</span>
         </button>
-        <button
+        {PLATFORM_CONFIG.showRatings && (<button
           onClick={() => setActiveFilter(activeFilter === 'top_rated' ? 'all' : 'top_rated')}
           className={`px-4 py-2.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer border ${
             activeFilter === 'top_rated'
@@ -142,7 +143,7 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
         >
           <Star className="w-4 h-4 fill-gold text-gold" />
           <span>الأعلى تقييماً</span>
-        </button>
+        </button>)}
       </PageHeader>
 
       {/* Filter and Category Pills */}
@@ -151,7 +152,7 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
           <span className="text-ink-3 me-1">تصفح المشاريع:</span>
           {[
             { id: 'all', label: 'كل المشاريع' },
-            { id: 'top_rated', label: 'الأعلى تقييماً' },
+            ...(PLATFORM_CONFIG.showRatings ? [{ id: 'top_rated', label: 'الأعلى تقييماً' }] : []),
             { id: 'التقنية والابتكار', label: 'التقنية والابتكار' },
             { id: 'الصناعات التحويلية', label: 'الصناعات التحويلية والطبية' },
             { id: 'الحرف', label: 'الحرف والتراث' },
@@ -231,7 +232,7 @@ export const SuccessStoriesView: React.FC<SuccessStoriesViewProps> = ({
                     <li key={achievement} className="py-3">{achievement}</li>
                   ))}
                 </ul>
-                {ratingsMap[story.id] && (
+                {PLATFORM_CONFIG.showRatings && ratingsMap[story.id] && (
                   <ProjectRatingBadge stats={ratingsMap[story.id]} onOpenRateModal={() => setEvaluatingProject(story)} />
                 )}
               </div>

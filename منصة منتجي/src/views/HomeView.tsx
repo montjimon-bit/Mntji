@@ -1,8 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { TRAINING_COURSES_DATA, type Product } from '../data/mockData';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ProductCard } from '../components/ProductCard';
+import { HeroStage } from '../components/home/HeroStage';
+import { OmanMap } from '../components/home/OmanMap';
+import { GiftBox } from '../components/home/GiftBox';
+import { StorePreview } from '../components/home/StorePreview';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
 
 interface HomeViewProps {
@@ -13,7 +17,7 @@ interface HomeViewProps {
 const HERO_PRODUCT_ID = 'prod-1';
 const FEATURED_PRODUCT_ID = 'prod-4';
 
-const sectionTitle = 'text-2xl sm:text-3xl text-ink';
+const sectionTitle = 'text-3xl sm:text-4xl text-ink';
 const textLink =
   'text-sm text-ink-2 underline decoration-line underline-offset-8 hover:text-gold transition-colors cursor-pointer';
 
@@ -27,13 +31,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
   const featured = products.find((p) => p.id === FEATURED_PRODUCT_ID) || products[1];
   const others = products.filter((p) => p !== hero && p !== featured).slice(0, 4);
 
-  // كل محافظة وما يصل منها فعلاً في السوق
-  const origins = useMemo(() => {
-    const map = new Map<string, Product[]>();
-    products.forEach((p) => map.set(p.governorate, [...(map.get(p.governorate) || []), p]));
-    return [...map.entries()];
-  }, [products]);
-
   const openProduct = (product: Product) => {
     window.history.replaceState({}, '', `${window.location.pathname}?product=${encodeURIComponent(product.id)}`);
     onNavigate('marketplace.html');
@@ -42,6 +39,12 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
   const openGovernorate = (governorate: string) => {
     sessionStorage.setItem('montaji_governorate', governorate);
     onNavigate('marketplace.html');
+  };
+
+  // صفحة التسجيل تقرأ الاسم وتفتح على حساب التاجر
+  const openRegister = (storeName: string) => {
+    sessionStorage.setItem('montaji_store_name', storeName);
+    onNavigate('register.html');
   };
 
   const add = (product: Product) => {
@@ -58,46 +61,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
         </div>
       )}
 
-      {/* الواجهة */}
-      <section className="relative overflow-hidden">
-        {hero && (
-          <div className="hero-photo relative md:absolute md:inset-y-0 md:end-0 md:w-[58%] h-72 md:h-auto">
-            <img src={hero.image} alt={hero.title} className="w-full h-full object-cover object-[50%_70%]" />
-          </div>
-        )}
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:min-h-[34rem] flex flex-col justify-center pb-14 md:py-16">
-          <div className="md:max-w-[46%] space-y-6">
-            <h1 className="text-4xl lg:text-6xl text-ink">
-              {t('لبان من ظفار، وفخار من بهلاء', 'Frankincense from Dhofar, pottery from Bahla')}
-            </h1>
-            <p className="text-base lg:text-lg text-ink-2 leading-relaxed">
-              {t(
-                'اشترِ من أصحاب المشاريع العُمانية مباشرة، والتوصيل لكل المحافظات',
-                'Buy directly from Omani small businesses, delivered to every governorate'
-              )}
-            </p>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-              <button
-                type="button"
-                onClick={() => onNavigate('marketplace.html')}
-                className="h-12 px-6 rounded-lg bg-gold text-on-gold hover:bg-gold-hover text-sm font-medium transition-colors cursor-pointer"
-              >
-                {t('تصفّح السوق', 'Browse the market')}
-              </button>
-              {hero && (
-                <button type="button" onClick={() => openProduct(hero)} className={textLink}>
-                  {t('لبان حوجري', 'Hojari frankincense')}{' '}
-                  <span className="tabular-nums text-gold">
-                    {hero.price.toFixed(3)} {currency}
-                  </span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      <HeroStage products={products} onOpen={openProduct} onBrowse={() => onNavigate('marketplace.html')} />
 
-      <div className="weave" aria-hidden="true" />
+      <div className="weave weave-draw" aria-hidden="true" />
 
       {/* المنتجات */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
@@ -140,38 +106,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* المحافظات */}
-      <section className="bg-surface border-y border-line">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid lg:grid-cols-[1fr_2fr] gap-8">
-          <div className="space-y-3">
-            <h2 className={sectionTitle}>{t('من كل محافظة شيء', 'Something from each governorate')}</h2>
-            <p className="text-sm text-ink-2">
-              {t('اختر المحافظة وشوف منتجاتها', 'Pick a governorate to see what it makes')}
-            </p>
-          </div>
-          <ul className="divide-y divide-line border-y border-line">
-            {origins.map(([governorate, items]) => (
-              <li key={governorate}>
-                <button
-                  type="button"
-                  onClick={() => openGovernorate(governorate)}
-                  className="group w-full py-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-start cursor-pointer"
-                >
-                  <span className="font-display text-xl sm:text-2xl text-ink group-hover:text-gold transition-colors">{governorate}</span>
-                  <span className="flex flex-wrap gap-x-4 text-sm text-ink-3">
-                    {items.map((p) => (
-                      <span key={p.id}>{p.subCategory || p.category}</span>
-                    ))}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <div className="weave weave-draw" aria-hidden="true" />
+      <OmanMap
+        products={products}
+        onOpen={openProduct}
+        onOpenGovernorate={openGovernorate}
+        onRegister={() => openRegister('')}
+      />
 
-      {/* الدورات وفتح المتجر */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid lg:grid-cols-[2fr_1fr] gap-12">
+      <GiftBox onOpenCart={() => onNavigate('cart.html')} />
+
+      {/* الدورات */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
         <div>
           <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6">
             <h2 className={sectionTitle}>{t('دورات لأصحاب المشاريع', 'Courses for business owners')}</h2>
@@ -194,23 +140,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             ))}
           </ul>
         </div>
-        <div className="lg:border-s lg:border-line lg:ps-10 space-y-4 self-center">
-          <h2 className={sectionTitle}>{t('عندك منتج عُماني؟', 'Do you make something in Oman?')}</h2>
-          <p className="text-sm text-ink-2 leading-relaxed">
-            {t(
-              'افتح متجرك في منتجي، أضف منتجاتك وتابع طلباتك من مكان واحد',
-              'Open a store on Montaji, list your products and follow your orders in one place'
-            )}
-          </p>
-          <button
-            type="button"
-            onClick={() => onNavigate('register.html')}
-            className="h-11 px-5 rounded-lg border border-line text-sm font-medium text-ink hover:border-gold hover:text-gold transition-colors cursor-pointer"
-          >
-            {t('افتح متجرك', 'Open your store')}
-          </button>
-        </div>
       </section>
+
+      <div className="weave weave-draw" aria-hidden="true" />
+      <StorePreview onRegister={openRegister} />
     </div>
   );
 };

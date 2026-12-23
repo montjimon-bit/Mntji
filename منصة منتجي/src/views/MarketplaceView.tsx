@@ -384,7 +384,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-2xl sm:text-3xl font-semibold">{activeSellerStats.name}</h1>
-                  {activeSellerStats.isRiyada && (
+                  {PLATFORM_CONFIG.showRatings && activeSellerStats.isRiyada && (
                     <span className="inline-flex items-center gap-1 bg-raised border border-line px-2.5 py-0.5 rounded-md text-xs font-medium text-gold">
                       <ShieldCheck className="w-3.5 h-3.5" />
                       {t('بطاقة ريادة', 'Riyada card')}
@@ -396,10 +396,10 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                     <MapPin className="w-3.5 h-3.5 text-gold" />
                     {activeSellerStats.governorate}
                   </span>
-                  <span className="flex items-center gap-1 text-gold font-medium">
+                  {PLATFORM_CONFIG.showRatings && (<span className="flex items-center gap-1 text-gold font-medium">
                     <Star className="w-3.5 h-3.5 fill-gold" />
                     {activeSellerStats.rating}
-                  </span>
+                  </span>)}
                   <span>
                     {t(`(${activeSellerStats.count} منتجات معروضة)`, `(${activeSellerStats.count} products)`)}
                   </span>
@@ -476,7 +476,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
               <option value="featured">{t('الترتيب: المميز', 'Sort: Featured')}</option>
               <option value="price-asc">{t('السعر: تصاعدي', 'Price: Low to High')}</option>
               <option value="price-desc">{t('السعر: تنازلي', 'Price: High to Low')}</option>
-              <option value="rating">{t('الأعلى تقييماً', 'Highest Rated')}</option>
+              {PLATFORM_CONFIG.showRatings && (<option value="rating">{t('الأعلى تقييماً', 'Highest Rated')}</option>)}
             </select>
           </div>
         </div>
@@ -501,7 +501,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
             ))}
           </div>
 
-          <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-ink-2 select-none">
+          {PLATFORM_CONFIG.showRatings && (<label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-ink-2 select-none">
             <input
               type="checkbox"
               checked={onlyRiyada}
@@ -512,7 +512,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
               <ShieldCheck className="w-4 h-4 text-gold" />
               {t('حاملو بطاقة ريادة فقط', 'Riyada Card Holders Only')}
             </span>
-          </label>
+          </label>)}
         </div>
       </div>
 
@@ -670,10 +670,10 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                         )}
                       </span>
                     </div>
-                    <span className="text-xs font-medium text-gold flex items-center gap-1">
+                    {PLATFORM_CONFIG.showRatings && (<span className="text-xs font-medium text-gold flex items-center gap-1">
                       <Star className="w-3.5 h-3.5 fill-gold text-gold" />
                       {getProductRating(currentSelectedProduct, ratingsMap).avg}
-                    </span>
+                    </span>)}
                   </button>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -741,14 +741,14 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onNavigate }) 
                 </div>
               </div>
 
-              <ProductReviewsSection
+              {PLATFORM_CONFIG.showRatings && (<ProductReviewsSection
                 product={currentSelectedProduct}
                 initialRating={reviewInitialRating}
                 autoOpenForm={autoOpenReviewForm}
                 onRatingUpdated={(avg, count) =>
                   handleRatingUpdated(currentSelectedProduct.id, avg, count)
                 }
-              />
+              />)}
             </div>
           </div>
         );

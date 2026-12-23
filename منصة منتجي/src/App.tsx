@@ -181,7 +181,7 @@ function MainAppContent() {
 
     if (q.includes('هدي') || q.includes('لبان') || q.includes('عسل') || q.includes('سوق') || q.includes('منتج') || q.includes('gift') || q.includes('market')) {
       return t(
-        'أبشر طال عمرك في سوق مُنتَجي بتحصل أفخم الهدايا العُمانية: اللبان الحوجري الظفاري الأخضر، عسل السدر الجبلي المفحوص، والحلوى العُمانية الأصيلة. تقدر تضغط على اسم أي تاجر تحت المنتج وتشوف كل منتجاته وتقييمه.',
+        'أبشر طال عمرك في سوق مُنتَجي بتحصل أفخم الهدايا العُمانية: اللبان الحوجري الظفاري الأخضر، عسل السدر الجبلي المفحوص، والحلوى العُمانية الأصيلة. تقدر تضغط على اسم أي تاجر تحت المنتج وتشوف كل منتجاته.',
         'In Montaji Marketplace you will find luxury Omani gifts: Royal Green Hojari Frankincense, lab-tested Jabal Akhdar Sidr honey, and Omani Halwa. Click any seller name under a product to view their full store.'
       );
     }
@@ -425,11 +425,13 @@ function MainAppContent() {
         <button
           onClick={() => setAwniOpen(!awniOpen)}
           aria-expanded={awniOpen}
-          className="h-11 px-4 rounded-lg bg-raised text-ink border border-line hover:border-gold transition-colors flex items-center gap-2 text-sm cursor-pointer"
-          title={t('المستشار عوني', 'Advisor Awni')}
+          aria-label={t('اسأل عوني', 'Ask Awni')}
+          className="h-11 min-w-11 px-3 justify-center rounded-lg bg-raised text-ink border border-line hover:border-gold transition-colors flex items-center gap-2 text-sm cursor-pointer"
+          title={t('اسأل عوني', 'Ask Awni')}
         >
           <MessageCircle className="w-[18px] h-[18px] text-gold" strokeWidth={1.5} />
-          <span>{t('اسأل عوني', 'Ask Awni')}</span>
+          {/* النص يظهر فقط حين تتسع الحواف، حتى لا يغطي المحتوى */}
+          <span className="hidden 2xl:inline">{t('اسأل عوني', 'Ask Awni')}</span>
         </button>
       </div>
 

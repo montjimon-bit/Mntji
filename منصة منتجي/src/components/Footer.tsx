@@ -58,7 +58,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
     <footer className="shop bg-surface print:hidden">
       <div className="weave" aria-hidden="true" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-28 md:pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-36 md:pb-24">
         <div className="grid grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.5fr] gap-x-8 gap-y-10 text-sm">
           <div className="col-span-2 lg:col-span-1 space-y-3">
             <p className="font-display text-3xl text-ink">{t('مُنتجي', 'Montaji')}</p>

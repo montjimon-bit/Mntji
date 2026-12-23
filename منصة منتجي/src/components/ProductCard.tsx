@@ -102,7 +102,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <p className="text-xs text-ink-2 truncate">{product.seller.name}</p>
         )}
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3 pt-0.5">
+        {PLATFORM_CONFIG.showRatings && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3 pt-0.5">
           <span className="inline-flex items-center gap-1 text-ink-2 tabular-nums">
             <Star className="w-3.5 h-3.5 fill-gold text-gold" />
             {rating.avg}
@@ -118,7 +118,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
           {!soldOut && stock <= 5 && <span className="text-gold">{t(`باقي ${stock} فقط`, `Only ${stock} left`)}</span>}
           {product.seller.isRiyadaCertified && <span>{t('بطاقة ريادة', 'Riyada card')}</span>}
-        </div>
+        </div>}
       </div>
 
       <div className="flex items-center justify-between gap-2 pt-3">
