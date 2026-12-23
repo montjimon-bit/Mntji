@@ -41,7 +41,7 @@ const homeSection = (view: string) =>
   view.includes('stories') ? 'stories' : view.includes('about') ? 'about' : undefined;
 
 function MainAppContent() {
-  const { user, isSeller, isAdmin, isDriver } = useAuth();
+  const { isSeller, isAdmin, isDriver } = useAuth();
   const { lang, t } = useLanguage();
   const canAccessSellerTools = isSeller || isAdmin;
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
@@ -51,13 +51,6 @@ function MainAppContent() {
     const path = window.location.pathname.replace(/^\//, '');
     return hash || path || 'home';
   });
-
-  // شاشة "مشتري أو بائع" تظهر للزائر أول مرة فقط
-  const [entered, setEntered] = useState(() => localStorage.getItem('montaji_entered') === '1');
-  const enterSite = () => {
-    localStorage.setItem('montaji_entered', '1');
-    setEntered(true);
-  };
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
@@ -92,7 +85,6 @@ function MainAppContent() {
       clean = 'home';
     }
 
-    if (clean !== 'home') enterSite();
     setCurrentView(clean);
     window.location.hash = clean === 'home' ? '' : clean;
     if (!homeSection(clean)) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -231,15 +223,12 @@ function MainAppContent() {
     const normalized = currentView.toLowerCase().trim();
 
     const isHome = normalized === 'home' || normalized === '';
-    if (normalized === 'start' || (isHome && !entered && !user)) {
+    if (normalized === 'start') {
       return (
         <WelcomeView
           onNavigate={navigateTo}
           onOpenAuth={handleOpenAuth}
-          onSkip={() => {
-            enterSite();
-            navigateTo('home');
-          }}
+          onSkip={() => navigateTo('home')}
         />
       );
     }
@@ -291,12 +280,6 @@ function MainAppContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-page text-ink antialiased selection:bg-gold selection:text-on-gold font-sans relative">
-      <p className="shop bg-gold text-on-gold text-center text-xs py-1.5 px-4 print:hidden">
-        {t(
-          'نسخة تجريبية: الطلبات للتجربة فقط ولا تُنفَّذ',
-          'Trial version: orders are for testing and are not fulfilled'
-        )}
-      </p>
       <Navbar
         currentView={currentView}
         onNavigate={navigateTo}
