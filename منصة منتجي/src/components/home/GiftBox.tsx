@@ -47,7 +47,7 @@ export const GiftBox: React.FC<{ onOpenCart: () => void }> = ({ onOpenCart }) =>
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-x-12 gap-y-10 items-start">
+      <div className="grid md:grid-cols-2 gap-x-8 lg:gap-x-12 gap-y-10 items-start">
         <ul className="grid grid-cols-3 gap-3 sm:gap-4">
           {available.map((product) => {
             const isIn = pickedIds.includes(product.id);

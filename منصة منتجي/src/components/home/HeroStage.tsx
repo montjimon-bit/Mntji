@@ -14,7 +14,6 @@ const PICKS = [
   { id: 'prod-1', what: ['لبان', 'Frankincense'], where: ['من ظفار', 'from Dhofar'], position: '50% 70%' },
   { id: 'prod-4', what: ['دلال', 'Coffee pots'], where: ['من مسقط', 'from Muscat'], position: '50% 50%' },
   { id: 'prod-3', what: ['حلوى', 'Halwa'], where: ['من بركاء', 'from Barka'], position: '50% 60%' },
-  { id: 'prod-2', what: ['عسل', 'Honey'], where: ['من الجبل الأخضر', 'from Jabal Akhdar'], position: '50% 45%' },
 ] as const;
 
 export const HeroStage: React.FC<HeroStageProps> = ({ products, onOpen, onBrowse }) => {
