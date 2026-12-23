@@ -136,8 +136,34 @@ html.dark .hero-photo img {
   animation: hero-open 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes hero-open {
-  from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
-  to { clip-path: polygon(50% -50%, 150% 50%, 50% 150%, -50% 50%); }
+  from { clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy)); }
+  to { clip-path: polygon(var(--ox) -100%, 200% var(--oy), var(--ox) 200%, -100% var(--oy)); }
+}
+
+@property --lens {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.hero-photo {
+  --ox: 50%;
+  --oy: 50%;
+  transition: --lens 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-photo:hover { --lens: 120px; }
+}
+.hero-lens {
+  --r: var(--lens);
+  clip-path: polygon(
+    var(--mx, 50%) calc(var(--my, 50%) - var(--r)),
+    calc(var(--mx, 50%) + var(--r)) var(--my, 50%),
+    var(--mx, 50%) calc(var(--my, 50%) + var(--r)),
+    calc(var(--mx, 50%) - var(--r)) var(--my, 50%)
+  );
+}
+.hero-lens-edge {
+  --r: calc(var(--lens) * 1.025);
 }
 .hero-words,
 .rise {
@@ -188,6 +214,24 @@ html.dark .hero-photo img {
     scale: 1.05;
     translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -14px);
     transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tilt {
+    transform: perspective(900px) rotateX(calc(var(--ty, 0) * -14deg)) rotateY(calc(var(--tx, 0) * 14deg));
+    transition: transform 0.25s ease-out;
+  }
+  /* لمعة خفيفة مكان المؤشر */
+  .tilt::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at calc((var(--tx, 0) + 0.5) * 100%) calc((var(--ty, 0) + 0.5) * 100%), rgb(255 255 255 / 0.22), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .tilt:hover::after {
+    opacity: 1;
   }
 
   /* النقشة ترتسم مع التمرير، وتظهر كاملة في المتصفحات التي لا تدعمه */

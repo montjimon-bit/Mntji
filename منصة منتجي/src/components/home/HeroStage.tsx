@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import type { Product } from '../../data/mockData';
 import { useLanguage } from '../../context/LanguageContext';
 import { PLATFORM_CONFIG } from '../../config/platformConfig';
+import { DiamondField } from './GoldLines';
 
 interface HeroStageProps {
   products: Product[];
@@ -29,8 +30,13 @@ export const HeroStage: React.FC<HeroStageProps> = ({ products, onOpen, onBrowse
   const current = picks[active] || picks[0];
   const under = previous === null ? undefined : picks[previous];
 
-  const choose = (index: number) => {
+  const nextIndex = (active + 1) % Math.max(1, picks.length);
+  const next = picks.length > 1 ? picks[nextIndex] : undefined;
+
+  const choose = (index: number, x = '50%', y = '50%') => {
     if (index === active) return;
+    photoRef.current?.style.setProperty('--ox', x);
+    photoRef.current?.style.setProperty('--oy', y);
     setPrevious(active);
     setActive(index);
   };
@@ -39,12 +45,24 @@ export const HeroStage: React.FC<HeroStageProps> = ({ products, onOpen, onBrowse
     const box = e.currentTarget.getBoundingClientRect();
     photoRef.current?.style.setProperty('--px', String((e.clientX - box.left) / box.width - 0.5));
     photoRef.current?.style.setProperty('--py', String((e.clientY - box.top) / box.height - 0.5));
+    const photo = photoRef.current?.getBoundingClientRect();
+    if (!photo) return;
+    photoRef.current?.style.setProperty('--mx', `${e.clientX - photo.left}px`);
+    photoRef.current?.style.setProperty('--my', `${e.clientY - photo.top}px`);
   };
 
   return (
     <section className="relative overflow-hidden" onPointerMove={follow}>
+      <DiamondField />
       {current && (
-        <div ref={photoRef} className="hero-photo relative md:absolute md:inset-y-0 md:end-0 md:w-[58%] h-72 md:h-auto overflow-hidden">
+        <div
+          ref={photoRef}
+          onClick={(e) => {
+            const box = e.currentTarget.getBoundingClientRect();
+            if (next) choose(nextIndex, `${e.clientX - box.left}px`, `${e.clientY - box.top}px`);
+          }}
+          className="hero-photo cursor-pointer relative md:absolute md:inset-y-0 md:end-0 md:w-[58%] h-72 md:h-auto overflow-hidden"
+        >
           {under && (
             <img key={`under-${under.id}`} src={under.product.image} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: under.position }} />
           )}
@@ -55,6 +73,15 @@ export const HeroStage: React.FC<HeroStageProps> = ({ products, onOpen, onBrowse
             className={`absolute inset-0 w-full h-full object-cover ${under ? 'hero-open' : ''}`}
             style={{ objectPosition: current.position }}
           />
+          {/* نافذة تتبع المؤشر وتكشف المنتج التالي، والضغط يفتحه */}
+          {next && (
+            <>
+              <div className="hero-lens hero-lens-edge absolute inset-0 bg-gold" aria-hidden="true" />
+              <div className="hero-lens absolute inset-0" aria-hidden="true">
+                <img src={next.product.image} alt="" className="w-full h-full object-cover" style={{ objectPosition: next.position }} />
+              </div>
+            </>
+          )}
         </div>
       )}
 

@@ -5,6 +5,7 @@ import { getProductRating, type RatingsMap } from '../data/mockReviews';
 import { useWishlist } from '../context/WishlistContext';
 import { useLanguage } from '../context/LanguageContext';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
+import { tilt } from '../utils/tilt';
 
 interface ProductCardProps {
   product: Product;
@@ -49,7 +50,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <button
           type="button"
           onClick={onOpen}
-          className="block w-full aspect-square overflow-hidden rounded-xl bg-raised cursor-pointer"
+          {...tilt}
+          className="tilt relative block w-full aspect-square overflow-hidden rounded-xl bg-raised cursor-pointer"
           aria-label={product.title}
         >
           <img

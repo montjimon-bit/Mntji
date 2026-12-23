@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import type { Product } from '../../data/mockData';
 import { OMAN_MAP } from '../../data/omanMap';
 import { useLanguage } from '../../context/LanguageContext';
 import { PLATFORM_CONFIG } from '../../config/platformConfig';
+import { tilt } from '../../utils/tilt';
 
 interface OmanMapProps {
   products: Product[];
@@ -15,7 +16,17 @@ export const OmanMap: React.FC<OmanMapProps> = ({ products, onOpen, onOpenGovern
   const { lang, t } = useLanguage();
   const [selected, setSelected] = useState(OMAN_MAP[0]);
 
-  const makers = new Set(products.map((p) => p.governorate));
+  const [hovered, setHovered] = useState<(typeof OMAN_MAP)[number] | null>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+
+  const countOf = (name: string) => products.filter((p) => p.governorate === name).length;
+  const countText = (n: number) =>
+    n === 0
+      ? t('بدون متجر للحين', 'No store yet')
+      : t(
+          n === 1 ? 'منتج واحد' : n === 2 ? 'منتجان' : n <= 10 ? `${n} منتجات` : `${n} منتجاً`,
+          n === 1 ? '1 product' : `${n} products`
+        );
   const items = products.filter((p) => p.governorate === selected.name);
   const shortName = (g: (typeof OMAN_MAP)[number]) => t(g.name.replace('محافظة ', ''), g.en);
   const currency = lang === 'ar' ? PLATFORM_CONFIG.currencyAr : PLATFORM_CONFIG.currencyEn;
@@ -88,19 +99,39 @@ export const OmanMap: React.FC<OmanMapProps> = ({ products, onOpen, onOpenGovern
         </div>
 
         {/* الأزرار أعلاه تؤدي الوظيفة نفسها للوحة المفاتيح وقارئ الشاشة */}
-        <svg viewBox="-6 -6 612 807" className="oman-map w-full max-h-[42rem] order-first md:order-none max-md:max-h-96" aria-hidden="true">
-          {OMAN_MAP.map((g) => (
-            <path
-              key={g.name}
-              d={g.path}
-              onClick={() => setSelected(g)}
-              data-makes={makers.has(g.name)}
-              data-selected={g === selected}
-            >
-              <title>{shortName(g)}</title>
-            </path>
-          ))}
-        </svg>
+        <div
+          className="relative order-first md:order-none"
+          aria-hidden="true"
+          onPointerMove={(e) => {
+            const box = e.currentTarget.getBoundingClientRect();
+            tipRef.current?.style.setProperty('translate', `calc(${e.clientX - box.left}px - 50%) calc(${e.clientY - box.top - 20}px - 100%)`);
+          }}
+          onPointerLeave={() => setHovered(null)}
+        >
+          <svg viewBox="-6 -6 612 807" className="oman-map tilt w-full max-h-96 md:max-h-[42rem]" {...tilt}>
+            {OMAN_MAP.map((g) => (
+              <path
+                key={g.name}
+                d={g.path}
+                onClick={() => setSelected(g)}
+                onPointerEnter={(e) => setHovered(e.pointerType === 'mouse' ? g : null)}
+                data-makes={countOf(g.name) > 0}
+                data-selected={g === selected}
+              />
+            ))}
+          </svg>
+          <div
+            ref={tipRef}
+            className={`absolute top-0 left-0 z-10 pointer-events-none whitespace-nowrap rounded-lg bg-page border border-line px-3.5 py-2 text-sm transition-opacity ${hovered ? 'opacity-100' : 'opacity-0'}`}
+          >
+            {hovered && (
+              <>
+                <span className="block font-medium text-ink">{shortName(hovered)}</span>
+                <span className="block text-xs text-gold">{countText(countOf(hovered.name))}</span>
+              </>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );

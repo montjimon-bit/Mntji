@@ -5,6 +5,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { ProductCard } from '../components/ProductCard';
 import { HeroStage } from '../components/home/HeroStage';
 import { OmanMap } from '../components/home/OmanMap';
+import { Threads } from '../components/home/GoldLines';
+import { tilt } from '../utils/tilt';
 import { GiftBox } from '../components/home/GiftBox';
 import { StorePreview } from '../components/home/StorePreview';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
@@ -79,7 +81,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => openProduct(featured)}
-              className="relative min-h-96 rounded-xl overflow-hidden bg-raised text-start cursor-pointer"
+              {...tilt}
+              className="tilt relative min-h-96 rounded-xl overflow-hidden bg-raised text-start cursor-pointer"
             >
               <img src={featured.image} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
               <span className="absolute inset-x-0 bottom-0 bg-page/90 p-5 flex flex-wrap items-end justify-between gap-3">
@@ -106,7 +109,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      <div className="weave weave-draw" aria-hidden="true" />
+      <Threads />
       <OmanMap
         products={products}
         onOpen={openProduct}
@@ -142,7 +145,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      <div className="weave weave-draw" aria-hidden="true" />
+      <Threads />
       <StorePreview onRegister={openRegister} />
     </div>
   );
