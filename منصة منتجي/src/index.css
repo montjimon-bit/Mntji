@@ -131,13 +131,13 @@ html.dark .hero-photo img {
   filter: brightness(0.78);
 }
 
-/* الصورة الجديدة تنفتح من معيّن، مثل وحدة النقشة */
+/* الصورة الجديدة تنفتح من دائرة مكان المؤشر */
 .hero-open {
   animation: hero-open 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes hero-open {
-  from { clip-path: polygon(var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy), var(--ox) var(--oy)); }
-  to { clip-path: polygon(var(--ox) -100%, 200% var(--oy), var(--ox) 200%, -100% var(--oy)); }
+  from { clip-path: circle(0 at var(--ox) var(--oy)); }
+  to { clip-path: circle(150% at var(--ox) var(--oy)); }
 }
 
 @property --lens {
@@ -155,12 +155,7 @@ html.dark .hero-photo img {
 }
 .hero-lens {
   --r: var(--lens);
-  clip-path: polygon(
-    var(--mx, 50%) calc(var(--my, 50%) - var(--r)),
-    calc(var(--mx, 50%) + var(--r)) var(--my, 50%),
-    var(--mx, 50%) calc(var(--my, 50%) + var(--r)),
-    calc(var(--mx, 50%) - var(--r)) var(--my, 50%)
-  );
+  clip-path: circle(var(--r) at var(--mx, 50%) var(--my, 50%));
 }
 .hero-lens-edge {
   --r: calc(var(--lens) * 1.025);

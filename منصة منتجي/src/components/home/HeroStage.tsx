@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import type { Product } from '../../data/mockData';
 import { useLanguage } from '../../context/LanguageContext';
 import { PLATFORM_CONFIG } from '../../config/platformConfig';
-import { DiamondField } from './GoldLines';
+import { RingField } from './GoldLines';
 
 interface HeroStageProps {
   products: Product[];
@@ -53,7 +53,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ products, onOpen, onBrowse
 
   return (
     <section className="relative overflow-hidden" onPointerMove={follow}>
-      <DiamondField />
+      <RingField />
       {current && (
         <div
           ref={photoRef}

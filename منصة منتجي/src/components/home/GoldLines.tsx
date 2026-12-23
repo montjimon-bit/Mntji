@@ -50,21 +50,17 @@ const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, still: b
   return ref;
 };
 
-const diamond = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => {
+const ring = (ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) => {
   ctx.beginPath();
-  ctx.moveTo(x, y - h);
-  ctx.lineTo(x + w, y);
-  ctx.lineTo(x, y + h);
-  ctx.lineTo(x - w, y);
-  ctx.closePath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.stroke();
 };
 
 const GAP = 46;
 const RIPPLE_MS = 1300;
 
-// حقل معيّنات خلف الواجهة: تكبر حول المؤشر، وتخرج منها موجة عند الضغط
-export const DiamondField: React.FC = () => {
+// حقل دوائر خلف الواجهة: تكبر حول المؤشر، وتخرج منها موجة عند الضغط
+export const RingField: React.FC = () => {
   const ref = useCanvas((canvas, wake, still) => {
     const area = canvas.parentElement!;
     const levels = new Map<number, number>();
@@ -107,8 +103,8 @@ export const DiamondField: React.FC = () => {
             let target = 0;
             if (mouse) target = Math.exp(-((x - mouse.x) ** 2 + (y - mouse.y) ** 2) / 16000);
             if (ripple && age > 0) {
-              const ring = Math.hypot(x - ripple.x, y - ripple.y) - reach;
-              target = Math.max(target, Math.exp(-(ring ** 2) / 3000) * (1 - age / RIPPLE_MS));
+              const offset = Math.hypot(x - ripple.x, y - ripple.y) - reach;
+              target = Math.max(target, Math.exp(-(edge ** 2) / 3000) * (1 - age / RIPPLE_MS));
             }
             const key = row * 1000 + col;
             const before = levels.get(key) || 0;
@@ -118,9 +114,9 @@ export const DiamondField: React.FC = () => {
             levels.set(key, level);
 
             ctx.globalAlpha = 0.13 + level * 0.48;
-            const half = 2.5 + level * 17;
-            diamond(ctx, x, y, half, half);
-            if (level > 0.25) diamond(ctx, x, y, half * 0.45, half * 0.45);
+            const radius = 2 + level * 13;
+            ring(ctx, x, y, radius);
+            if (level > 0.25) ring(ctx, x, y, radius * 0.45);
           }
         }
         return busy;
