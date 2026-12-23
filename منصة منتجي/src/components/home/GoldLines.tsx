@@ -103,7 +103,7 @@ export const RingField: React.FC = () => {
             let target = 0;
             if (mouse) target = Math.exp(-((x - mouse.x) ** 2 + (y - mouse.y) ** 2) / 16000);
             if (ripple && age > 0) {
-              const offset = Math.hypot(x - ripple.x, y - ripple.y) - reach;
+              const edge = Math.hypot(x - ripple.x, y - ripple.y) - reach;
               target = Math.max(target, Math.exp(-(edge ** 2) / 3000) * (1 - age / RIPPLE_MS));
             }
             const key = row * 1000 + col;
