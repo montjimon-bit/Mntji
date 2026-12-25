@@ -18,7 +18,7 @@
   --m-good: #1c6b48;
   --m-bad: #b3342d;
   --logo-main: #2d6376;
-  --logo-cut: #ffffff;
+  --logo-gold: #c98f45;
 }
 
 html.dark {
@@ -36,7 +36,7 @@ html.dark {
   --m-good: #7fcfa6;
   --m-bad: #f39c93;
   --logo-main: #dfe9ec;
-  --logo-cut: #0e2530;
+  --logo-gold: #dcae6c;
 }
 
 @theme inline {
@@ -113,6 +113,95 @@ body {
   background-color: var(--m-gold);
   opacity: 0.55;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 .5h20M0 9.5h20M10 2l4 3-4 3-4-3zM0 3.5 2 5 0 6.5M20 3.5 18 5l2 1.5' fill='none' stroke='%23000'/%3E%3C/svg%3E") repeat-x center;
+}
+
+/* مشهد الواجهة: الشعار يميل ويتفكك قطعاً لها سماكة، و--open من 0 إلى 1 مع التمرير */
+@property --piece-main {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2d6376;
+}
+@property --piece-gold {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c98f45;
+}
+@property --out {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.logo-stage {
+  --open: 0;
+  --intro: 1;
+  --list: 0;
+  --size: min(70vw, 36svh);
+  --gap: 0.24;
+  --shrink: 0.36;
+}
+@media (width >= 48rem) {
+  .logo-stage {
+    --size: min(34vw, 58svh);
+    --gap: 0.29;
+    --shrink: 0.2;
+  }
+}
+.logo-space {
+  perspective: 1500px;
+}
+.logo-stack,
+.logo-piece {
+  transform-style: preserve-3d;
+}
+.logo-stack {
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1;
+  transform:
+    scale(calc(1 - var(--open) * var(--shrink)))
+    rotateX(calc(var(--open) * 55deg + var(--my, 0) * -12deg))
+    rotateY(calc(var(--mx, 0) * 16deg * (1 - var(--open))))
+    rotateZ(calc(var(--open) * (-32deg + var(--mx, 0) * 14deg)));
+}
+.logo-piece {
+  position: absolute;
+  inset: 0;
+  --piece-main: var(--logo-main);
+  --piece-gold: var(--logo-gold);
+  transition: --piece-main 0.35s, --piece-gold 0.35s, --out 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform:
+    translateZ(calc(var(--open) * var(--level) * var(--size) * var(--gap)))
+    translate(calc(var(--open) * var(--out) * -7%), calc(var(--open) * var(--out) * 7%));
+}
+.logo-dim {
+  --piece-main: var(--m-hover);
+  --piece-gold: color-mix(in srgb, var(--m-gold) 35%, var(--m-page));
+}
+.logo-piece svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* مجمّع يكون مسطح وحاد، والسماكة تظهر أول ما ينفتح */
+  transform: translateZ(calc(var(--slice) * 3.4px * min(1, var(--open) * 5)));
+}
+.logo-face {
+  --logo-main: var(--piece-main);
+  --logo-gold: var(--piece-gold);
+}
+/* جوانب القطعة أغمق من وجهها */
+.logo-side {
+  --logo-main: color-mix(in srgb, var(--piece-main) 62%, #000);
+  --logo-gold: color-mix(in srgb, var(--piece-gold) 62%, #000);
+}
+.logo-intro {
+  opacity: var(--intro);
+  transform: translateY(calc((1 - var(--intro)) * -28px));
+}
+.logo-list {
+  opacity: var(--list);
+  transform: translateY(calc((1 - var(--list)) * 28px));
 }
 
 .rise {

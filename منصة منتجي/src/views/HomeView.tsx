@@ -2,10 +2,9 @@ import React, { useEffect } from 'react';
 import type { Product } from '../data/mockData';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Intro } from '../components/home/Intro';
+import { LogoScene } from '../components/home/LogoScene';
 import { GiftBox } from '../components/home/GiftBox';
 import { About } from '../components/home/About';
-import { LogoStory } from '../components/home/LogoStory';
 import { Stories } from '../components/home/Stories';
 import { StorePreview } from '../components/home/StorePreview';
 
@@ -35,7 +34,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate, onOpenS
 
   return (
     <div>
-      <Intro onBrowse={() => onNavigate('marketplace.html')} onOpenStore={() => onOpenStore()} />
+      <LogoScene onBrowse={() => onNavigate('marketplace.html')} onOpenStore={() => onOpenStore()} />
 
       <div className="weave weave-draw" aria-hidden="true" />
 
@@ -73,7 +72,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate, onOpenS
       <Stories />
       <div className="weave" aria-hidden="true" />
       <About onRegister={() => onOpenStore()} />
-      <LogoStory />
     </div>
   );
 };
