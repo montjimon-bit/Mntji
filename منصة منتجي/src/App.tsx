@@ -285,7 +285,7 @@ function MainAppContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-page text-ink antialiased selection:bg-gold selection:text-on-gold font-sans relative isolate">
-      <Backdrop view={currentView} />
+      <Backdrop />
       <Navbar
         currentView={currentView}
         onNavigate={navigateTo}

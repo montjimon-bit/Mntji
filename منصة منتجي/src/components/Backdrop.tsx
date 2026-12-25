@@ -1,117 +1,141 @@
 import React from 'react';
 import { useCanvas } from './home/GoldLines';
-import { AnimatedDiamonds } from './magicui/animated-diamonds';
 
-type Mouse = { x: number; y: number } | null;
-type Scene = (ctx: CanvasRenderingContext2D, width: number, height: number, time: number, mouse: Mouse) => void;
+interface Star {
+  x: number; // من 0 إلى 1
+  y: number;
+  depth: number; // الأقرب أكبر وأسرع
+  phase: number;
+  gold: boolean;
+}
 
-const near = (distance: number, reach: number) => Math.exp(-((distance / reach) ** 2));
+interface Meteor {
+  x: number;
+  y: number;
+  speed: number;
+  tail: number;
+  width: number;
+  age: number;
+  life: number;
+}
 
-// كثبان رمال الشرقية: كل كثيب يغطي اللي وراه، والرمل يرتفع عند المؤشر
-const dunes: Scene = (ctx, width, height, time, mouse) => {
-  ctx.fillStyle = getComputedStyle(ctx.canvas).backgroundColor;
-  const count = 13;
-  for (let i = 0; i < count; i++) {
-    const depth = i / (count - 1);
-    const base = height * (0.34 + depth * 0.62) - window.scrollY * 0.03 * depth;
-    const tall = 26 + depth * 58;
-    ctx.beginPath();
-    for (let x = 0; x <= width + 12; x += 12) {
-      const crest = 1 - Math.abs(Math.sin(x * (0.0031 - depth * 0.0012) + i * 1.7 + time * (0.09 + depth * 0.09)));
-      const ripple = Math.sin(x * 0.008 + i * 2.3 - time * 0.35) * 4;
-      let y = base - crest * tall + ripple;
-      if (mouse) y -= near(x - mouse.x, 170) * near(y - mouse.y, 150) * 34;
-      if (x) ctx.lineTo(x, y);
-      else ctx.moveTo(x, y);
-    }
-    ctx.globalAlpha = 0.22 + depth * 0.3;
-    ctx.stroke();
-    ctx.lineTo(width + 12, height + 4);
-    ctx.lineTo(0, height + 4);
-    ctx.globalAlpha = 1;
-    ctx.fill();
-  }
-};
+const ANGLE = Math.PI * 0.8; // من فوق اليمين إلى تحت اليسار
+const DX = Math.cos(ANGLE);
+const DY = Math.sin(ANGLE);
 
-// دخان اللبان: خيوط تطلع من المجمر وتميل عن المؤشر
-const smoke: Scene = (ctx, width, height, time, mouse) => {
-  const plumes = width < 700 ? [0.12, 0.9] : [0.07, 0.5, 0.94];
-  plumes.forEach((at, p) => {
-    for (let k = 0; k < 11; k++) {
-      ctx.beginPath();
-      for (let y = height + 10; y >= -10; y -= 16) {
-        const rise = 1 - y / height;
-        const sway = Math.sin(y * 0.0068 + time * 0.55 + p * 2 + k * 0.17) * 70 + Math.sin(y * 0.0137 + time * 0.8 + k * 0.09) * 26;
-        let x = at * width + sway * rise + (k - 5) * (3 + rise * 11) * Math.cos(y * 0.0045 + time * 0.3 + p);
-        if (mouse) x += Math.sign(x - mouse.x || 1) * near(x - mouse.x, 130) * near(y - mouse.y, 130) * 46;
-        if (y > height) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.globalAlpha = 0.12 + (1 - Math.abs(k - 5) / 5) * 0.2;
-      ctx.stroke();
-    }
+const makeStars = (count: number): Star[] =>
+  Array.from({ length: count }, (_, i) => {
+    // ثلث النجوم على حزام مائل مثل درب التبانة
+    const x = Math.random();
+    const band = 0.75 - x * 0.55 + (Math.random() + Math.random() - 1) * 0.22;
+    return { x, y: i % 3 ? Math.random() : band, depth: Math.random() ** 2.4, phase: Math.random() * 7, gold: Math.random() < 0.3 };
   });
-};
 
-// نجوم البحّارة: تدور حول نجم الشمال، ويلمع المدار اللي تحت المؤشر
-const TRAILS = Array.from({ length: 90 }, (_, i) => {
-  const r = (n: number) => (Math.sin((i + 1) * n) * 43758.5453) % 1;
-  return { radius: 0.05 + (i / 90) * 1.25, start: Math.abs(r(12.9)) * Math.PI * 2, length: 0.12 + Math.abs(r(78.2)) * 0.5, light: Math.abs(r(37.7)) };
-});
-const stars: Scene = (ctx, width, height, time, mouse) => {
-  const x = width * 0.24;
-  const y = height * 0.2;
-  const size = Math.hypot(width, height);
-  const under = mouse ? Math.hypot(mouse.x - x, mouse.y - y) : -999;
-  TRAILS.forEach((s) => {
-    const radius = s.radius * size * 0.8;
-    const from = s.start + time * 0.06;
-    ctx.globalAlpha = 0.1 + s.light * 0.2 + near(radius - under, 26) * 0.4;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, from, from + s.length);
-    ctx.stroke();
-  });
-};
+/** سماء منتجي: نجوم تلمع وشهب تتساقط خلف كل الصفحات. الضغط على أي مكان فاضي يطلق شهاب */
+export const Backdrop: React.FC = () => {
+  const ref = useCanvas((canvas, wake, still) => {
+    let stars: Star[] = [];
+    let area = 0;
+    let meteors: Meteor[] = [];
+    let nextAt = 0.6;
+    let before = performance.now() / 1000;
+    let tint = '';
+    let ink = '';
+    const mouse = { x: 0, y: 0, atX: 0, atY: 0 };
 
-const Moving: React.FC<{ scene: Scene; className?: string }> = ({ scene, className = '' }) => {
-  const ref = useCanvas((_, wake, still) => {
-    let mouse: Mouse = null;
-    let eased: Mouse = null;
-    const move = (e: PointerEvent) => {
-      mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
+    const launch = (x: number, y: number) => {
+      const near = Math.random();
+      meteors.push({ x, y, speed: 520 + near * 620, tail: 130 + near * 210, width: 1.4 + near * 1.8, age: 0, life: 0.9 + Math.random() * 0.8 });
     };
-    if (still) window.addEventListener('scroll', wake, { passive: true });
-    else window.addEventListener('pointermove', move, { passive: true });
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      mouse.x = e.clientX / window.innerWidth - 0.5;
+      mouse.y = e.clientY / window.innerHeight - 0.5;
+    };
+    const press = (e: PointerEvent) => {
+      if ((e.target as Element).closest?.('button, a, input, select, textarea, label, canvas, svg')) return;
+      launch(e.clientX, e.clientY);
+    };
+    if (!still) {
+      window.addEventListener('pointermove', move, { passive: true });
+      window.addEventListener('pointerdown', press, { passive: true });
+    }
+
     return {
       frame: (ctx, width, height) => {
-        if (mouse) eased = eased ? { x: eased.x + (mouse.x - eased.x) * 0.08, y: eased.y + (mouse.y - eased.y) * 0.08 } : { ...mouse };
-        scene(ctx, width, height, still ? 20 : performance.now() / 1000, eased);
-        return !still;
+        const gold = String(ctx.strokeStyle);
+        if (gold !== tint) {
+          tint = gold;
+          ink = getComputedStyle(canvas).getPropertyValue('--sky-star');
+        }
+        if (area !== width * height) {
+          area = width * height;
+          stars = makeStars(Math.min(420, Math.round(area / 3000)));
+        }
+        const now = performance.now() / 1000;
+        const step = Math.min(0.05, now - before); // بعد الرجوع للتبويب ما تقفز الشهب
+        before = now;
+        mouse.atX += (mouse.x - mouse.atX) * 0.05;
+        mouse.atY += (mouse.y - mouse.atY) * 0.05;
+
+        for (const s of stars) {
+          const drift = still ? 0 : now * (0.0012 + s.depth * 0.0035);
+          const x = ((((s.x - drift) % 1) + 1) % 1) * width - mouse.atX * (8 + s.depth * 46);
+          const y = s.y * height - mouse.atY * (8 + s.depth * 46);
+          const light = still ? 0.8 : 0.62 + 0.38 * Math.sin(now * (0.9 + s.depth * 1.6) + s.phase);
+          const size = 0.7 + s.depth * 1.7;
+          ctx.fillStyle = s.gold ? gold : ink;
+          ctx.globalAlpha = (0.35 + s.depth * 0.6) * light;
+          ctx.beginPath();
+          ctx.arc(x, y, size, 0, Math.PI * 2);
+          ctx.fill();
+          // أقرب النجوم لها شعاع صغير
+          if (s.depth > 0.82) {
+            const ray = size * (3 + light * 2.5);
+            ctx.globalAlpha *= 0.55;
+            ctx.fillRect(x - ray, y - 0.4, ray * 2, 0.8);
+            ctx.fillRect(x - 0.4, y - ray, 0.8, ray * 2);
+          }
+        }
+        if (still) return false;
+
+        nextAt -= step;
+        if (nextAt < 0) {
+          launch(width * (0.15 + Math.random() * 1.05), -20 + Math.random() * height * 0.35);
+          nextAt = 0.45 + Math.random() * 1.1;
+        }
+        meteors = meteors.filter((m) => m.age < m.life);
+        ctx.lineCap = 'round';
+        for (const m of meteors) {
+          m.age += step;
+          m.x += DX * m.speed * step;
+          m.y += DY * m.speed * step;
+          const part = m.age / m.life;
+          const tail = m.tail * Math.min(1, part * 4);
+          const glow = ctx.createLinearGradient(m.x, m.y, m.x - DX * tail, m.y - DY * tail);
+          glow.addColorStop(0, ink);
+          glow.addColorStop(0.18, gold);
+          glow.addColorStop(1, 'transparent');
+          ctx.globalAlpha = Math.max(0, Math.min(1, part * 6, (1 - part) * 2.4));
+          ctx.strokeStyle = glow;
+          ctx.lineWidth = m.width;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - DX * tail, m.y - DY * tail);
+          ctx.stroke();
+          ctx.fillStyle = ink;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.width * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        return true;
       },
       stop: () => {
         window.removeEventListener('pointermove', move);
-        window.removeEventListener('scroll', wake);
+        window.removeEventListener('pointerdown', press);
       },
     };
-  }, 30); // خلفية بطيئة: 30 إطار تكفي وتوفر البطارية
-  return <canvas ref={ref} className={`absolute inset-0 w-full h-full bg-page text-gold ${className}`} />;
-};
+  });
 
-export const Backdrop: React.FC<{ view: string }> = ({ view }) => {
-  const kind = /dashboard|admin|analytics|ai-/.test(view)
-    ? 'diamonds'
-    : /marketplace|services|training|courses|wishlist|favorite/.test(view)
-      ? 'smoke'
-      : /cart|checkout|order|driver|register|login|terms|privacy|start/.test(view)
-        ? 'stars'
-        : 'dunes';
-
-  return (
-    <div className="fixed inset-0 -z-10 pointer-events-none print:hidden text-gold" aria-hidden="true">
-      {kind === 'dunes' && <Moving key="dunes" scene={dunes} />}
-      {kind === 'smoke' && <Moving key="smoke" scene={smoke} className="backdrop-smoke" />}
-      {kind === 'stars' && <Moving key="stars" scene={stars} />}
-      {kind === 'diamonds' && <AnimatedDiamonds />}
-    </div>
-  );
+  return <canvas ref={ref} className="sky fixed inset-0 w-full h-full -z-10 pointer-events-none print:hidden" aria-hidden="true" />;
 };

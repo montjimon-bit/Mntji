@@ -204,9 +204,14 @@ html.dark .hero-photo img {
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* الدخان يختفي كل ما ارتفع */
-.backdrop-smoke {
-  mask-image: linear-gradient(to top, #000 30%, transparent 95%);
+/* ألوان النجوم والشهب: فاتحة في الليل، وذهبية غامقة في النهار عشان تبان */
+.sky {
+  --sky-star: #a87a35;
+  color: #b98a45;
+}
+html.dark .sky {
+  --sky-star: #f7f3ea;
+  color: #e3bd80;
 }
 
 /* شريط السحب: معيّن ذهبي على خط */

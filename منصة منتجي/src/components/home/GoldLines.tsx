@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react';
 type Frame = (ctx: CanvasRenderingContext2D, width: number, height: number) => boolean;
 
 // يضبط اللوحة على مقاسها ولون المظهر، ويرسم فقط ما دامت الحركة مستمرة
-export const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, still: boolean) => { frame: Frame; stop: () => void }, fps = 60) => {
+export const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, still: boolean) => { frame: Frame; stop: () => void }) => {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -14,13 +14,7 @@ export const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, s
     let raf = 0;
     let color = '';
     let visible = true;
-    let last = 0;
-    const draw = (now: number) => {
-      if (fps < 60 && now - last < 1000 / fps - 4) {
-        raf = requestAnimationFrame(draw);
-        return;
-      }
-      last = now;
+    const draw = () => {
       raf = 0;
       const ratio = Math.min(2, window.devicePixelRatio || 1);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -62,88 +56,6 @@ export const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, s
   }, []);
 
   return ref;
-};
-
-const ring = (ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) => {
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
-  ctx.stroke();
-};
-
-const GAP = 46;
-const RIPPLE_MS = 1300;
-
-// حقل دوائر خلف الواجهة: تكبر حول المؤشر، وتخرج منها موجة عند الضغط
-export const RingField: React.FC = () => {
-  const ref = useCanvas((canvas, wake, still) => {
-    const area = canvas.parentElement!;
-    const levels = new Map<number, number>();
-    let mouse: { x: number; y: number } | null = null;
-    let ripple: { x: number; y: number; at: number } | null = null;
-
-    const point = (e: PointerEvent) => {
-      const box = canvas.getBoundingClientRect();
-      return { x: e.clientX - box.left, y: e.clientY - box.top };
-    };
-    const move = (e: PointerEvent) => {
-      mouse = point(e);
-      wake();
-    };
-    const leave = () => {
-      mouse = null;
-      wake();
-    };
-    const down = (e: PointerEvent) => {
-      ripple = { ...point(e), at: performance.now() };
-      wake();
-    };
-    area.addEventListener('pointermove', move);
-    area.addEventListener('pointerleave', leave);
-    // مع تقليل الحركة تبقى الإضاءة حول المؤشر، وتتوقف الموجة التي تعبر الشاشة
-    if (!still) {
-      area.addEventListener('pointerdown', down);
-      ripple = { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2, at: performance.now() + 300 };
-    }
-
-    return {
-      frame: (ctx, width, height) => {
-        const age = ripple ? performance.now() - ripple.at : 0;
-        if (age > RIPPLE_MS) ripple = null;
-        const reach = (age / RIPPLE_MS) * Math.hypot(width, height);
-        let busy = ripple !== null;
-
-        for (let row = 0, y = GAP / 2; y < height + GAP; row++, y += GAP / 2) {
-          for (let x = row % 2 ? GAP / 2 : 0, col = 0; x < width + GAP; col++, x += GAP) {
-            let target = 0;
-            if (mouse) target = Math.exp(-((x - mouse.x) ** 2 + (y - mouse.y) ** 2) / 16000);
-            if (ripple && age > 0) {
-              const edge = Math.hypot(x - ripple.x, y - ripple.y) - reach;
-              target = Math.max(target, Math.exp(-(edge ** 2) / 3000) * (1 - age / RIPPLE_MS));
-            }
-            const key = row * 1000 + col;
-            const before = levels.get(key) || 0;
-            let level = before + (target - before) * 0.16;
-            if (Math.abs(target - level) < 0.004) level = target;
-            else busy = true;
-            levels.set(key, level);
-
-            ctx.globalAlpha = 0.13 + level * 0.48;
-            const radius = 2 + level * 13;
-            ring(ctx, x, y, radius);
-            if (level > 0.25) ring(ctx, x, y, radius * 0.45);
-          }
-        }
-        return busy;
-      },
-      stop: () => {
-        area.removeEventListener('pointermove', move);
-        area.removeEventListener('pointerleave', leave);
-        area.removeEventListener('pointerdown', down);
-      },
-    };
-  });
-
-  return <canvas ref={ref} className="absolute inset-0 w-full h-full text-gold pointer-events-none" aria-hidden="true" />;
 };
 
 const STRINGS = 7;

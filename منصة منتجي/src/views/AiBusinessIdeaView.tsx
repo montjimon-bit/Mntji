@@ -272,7 +272,7 @@ export const AiBusinessIdeaView: React.FC<AiBusinessIdeaViewProps> = ({ onNaviga
         </div>
       </div>
 
-      <section className="border-t border-line bg-surface">
+      <section className="border-t border-line bg-surface/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid md:grid-cols-[1.5fr_1fr] gap-12 items-center">
           <div className="space-y-6 min-w-0">
             <h2 className="text-3xl sm:text-4xl text-ink">{t('خذها معك PDF', 'Take it with you as a PDF')}</h2>
