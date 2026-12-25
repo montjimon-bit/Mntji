@@ -204,13 +204,15 @@ html.dark .hero-photo img {
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ألوان النجوم والشهب: فاتحة في الليل، وذهبية غامقة في النهار عشان تبان */
+/* ألوان النجوم والشهب: فاتحة في الليل، وفي النهار ذهبية قوية وأكبر عشان تبان. الغامق بلون النص يشبه نقاط الحروف */
 .sky {
-  --sky-star: #a87a35;
-  color: #b98a45;
+  --sky-star: #c98a1e;
+  --sky-bold: 1.45;
+  color: #b06f12;
 }
 html.dark .sky {
   --sky-star: #f7f3ea;
+  --sky-bold: 1;
   color: #e3bd80;
 }
 

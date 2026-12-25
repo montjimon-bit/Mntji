@@ -41,6 +41,7 @@ export const Backdrop: React.FC = () => {
     let before = performance.now() / 1000;
     let tint = '';
     let ink = '';
+    let bold = 1;
     const mouse = { x: 0, y: 0, atX: 0, atY: 0 };
 
     const launch = (x: number, y: number) => {
@@ -66,7 +67,9 @@ export const Backdrop: React.FC = () => {
         const gold = String(ctx.strokeStyle);
         if (gold !== tint) {
           tint = gold;
-          ink = getComputedStyle(canvas).getPropertyValue('--sky-star');
+          const style = getComputedStyle(canvas);
+          ink = style.getPropertyValue('--sky-star');
+          bold = Number(style.getPropertyValue('--sky-bold'));
         }
         if (area !== width * height) {
           area = width * height;
@@ -83,9 +86,9 @@ export const Backdrop: React.FC = () => {
           const x = ((((s.x - drift) % 1) + 1) % 1) * width - mouse.atX * (8 + s.depth * 46);
           const y = s.y * height - mouse.atY * (8 + s.depth * 46);
           const light = still ? 0.8 : 0.62 + 0.38 * Math.sin(now * (0.9 + s.depth * 1.6) + s.phase);
-          const size = 0.7 + s.depth * 1.7;
+          const size = (0.7 + s.depth * 1.7) * bold;
           ctx.fillStyle = s.gold ? gold : ink;
-          ctx.globalAlpha = (0.35 + s.depth * 0.6) * light;
+          ctx.globalAlpha = Math.min(1, (0.35 + s.depth * 0.6) * light * bold);
           ctx.beginPath();
           ctx.arc(x, y, size, 0, Math.PI * 2);
           ctx.fill();
@@ -93,8 +96,8 @@ export const Backdrop: React.FC = () => {
           if (s.depth > 0.82) {
             const ray = size * (3 + light * 2.5);
             ctx.globalAlpha *= 0.55;
-            ctx.fillRect(x - ray, y - 0.4, ray * 2, 0.8);
-            ctx.fillRect(x - 0.4, y - ray, 0.8, ray * 2);
+            ctx.fillRect(x - ray, y - 0.4 * bold, ray * 2, 0.8 * bold);
+            ctx.fillRect(x - 0.4 * bold, y - ray, 0.8 * bold, ray * 2);
           }
         }
         if (still) return false;
@@ -118,14 +121,14 @@ export const Backdrop: React.FC = () => {
           glow.addColorStop(1, 'transparent');
           ctx.globalAlpha = Math.max(0, Math.min(1, part * 6, (1 - part) * 2.4));
           ctx.strokeStyle = glow;
-          ctx.lineWidth = m.width;
+          ctx.lineWidth = m.width * bold;
           ctx.beginPath();
           ctx.moveTo(m.x, m.y);
           ctx.lineTo(m.x - DX * tail, m.y - DY * tail);
           ctx.stroke();
           ctx.fillStyle = ink;
           ctx.beginPath();
-          ctx.arc(m.x, m.y, m.width * 1.15, 0, Math.PI * 2);
+          ctx.arc(m.x, m.y, m.width * 1.15 * bold, 0, Math.PI * 2);
           ctx.fill();
         }
         return true;
