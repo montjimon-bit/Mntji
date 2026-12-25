@@ -141,9 +141,9 @@ body {
 }
 @media (width >= 48rem) {
   .logo-stage {
-    --size: min(34vw, 58svh);
-    --gap: 0.29;
-    --shrink: 0.2;
+    --size: min(34vw, 56svh);
+    --gap: 0.28;
+    --shrink: 0.24;
   }
 }
 .logo-space {
@@ -158,6 +158,7 @@ body {
   width: var(--size);
   aspect-ratio: 1;
   transform:
+    translateY(calc(var(--open) * 6%))
     scale(calc(1 - var(--open) * var(--shrink)))
     rotateX(calc(var(--open) * 55deg + var(--my, 0) * -12deg))
     rotateY(calc(var(--mx, 0) * 16deg * (1 - var(--open))))

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { LOGO_PARTS, LogoSvg, MontajiLogo, type LogoPart } from '../MontajiLogo';
+import { LOGO_PARTS, LogoSvg, type LogoPart } from '../MontajiLogo';
 
 interface LogoSceneProps {
   onBrowse: () => void;
@@ -49,12 +49,13 @@ export const LogoScene: React.FC<LogoSceneProps> = ({ onBrowse, onOpenStore }) =
   const stage = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(-1);
   const [away, setAway] = useState(false); // المقدمة اختفت، فأزرارها ما تنضغط
-  const [still] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   useEffect(() => {
     const section = track.current;
     const view = stage.current;
-    if (still || !section || !view) return;
+    if (!section || !view) return;
+    // من يقلل الحركة في جهازه: المشهد يتبع تمريره مباشرة، بدون انزلاق ولا ميلان مع المؤشر
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
     let at = -1;
     const mouse = { x: 0, y: 0, atX: 0, atY: 0 };
@@ -63,7 +64,7 @@ export const LogoScene: React.FC<LogoSceneProps> = ({ onBrowse, onOpenStore }) =
       raf = 0;
       const room = section.offsetHeight - view.offsetHeight;
       const goal = clamp((view.getBoundingClientRect().top - section.getBoundingClientRect().top) / room);
-      at = at < 0 ? goal : at + (goal - at) * 0.16;
+      at = at < 0 || calm ? goal : at + (goal - at) * 0.16;
       mouse.atX += (mouse.x - mouse.atX) * 0.1;
       mouse.atY += (mouse.y - mouse.atY) * 0.1;
 
@@ -90,70 +91,21 @@ export const LogoScene: React.FC<LogoSceneProps> = ({ onBrowse, onOpenStore }) =
     wake();
     window.addEventListener('scroll', wake, { passive: true });
     window.addEventListener('resize', wake);
-    view.addEventListener('pointermove', move);
+    if (!calm) view.addEventListener('pointermove', move);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', wake);
       window.removeEventListener('resize', wake);
       view.removeEventListener('pointermove', move);
     };
-  }, [still]);
+  }, []);
 
   const goTo = (index: number) => {
     const section = track.current!;
     const room = section.offsetHeight - stage.current!.offsetHeight;
     const part = OPEN + ((index + 0.5) / PARTS.length) * (CLOSE - OPEN);
-    window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - 64 + part * room, behavior: 'smooth' });
+    window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - 64 + part * room, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
-
-  const intro = (
-    <>
-      <h1 className="text-5xl lg:text-7xl text-ink">
-        <span className="block">{t('مُنتجي', 'Montaji')}</span>
-        <span className="block pt-3 text-3xl lg:text-5xl text-gold">
-          {t('منصة عُمانية لدعم رواد الأعمال والمشاريع المنزلية', 'An Omani platform supporting entrepreneurs and home businesses')}
-        </span>
-      </h1>
-      <div className="flex flex-wrap gap-3 pt-6 md:pt-8">
-        <button
-          type="button"
-          onClick={onBrowse}
-          className="h-12 px-6 rounded-lg bg-gold text-on-gold hover:bg-gold-hover text-sm font-medium transition-colors cursor-pointer"
-        >
-          {t('تصفّح السوق', 'Browse the market')}
-        </button>
-        <button
-          type="button"
-          onClick={onOpenStore}
-          className="h-12 px-6 rounded-lg border border-line text-ink hover:border-gold text-sm font-medium transition-colors cursor-pointer"
-        >
-          {t('افتح متجرك', 'Open your store')}
-        </button>
-      </div>
-    </>
-  );
-  const title = <h2 className="text-2xl sm:text-4xl text-ink">{t('ليش هذا الشعار؟', 'Why this logo?')}</h2>;
-
-  // من يقلل الحركة في جهازه يشوف نفس الكلام بدون مشهد
-  if (still) {
-    return (
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1.4fr_1fr] gap-12 items-center">
-        <div>{intro}</div>
-        <MontajiLogo size="100%" className="h-auto max-w-sm" />
-        <div className="md:col-span-2 space-y-6">
-          {title}
-          <dl className="grid sm:grid-cols-2 gap-6">
-            {PARTS.map((part) => (
-              <div key={part.id}>
-                <dt className="text-xl text-gold">{t(part.name[0], part.name[1])}</dt>
-                <dd className="text-base text-ink-2">{t(part.why[0], part.why[1])}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section ref={track} className="relative h-[380svh]">
@@ -179,10 +131,31 @@ export const LogoScene: React.FC<LogoSceneProps> = ({ onBrowse, onOpenStore }) =
 
           <div className="relative grid items-center max-md:min-h-64 max-md:pb-2">
             <div className="logo-intro [grid-area:1/1]" inert={away}>
-              {intro}
+              <h1 className="text-5xl lg:text-7xl text-ink">
+                <span className="block">{t('مُنتجي', 'Montaji')}</span>
+                <span className="block pt-3 text-3xl lg:text-5xl text-gold">
+                  {t('منصة عُمانية لدعم رواد الأعمال والمشاريع المنزلية', 'An Omani platform supporting entrepreneurs and home businesses')}
+                </span>
+              </h1>
+              <div className="flex flex-wrap gap-3 pt-6 md:pt-8">
+                <button
+                  type="button"
+                  onClick={onBrowse}
+                  className="h-12 px-6 rounded-lg bg-gold text-on-gold hover:bg-gold-hover text-sm font-medium transition-colors cursor-pointer"
+                >
+                  {t('تصفّح السوق', 'Browse the market')}
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenStore}
+                  className="h-12 px-6 rounded-lg border border-line text-ink hover:border-gold text-sm font-medium transition-colors cursor-pointer"
+                >
+                  {t('افتح متجرك', 'Open your store')}
+                </button>
+              </div>
             </div>
             <div className="logo-list [grid-area:1/1] space-y-2 md:space-y-6" inert={!away}>
-              {title}
+              <h2 className="text-2xl sm:text-4xl text-ink">{t('ليش هذا الشعار؟', 'Why this logo?')}</h2>
               <ul className="max-md:pe-12">
                 {PARTS.map((part, i) => (
                   <li key={part.id}>
