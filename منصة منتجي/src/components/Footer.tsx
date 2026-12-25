@@ -5,12 +5,12 @@ import { PLATFORM_CONFIG } from '../config/platformConfig';
 
 interface FooterProps {
   onNavigate: (view: string) => void;
-  onOpenAuth?: (mode: 'login' | 'register') => void;
+  onOpenStore: () => void;
 }
 
 const link = 'text-ink-2 hover:text-gold transition-colors cursor-pointer text-start';
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenStore }) => {
   const { t } = useLanguage();
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -33,7 +33,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         { label: t('الدورات', 'Courses'), route: 'training-courses.html' },
         { label: t('قصص النجاح', 'Stories'), route: 'success-stories.html' },
         { label: t('من نحن', 'About'), route: 'about' },
-        { label: t('افتح متجرك', 'Open your store'), route: 'register.html' },
+        { label: t('افتح متجرك', 'Open your store'), route: 'open-store' },
         { label: t('مشتري أو بائع؟', 'Buying or selling?'), route: 'start' },
       ],
     },
@@ -80,7 +80,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <ul className="space-y-2.5">
                 {column.items.map((item) => (
                   <li key={item.route}>
-                    <button type="button" onClick={() => onNavigate(item.route)} className={link}>
+                    <button type="button" onClick={() => (item.route === 'open-store' ? onOpenStore() : onNavigate(item.route))} className={link}>
                       {item.label}
                     </button>
                   </li>

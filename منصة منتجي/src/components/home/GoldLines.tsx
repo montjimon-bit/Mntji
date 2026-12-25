@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react';
 type Frame = (ctx: CanvasRenderingContext2D, width: number, height: number) => boolean;
 
 // يضبط اللوحة على مقاسها ولون المظهر، ويرسم فقط ما دامت الحركة مستمرة
-export const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, still: boolean) => { frame: Frame; stop: () => void }) => {
+export const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, still: boolean) => { frame: Frame; stop: () => void }, fps = 60) => {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -13,7 +13,14 @@ export const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, s
 
     let raf = 0;
     let color = '';
-    const draw = () => {
+    let visible = true;
+    let last = 0;
+    const draw = (now: number) => {
+      if (fps < 60 && now - last < 1000 / fps - 4) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      last = now;
       raf = 0;
       const ratio = Math.min(2, window.devicePixelRatio || 1);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -23,7 +30,7 @@ export const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, s
       if (frame(ctx, canvas.clientWidth, canvas.clientHeight)) wake();
     };
     const wake = () => {
-      raf ||= requestAnimationFrame(draw);
+      if (visible) raf ||= requestAnimationFrame(draw);
     };
     const refresh = () => {
       const ratio = Math.min(2, window.devicePixelRatio || 1);
@@ -36,12 +43,19 @@ export const useCanvas = (setup: (canvas: HTMLCanvasElement, wake: () => void, s
     const { frame, stop } = setup(canvas, wake, matchMedia('(prefers-reduced-motion: reduce)').matches);
     const size = new ResizeObserver(refresh);
     size.observe(canvas);
+    // اللوحة خارج الشاشة لا ترسم
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      wake();
+    });
+    seen.observe(canvas);
     const theme = new MutationObserver(refresh);
     theme.observe(document.documentElement, { attributeFilter: ['class'] });
 
     return () => {
       cancelAnimationFrame(raf);
       size.disconnect();
+      seen.disconnect();
       theme.disconnect();
       stop();
     };

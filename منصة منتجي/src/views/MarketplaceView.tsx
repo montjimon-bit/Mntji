@@ -29,6 +29,7 @@ import { ProductCard } from '../components/ProductCard';
 interface MarketplaceViewProps {
   kind: ListingKind;
   onOpenAuth: (mode: 'login' | 'register') => void;
+  onOpenStore: () => void;
   onNavigate: (view: string) => void;
 }
 
@@ -91,7 +92,7 @@ const extractProductIdFromUrl = (): string | null => {
   return null;
 };
 
-export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ kind, onNavigate, onOpenAuth }) => {
+export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ kind, onNavigate, onOpenAuth, onOpenStore }) => {
   const { products, productsLoading, items, addToCart, cartCount, orders, deleteProduct } = useCart();
   const { isAdmin, user } = useAuth();
   const { lang, t } = useLanguage();
@@ -621,10 +622,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ kind, onNaviga
           {selectedGovernorate !== 'الكل' && !products.some((p) => p.governorate === selectedGovernorate) && kind === 'product' && (
             <button
               type="button"
-              onClick={() => {
-                sessionStorage.setItem('montaji_store_name', '');
-                onNavigate('register.html');
-              }}
+              onClick={() => onOpenStore()}
               className="block mx-auto h-11 px-5 rounded-lg bg-gold text-on-gold hover:bg-gold-hover text-sm font-medium transition-colors cursor-pointer"
             >
               {t('كن أول متجر من هنا', 'Be the first store from here')}

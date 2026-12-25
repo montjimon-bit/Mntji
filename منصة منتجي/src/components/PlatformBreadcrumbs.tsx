@@ -19,7 +19,7 @@ const VIEW_METADATA: Record<
   'services': { title: 'الخدمات' },
   'driver': { title: 'التوصيل' },
   'ai-platform': { title: 'المستشار الذكي "عوني"' },
-  'ai-business-idea': { title: 'دراسات الجدوى الاستثمارية' },
+  'ai-business-idea': { title: 'دراسة الجدوى' },
   'training-courses': { title: 'الدورات' },
   'wishlist': { title: 'قائمة المفضلة' },
   'cart': { title: 'سلة المشتريات' },

@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 interface WelcomeViewProps {
   onNavigate: (view: string) => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
+  onOpenStore: () => void;
   onSkip: () => void;
 }
 
@@ -13,7 +14,7 @@ const main =
 const plain =
   'h-12 px-6 rounded-lg border border-line text-ink hover:border-gold text-sm font-medium transition-colors cursor-pointer';
 
-export const WelcomeView: React.FC<WelcomeViewProps> = ({ onNavigate, onOpenAuth, onSkip }) => {
+export const WelcomeView: React.FC<WelcomeViewProps> = ({ onNavigate, onOpenAuth, onOpenStore, onSkip }) => {
   const { t } = useLanguage();
   const [side, setSide] = useState<'buyer' | 'seller' | null>(null);
 
@@ -81,10 +82,7 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({ onNavigate, onOpenAuth
               ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    sessionStorage.setItem('montaji_store_name', ''); // يفتح التسجيل على حساب بائع
-                    onNavigate('register.html');
-                  }}
+                  onClick={() => onOpenStore()}
                   className={main}
                 >
                   {t('افتح متجرك', 'Open your store')}

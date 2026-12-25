@@ -138,7 +138,8 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
 
   // Auto-scroll on new message
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // عند فتح الصفحة تبقى في أعلاها، والنزول مع الرسائل الجديدة فقط
+    if (messages.length > 1 || loading) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages, loading]);
 
   // Offline Caching of conversation & input prompt

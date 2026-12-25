@@ -204,6 +204,45 @@ html.dark .hero-photo img {
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* الدخان يختفي كل ما ارتفع */
+.backdrop-smoke {
+  mask-image: linear-gradient(to top, #000 30%, transparent 95%);
+}
+
+/* شريط السحب: معيّن ذهبي على خط */
+.slider {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  background: linear-gradient(var(--m-line), var(--m-line)) center / 100% 2px no-repeat;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: var(--m-gold);
+  border: 3px solid var(--m-surface);
+  outline: 1.5px solid var(--m-gold);
+  rotate: 45deg;
+  transition: scale 0.2s;
+}
+.slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  background: var(--m-gold);
+  border: 3px solid var(--m-surface);
+  outline: 1.5px solid var(--m-gold);
+  rotate: 45deg;
+}
+.slider:active::-webkit-slider-thumb {
+  scale: 1.25;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-photo img {
     scale: 1.05;

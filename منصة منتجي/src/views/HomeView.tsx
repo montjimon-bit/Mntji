@@ -11,6 +11,7 @@ import { StorePreview } from '../components/home/StorePreview';
 
 interface HomeViewProps {
   onNavigate: (view: string) => void;
+  onOpenStore: (storeName?: string) => void;
   section?: 'stories' | 'about';
 }
 
@@ -18,7 +19,7 @@ const sectionTitle = 'text-3xl sm:text-4xl text-ink';
 const textLink =
   'text-sm text-ink-2 underline decoration-line underline-offset-8 hover:text-gold transition-colors cursor-pointer';
 
-export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate }) => {
+export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate, onOpenStore }) => {
   const { products, productsLoading } = useCart();
   const courses = products.filter((p) => p.kind === 'course').slice(0, 4);
   const { t } = useLanguage();
@@ -30,12 +31,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate }) => {
   const openProduct = (product: Product) => {
     window.history.replaceState({}, '', `${window.location.pathname}?product=${encodeURIComponent(product.id)}`);
     onNavigate('marketplace.html');
-  };
-
-  // صفحة التسجيل تقرأ الاسم وتفتح على حساب التاجر
-  const openRegister = (storeName: string) => {
-    sessionStorage.setItem('montaji_store_name', storeName);
-    onNavigate('register.html');
   };
 
   return (
@@ -76,11 +71,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate }) => {
       )}
 
       <Threads />
-      <StorePreview onRegister={openRegister} />
+      <StorePreview onRegister={onOpenStore} />
 
       <Stories />
       <div className="weave" aria-hidden="true" />
-      <About onRegister={() => openRegister('')} />
+      <About onRegister={() => onOpenStore()} />
     </div>
   );
 };
