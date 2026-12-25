@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowRight,
 } from 'lucide-react';
+import { MotionConfig } from 'motion/react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
@@ -22,7 +23,6 @@ import { PlatformBreadcrumbs } from './components/PlatformBreadcrumbs';
 import { PLATFORM_CONFIG } from './config/platformConfig';
 import { HomeView } from './views/HomeView';
 import { WelcomeView } from './views/WelcomeView';
-import { StudentCompaniesView } from './views/StudentCompaniesView';
 import { MarketplaceView } from './views/MarketplaceView';
 import { WishlistView } from './views/WishlistView';
 import { AiPlatformView } from './views/AiPlatformView';
@@ -124,6 +124,12 @@ function MainAppContent() {
     setAuthModalOpen(true);
   };
 
+  // كل أزرار "افتح متجرك" تفتح نفس نافذة الدخول التي في الأعلى، والحساب الجديد فيها يبدأ كبائع
+  const openStore = (storeName = '') => {
+    sessionStorage.setItem('montaji_store_name', storeName);
+    handleOpenAuth('login');
+  };
+
   // ميزة التحدث الصوتي لعوني
   const handleAwniMic = () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -217,7 +223,7 @@ function MainAppContent() {
         ];
 
   // صفحات البائع لها مقاساتها الحالية، وبقية الصفحات تأخذ مقاسات المتجر
-  const isSellerView = canAccessSellerTools && /ai-|business-idea|dashboard|admin|analytics/.test(currentView);
+  const isSellerView = canAccessSellerTools && /ai-platform|dashboard|admin|analytics/.test(currentView);
 
   const renderCurrentView = () => {
     const normalized = currentView.toLowerCase().trim();
@@ -228,25 +234,23 @@ function MainAppContent() {
         <WelcomeView
           onNavigate={navigateTo}
           onOpenAuth={handleOpenAuth}
+          onOpenStore={openStore}
           onSkip={() => navigateTo('home')}
         />
       );
     }
     if (isHome) {
-      return <HomeView onNavigate={navigateTo} />;
+      return <HomeView onNavigate={navigateTo} onOpenStore={openStore} />;
     }
 
-    if (normalized.includes('student-companies')) {
-      return <StudentCompaniesView onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
-    }
     if (normalized.includes('marketplace')) {
-      return <MarketplaceView key="product" kind="product" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
+      return <MarketplaceView key="product" kind="product" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} onOpenStore={openStore} />;
     }
     if (normalized.includes('services')) {
-      return <MarketplaceView key="service" kind="service" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
+      return <MarketplaceView key="service" kind="service" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} onOpenStore={openStore} />;
     }
     if (normalized.includes('training') || normalized.includes('courses')) {
-      return <MarketplaceView key="course" kind="course" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
+      return <MarketplaceView key="course" kind="course" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} onOpenStore={openStore} />;
     }
     if (isDriver && normalized.includes('driver')) return <DriverView />;
 
@@ -275,7 +279,7 @@ function MainAppContent() {
     if (normalized.includes('terms')) return <LegalView initialTab="terms" onNavigate={navigateTo} />;
     if (normalized.includes('privacy')) return <LegalView initialTab="privacy" onNavigate={navigateTo} />;
 
-    return <HomeView section={homeSection(normalized)} onNavigate={navigateTo} />;
+    return <HomeView section={homeSection(normalized)} onNavigate={navigateTo} onOpenStore={openStore} />;
   };
 
   return (
@@ -456,23 +460,24 @@ function MainAppContent() {
         onOpenAuth={handleOpenAuth}
       />
 
-      <Footer onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />
+      <Footer onNavigate={navigateTo} onOpenStore={openStore} />
 
-      <AuthModal
-        isOpen={authModalOpen}
+      {/* تُركّب من جديد مع كل فتح، فتبدأ على الوضع المطلوب */}
+      {authModalOpen && <AuthModal
         initialMode={authModalMode}
         onClose={() => setAuthModalOpen(false)}
         onNavigateToFullPage={(view) => {
           // من سجّل دخوله وهو يكمل الطلب يبقى في صفحة الطلب
           if (!currentView.includes('checkout')) navigateTo(view);
         }}
-      />
+      />}
     </div>
   );
 }
 
 export default function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <LanguageProvider>
       <AuthProvider>
         <CartProvider>
@@ -482,5 +487,6 @@ export default function App() {
         </CartProvider>
       </AuthProvider>
     </LanguageProvider>
+    </MotionConfig>
   );
 }

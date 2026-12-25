@@ -116,9 +116,10 @@ export const ProductShareModal: React.FC<ProductShareModalProps> = ({ product, o
   const productUrl = window.location.href.split('#')[0] + `#product-${product.id}`;
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(productUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    navigator.clipboard.writeText(productUrl).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }, () => {}); // المتصفح منع النسخ: ما نعرض أنه تم
   };
 
   return (

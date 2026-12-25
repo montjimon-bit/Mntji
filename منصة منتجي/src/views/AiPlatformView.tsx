@@ -138,7 +138,8 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
 
   // Auto-scroll on new message
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // عند فتح الصفحة تبقى في أعلاها، والنزول مع الرسائل الجديدة فقط
+    if (messages.length > 1 || loading) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages, loading]);
 
   // Offline Caching of conversation & input prompt
@@ -307,9 +308,10 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
   };
 
   const handleCopy = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    }, () => {}); // المتصفح منع النسخ: ما نعرض أنه تم
   };
 
   const handleLike = (id: string) => {
@@ -1270,7 +1272,7 @@ export const AiPlatformView: React.FC<AiPlatformViewProps> = ({ onNavigate }) =>
               title="تحدث مع عوني صوتياً"
             >
               <svg id="mic-icon" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 02-3-3V5a3 3 0 116 0v6a3 3 0 02-3 3z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
               </svg>
             </button>
 

@@ -1,7 +1,7 @@
 import { change, listen } from './demo-store';
 import type { Product } from '../data/mockData';
 import type { Order } from '../context/CartContext';
-import type { StudentCompany, UserProfile } from '../context/AuthContext';
+import type { UserProfile } from '../context/AuthContext';
 
 export interface Delivery {
   id: string; // نفس رقم الطلب
@@ -18,17 +18,6 @@ export interface Delivery {
   fee: number;
   status: 'open' | 'accepted' | 'picked_up' | 'delivered';
   driverId: string | null;
-  createdAt: string;
-}
-
-/** مستثمر مهتم بشركة طلابية */
-export interface Interest {
-  id: string;
-  companyId: string;
-  investorId: string;
-  investorName: string;
-  phone: string;
-  note: string;
   createdAt: string;
 }
 
@@ -50,25 +39,6 @@ export const listenDrivers = (onData: Rows<UserProfile>) =>
   listen<UserProfile & { id: string }>('users', (u) => u.role === 'driver', onData);
 export const setDriverApproved = (userId: string, driverApproved: boolean) =>
   change((db) => Object.assign(db.users[userId], { driverApproved }));
-
-export const listenStudentCompanies = (onData: Rows<UserProfile>) =>
-  listen<UserProfile & { id: string }>('users', (u) => u.role === 'seller' && u.studentCompany?.status === 'approved', onData);
-export const listenStudentApplications = (onData: Rows<UserProfile>) =>
-  listen<UserProfile & { id: string }>('users', (u) => Boolean(u.studentCompany), onData);
-export const setStudentCompanyStatus = (userId: string, status: StudentCompany['status']) =>
-  change((db) => {
-    db.users[userId].studentCompany.status = status;
-  });
-export const listenInterests = (companyId: string, onData: Rows<Interest>) =>
-  listen<Interest>('interests', (i) => i.companyId === companyId, onData);
-/** طلب واحد لكل مستثمر عند كل شركة، وإعادة الإرسال تحدّثه */
-export const sendInterest = (companyId: string, investor: { uid: string; displayName: string }, phone: string, note: string) =>
-  change((db) => {
-    if (db.users[companyId]?.studentCompany?.status !== 'approved') throw new Error('unavailable');
-    const id = `${companyId}_${investor.uid}`;
-    db.interests[id] = { id, companyId, investorId: investor.uid, investorName: investor.displayName, phone, note, createdAt: new Date().toISOString() };
-  });
-
 export const approveCourse = (productId: string) =>
   change((db) => Object.assign(db.products[productId], { status: 'approved' }));
 

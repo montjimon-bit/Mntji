@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X,
   CheckCircle2,
@@ -21,14 +21,12 @@ import { RolePicker, roleLabel } from './RolePicker';
 import { validateOmaniPhone, validateCommercialRegister } from '../utils/validation';
 
 interface AuthModalProps {
-  isOpen: boolean;
   initialMode: 'login' | 'register';
   onClose: () => void;
   onNavigateToFullPage: (view: string) => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
-  isOpen,
   initialMode,
   onClose,
   onNavigateToFullPage,
@@ -52,12 +50,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   } = useAuth();
 
   const [authMode, setAuthMode] = useState<'login' | 'register' | 'forgot'>(initialMode);
-  const [accountRole, setAccountRole] = useState<AccountRole>('customer');
+  // من جاء من زر "افتح متجرك" يبدأ حسابه الجديد كبائع وباسم متجره
+  const [accountRole, setAccountRole] = useState<AccountRole>(() =>
+    sessionStorage.getItem('montaji_store_name') === null ? 'customer' : 'seller'
+  );
   const [region, setRegion] = useState({ governorate: '', wilayat: '' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [storeName, setStoreName] = useState('');
+  const [storeName, setStoreName] = useState(() => sessionStorage.getItem('montaji_store_name') || '');
+  useEffect(() => sessionStorage.removeItem('montaji_store_name'), []);
   const [storePhone, setStorePhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -71,8 +73,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [editCr, setEditCr] = useState(userProfile?.commercialRegNumber || '');
   const [editRegion, setEditRegion] = useState({ governorate: userProfile?.governorate || '', wilayat: userProfile?.wilayat || '' });
   const [profileSaveSuccess, setProfileSaveSuccess] = useState(false);
-
-  if (!isOpen) return null;
 
   // حسابات البائع والمندوب تحتاج رقم هاتف، والمندوب يحتاج منطقته
   const detailsError = () => {

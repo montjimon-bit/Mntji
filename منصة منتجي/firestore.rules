@@ -21,7 +21,7 @@ service cloud.firestore {
 
     // Designated Admin Email
     function isAdmin() {
-      return isSignedIn() && request.auth.token.email == "hudifamoosa2007@gmail.com";
+      return isSignedIn() && request.auth.token.email == "montjimon@gmail.com" && request.auth.token.email_verified == true;
     }
 
     // Users Collection

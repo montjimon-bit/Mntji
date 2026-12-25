@@ -1,14 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { change, find, listen } from '../services/demo-store';
+import { ADMIN_ID, change, find, listen } from '../services/demo-store';
 
 export type AccountRole = 'customer' | 'seller' | 'driver';
-
-export interface StudentCompany {
-  college: string;
-  about: string;
-  seeksInvestor: boolean;
-  status: 'pending' | 'approved' | 'rejected'; // الموافقة من الإدارة فقط
-}
 
 export interface UserProfile {
   userId: string;
@@ -24,8 +17,6 @@ export interface UserProfile {
   wilayat?: string;
   pickupAddress?: string; // مكان استلام المندوب من البائع
   driverApproved?: boolean; // الإدارة فقط تغيّرها
-  studentCompany?: StudentCompany;
-  isAdmin?: boolean;
   createdAt?: string;
 }
 
@@ -133,7 +124,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [userId, email, displayName, photoURL]
   );
 
-  const isAdmin = Boolean(userProfile?.isAdmin);
+  const isAdmin = userProfile?.userId === ADMIN_ID;
   const isSeller = isAdmin || userProfile?.role === 'seller';
   const isDriver = !isAdmin && userProfile?.role === 'driver';
   const isCustomer = Boolean(user) && !isSeller && !isDriver;
@@ -175,9 +166,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!userId) return;
       await change((db) => {
         delete db.users[userId];
-        Object.values(db.interests).forEach((row) => {
-          if (row.companyId === userId || row.investorId === userId) delete db.interests[row.id];
-        });
       });
       startSession(null);
     },

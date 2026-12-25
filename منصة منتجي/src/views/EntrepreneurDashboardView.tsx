@@ -24,7 +24,6 @@ import {
   Banknote,
   BellRing,
   AlertCircle,
-  GraduationCap,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -39,7 +38,6 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { CATEGORIES, OMAN_GOVERNORATES, type ListingKind } from '../data/mockData';
 import { AdminApprovals } from '../components/AdminApprovals';
-import { StudentCompanyPanel } from '../components/StudentCompanyPanel';
 import { SellerOrderActions } from '../components/SellerOrderActions';
 import { listenSellerDeliveries, type Delivery } from '../services/marketplace-service';
 import { PLATFORM_CONFIG } from '../config/platformConfig';
@@ -62,8 +60,8 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
     [storeOrders]
   );
 
-  const [activeTab, setActiveTab] = useState<'analytics' | 'products' | 'orders' | 'fease' | 'add-product' | 'approvals' | 'student'>(
-    window.location.hash.includes('tab=student') ? 'student' : pendingConfirmationCount > 0 ? 'orders' : 'analytics'
+  const [activeTab, setActiveTab] = useState<'analytics' | 'products' | 'orders' | 'add-product' | 'approvals'>(
+    pendingConfirmationCount > 0 ? 'orders' : 'analytics'
   );
   const [isUpgrading, setIsUpgrading] = useState(false);
 
@@ -129,15 +127,7 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
     reader.readAsDataURL(file);
   };
 
-  // حاسبة الجدوى الاقتصادية السريعة
-  const [calcInitialCapital, setCalcInitialCapital] = useState(5000);
-  const [calcMonthlyOpex, setCalcMonthlyOpex] = useState(1200);
-  const [calcUnitPrice, setCalcUnitPrice] = useState(25);
-  const [calcUnitCost, setCalcUnitCost] = useState(12);
-
-  const unitContribution = Math.max(1, calcUnitPrice - calcUnitCost);
-  const breakevenUnits = Math.ceil(calcMonthlyOpex / unitContribution);
-  const breakevenRevenue = (breakevenUnits * calcUnitPrice).toLocaleString('ar-OM');
+  // دراسة الجدوى السريعة
 
   const currentStoreName = userProfile?.storeName || (user?.displayName ? `متجر ${user.displayName}` : 'متجري');
   const isMasterAdmin = isAdmin;
@@ -486,31 +476,12 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
 
         <button
           type="button"
-          onClick={() => setActiveTab('fease')}
-          className={`px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'fease'
-              ? 'bg-[#153e4d] text-white shadow-xs font-black'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
+          onClick={() => onNavigate('ai-business-idea.html')}
+          className="px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100"
         >
           <Target className="w-4 h-4 text-[#dfba83]" />
-          <span>حاسبة الجدوى الاقتصادية</span>
+          <span>دراسة الجدوى</span>
         </button>
-
-        {!isMasterAdmin && (
-          <button
-            type="button"
-            onClick={() => setActiveTab('student')}
-            className={`px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'student'
-                ? 'bg-[#153e4d] text-white shadow-xs font-black'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-            }`}
-          >
-            <GraduationCap className="w-4 h-4 text-[#dfba83]" />
-            <span>شركة طلابية</span>
-          </button>
-        )}
 
         {isMasterAdmin && (
           <button
@@ -542,7 +513,6 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
       </div>
 
       {activeTab === 'approvals' && isMasterAdmin && <AdminApprovals />}
-      {activeTab === 'student' && !isMasterAdmin && <StudentCompanyPanel />}
 
       {/* التبويب: طلبات الزبائن وتأكيد الطلبيات */}
       {activeTab === 'orders' && (
@@ -853,98 +823,6 @@ export const EntrepreneurDashboardView: React.FC<EntrepreneurDashboardViewProps>
               ))}
             </div>
           )}
-        </div>
-      )}
-
-      {/* التبويب: حاسبة الجدوى الاقتصادية */}
-      {activeTab === 'fease' && (
-        <div className="space-y-6 animate-in fade-in">
-          <div>
-            <h3 className="text-lg font-black text-[#153e4d]">حاسبة الجدوى الاقتصادية ونقطة التعادل</h3>
-            <p className="text-xs text-slate-500">حساب نقطة التعادل وهوامش الربح الصافية بالريال العماني</p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/90 shadow-sm space-y-5">
-              <h4 className="font-black text-sm text-[#153e4d] border-b border-slate-100 pb-2">
-                بيانات المشروع والتكاليف بالريال العماني ({PLATFORM_CONFIG.currencyEn})
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    رأس المال التأسيسي للمشروع (أصول ومخزون)
-                  </label>
-                  <input
-                    type="number"
-                    value={calcInitialCapital}
-                    onChange={(e) => setCalcInitialCapital(Number(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold focus:border-[#1f5b70]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    النفقات التشغيلية الثابتة شهرياً
-                  </label>
-                  <input
-                    type="number"
-                    value={calcMonthlyOpex}
-                    onChange={(e) => setCalcMonthlyOpex(Number(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold focus:border-[#1f5b70]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    متوسط سعر بيع المنتج للزبون
-                  </label>
-                  <input
-                    type="number"
-                    value={calcUnitPrice}
-                    onChange={(e) => setCalcUnitPrice(Number(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold focus:border-[#1f5b70]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    التكلفة المباشرة لإنتاج/شراء الوحدة
-                  </label>
-                  <input
-                    type="number"
-                    value={calcUnitCost}
-                    onChange={(e) => setCalcUnitCost(Number(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono font-bold focus:border-[#1f5b70]"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-radial from-[#153e4d] to-[#0d232d] text-white p-6 sm:p-8 rounded-3xl border border-[#1f5b70]/50 shadow-xl flex flex-col justify-between space-y-6">
-              <div>
-                <div className="text-xs font-bold text-[#dfba83] mb-1">نتائج دراسة الجدوى</div>
-                <h4 className="text-lg font-black text-white">نقطة التعادل التقديرية</h4>
-              </div>
-              <div className="space-y-4">
-                <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                  <div className="text-[11px] text-slate-300">الوحدات المطلوب بيعها شهرياً:</div>
-                  <div className="text-2xl font-black text-[#dfba83] font-mono mt-1">
-                    {breakevenUnits} <span className="text-xs text-white">وحدة</span>
-                  </div>
-                </div>
-                <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                  <div className="text-[11px] text-slate-300">مبيعات التعادل النقدية شهرياً:</div>
-                  <div className="text-2xl font-black text-emerald-400 font-mono mt-1">
-                    {breakevenRevenue} <span className="text-xs text-white">{PLATFORM_CONFIG.currencyAr}</span>
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('ai-business-idea.html')}
-                className="w-full py-3 bg-[#c59b5f] hover:bg-[#dfba83] text-slate-950 font-black rounded-xl text-xs transition cursor-pointer text-center"
-              >
-                توليد دراسة جدوى متقدمة مع عوني AI
-              </button>
-            </div>
-          </div>
         </div>
       )}
 

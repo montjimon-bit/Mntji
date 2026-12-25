@@ -5,7 +5,7 @@ import { DEMO_ACCOUNTS } from '../services/demo-store';
 export const DemoLogins: React.FC<{ onPick: (email: string) => void }> = ({ onPick }) => (
   <div className="rounded-lg border border-line p-3 space-y-2">
     <p className="text-xs text-ink-2">جرّب المنصة بحساب جاهز، وافتح كل حساب في تبويب:</p>
-    <div className="grid grid-cols-4 gap-2">
+    <div className="grid grid-cols-3 gap-2">
       {DEMO_ACCOUNTS.map((account) => (
         <button
           key={account.id}
