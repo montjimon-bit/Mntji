@@ -115,52 +115,6 @@ body {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 .5h20M0 9.5h20M10 2l4 3-4 3-4-3zM0 3.5 2 5 0 6.5M20 3.5 18 5l2 1.5' fill='none' stroke='%23000'/%3E%3C/svg%3E") repeat-x center;
 }
 
-/* صورة الواجهة تذوب في الخلفية بدل صندوق منفصل */
-.hero-photo {
-  mask-image: linear-gradient(to top, transparent, #000 35%);
-}
-@media (width >= 48rem) {
-  .hero-photo {
-    mask-image: linear-gradient(to left, transparent, #000 45%);
-  }
-  [dir='ltr'] .hero-photo {
-    mask-image: linear-gradient(to right, transparent, #000 45%);
-  }
-}
-html.dark .hero-photo img {
-  filter: brightness(0.78);
-}
-
-/* الصورة الجديدة تنفتح من دائرة مكان المؤشر */
-.hero-open {
-  animation: hero-open 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes hero-open {
-  from { clip-path: circle(0 at var(--ox) var(--oy)); }
-  to { clip-path: circle(150% at var(--ox) var(--oy)); }
-}
-
-@property --lens {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-.hero-photo {
-  --ox: 50%;
-  --oy: 50%;
-  transition: --lens 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@media (hover: hover) {
-  .hero-photo:hover { --lens: 120px; }
-}
-.hero-lens {
-  --r: var(--lens);
-  clip-path: circle(var(--r) at var(--mx, 50%) var(--my, 50%));
-}
-.hero-lens-edge {
-  --r: calc(var(--lens) * 1.025);
-}
-.hero-words,
 .rise {
   animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -251,12 +205,6 @@ html.dark .sky {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-photo img {
-    scale: 1.05;
-    translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -14px);
-    transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
   .tilt {
     transform: perspective(900px) rotateX(calc(var(--ty, 0) * -14deg)) rotateY(calc(var(--tx, 0) * 14deg));
     transition: transform 0.25s ease-out;

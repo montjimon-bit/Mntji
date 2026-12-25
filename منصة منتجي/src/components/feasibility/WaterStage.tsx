@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { useCanvas } from '../home/GoldLines';
+import { useCanvas } from '../useCanvas';
 
 const POINTS = 90;
 const LINE = 0.5; // ارتفاع خط التعادل من اللوحة

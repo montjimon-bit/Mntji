@@ -1,5 +1,5 @@
 import React from 'react';
-import { useCanvas } from './home/GoldLines';
+import { useCanvas } from './useCanvas';
 
 interface Star {
   x: number; // من 0 إلى 1
@@ -46,7 +46,7 @@ export const Backdrop: React.FC = () => {
 
     const launch = (x: number, y: number) => {
       const near = Math.random();
-      meteors.push({ x, y, speed: 520 + near * 620, tail: 130 + near * 210, width: 1.4 + near * 1.8, age: 0, life: 0.9 + Math.random() * 0.8 });
+      meteors.push({ x, y, speed: 560 + near * 640, tail: 190 + near * 280, width: 1.6 + near * 2.2, age: 0, life: 0.9 + Math.random() * 0.8 });
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
@@ -105,7 +105,7 @@ export const Backdrop: React.FC = () => {
         nextAt -= step;
         if (nextAt < 0) {
           launch(width * (0.15 + Math.random() * 1.05), -20 + Math.random() * height * 0.35);
-          nextAt = 0.45 + Math.random() * 1.1;
+          nextAt = 0.2 + Math.random() * 0.5;
         }
         meteors = meteors.filter((m) => m.age < m.life);
         ctx.lineCap = 'round';

@@ -2,8 +2,7 @@ import React, { useEffect } from 'react';
 import type { Product } from '../data/mockData';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
-import { HeroStage } from '../components/home/HeroStage';
-import { Threads } from '../components/home/GoldLines';
+import { Intro } from '../components/home/Intro';
 import { GiftBox } from '../components/home/GiftBox';
 import { About } from '../components/home/About';
 import { Stories } from '../components/home/Stories';
@@ -35,13 +34,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate, onOpenS
 
   return (
     <div>
-      <HeroStage products={products} onOpen={openProduct} onBrowse={() => onNavigate('marketplace.html')} />
+      <Intro onBrowse={() => onNavigate('marketplace.html')} onOpenStore={() => onOpenStore()} />
 
       <div className="weave weave-draw" aria-hidden="true" />
 
       <GiftBox onOpenCart={() => onNavigate('cart.html')} />
-
-      <Threads />
 
       {courses.length > 0 && (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
@@ -70,7 +67,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate, onOpenS
       </section>
       )}
 
-      <Threads />
       <StorePreview onRegister={onOpenStore} />
 
       <Stories />
