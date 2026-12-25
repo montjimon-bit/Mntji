@@ -11,18 +11,18 @@ interface LogoSceneProps {
 const PARTS: { id: LogoPart; name: [string, string]; why: [string, string] }[] = [
   {
     id: 'bag',
-    name: ['كيس التسوق', 'The shopping bag'],
-    why: ['المنتج يطلع من البيت ويوصل للزبون، وما يبقى بين الأهل والجيران.', 'The product leaves the house and reaches customers, beyond family and neighbours.'],
+    name: ['حقيبة التسوق', 'The shopping bag'],
+    why: ['التجارة والبيع والوصول للعملاء.', 'Trade, selling and reaching customers.'],
   },
   {
     id: 'house',
-    name: ['البيت', 'The house'],
-    why: ['أغلب المشاريع تبدأ من هنا: مطبخ، أو غرفة خياطة، أو زاوية في المجلس.', 'Most projects start here: a kitchen, a sewing room, a corner of the majlis.'],
+    name: ['المنزل', 'The house'],
+    why: ['الأسر المنتجة وأصحاب المشاريع.', 'Productive families and business owners.'],
   },
   {
     id: 'family',
     name: ['العائلة', 'The family'],
-    why: ['المشروع المنزلي وراه أسرة تساعد وتجرّب وتغلّف.', 'Behind a home project is a family that helps, tastes and packs.'],
+    why: ['المشروع المنزلي وراه أسرة تساعد وتبني لتحقق المستحيل.', 'Behind a home project is a family that helps and builds to achieve the impossible.'],
   },
   {
     id: 'circle',
