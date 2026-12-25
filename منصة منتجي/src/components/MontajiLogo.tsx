@@ -1,95 +1,55 @@
 import React from 'react';
 
+export type LogoPart = 'house' | 'family' | 'bag' | 'circle' | 'dots';
+
 interface MontajiLogoProps {
   className?: string;
   size?: number | string;
-  showText?: boolean;
+  /** يبرز جزء واحد ويخفف الباقي */
+  active?: LogoPart;
+  onPick?: (part: LogoPart) => void;
 }
 
-export const MontajiLogo: React.FC<MontajiLogoProps> = ({
-  className = '',
-  size = 48,
-  showText = false,
-}) => {
+const MAIN = 'var(--logo-main)';
+
+export const MontajiLogo: React.FC<MontajiLogoProps> = ({ className = '', size = 48, active, onPick }) => {
+  const part = (name: LogoPart) => ({
+    opacity: active && active !== name ? 0.22 : 1,
+    className: `transition-opacity duration-300 ${onPick ? 'cursor-pointer' : ''}`,
+    onPointerEnter: onPick && ((e: React.PointerEvent) => e.pointerType === 'mouse' && onPick(name)),
+    onClick: onPick && (() => onPick(name)),
+  });
+
   return (
-    <div className={`inline-flex items-center gap-3 ${className}`}>
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 400 400"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0 transition-transform duration-300"
-      >
-        {/* Orbit Path */}
+    <svg width={size} height={size} viewBox="232 116 630 630" fill="none" className={`shrink-0 ${className}`} aria-hidden="true">
+      <path {...part('circle')} d="M617 210A250 238 0 1 0 776 440" stroke={MAIN} strokeWidth="23" />
+      <g {...part('bag')}>
+        <path d="M677 230V205a50 50 0 0 1 100 0v25" stroke={MAIN} strokeWidth="25" />
         <path
-          d="M 120 105 A 130 130 0 1 1 290 280 A 130 130 0 0 1 75 190"
-          stroke="var(--logo-main)"
-          strokeWidth="16"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          fillRule="evenodd"
+          d="M638 222H824q14 0 16 14L860 424q1 21-18 21H676V398L602 340 622 236q2-14 16-14ZM677 252a13 13 0 1 0 .1 0ZM780 252a13 13 0 1 0 .1 0ZM696 303q-20 0-20 20v60q0 20 20 20h64q20 0 20-20v-60q0-20-20-20Z"
+          fill={MAIN}
         />
-
-        {/* Left Gold Ring Node */}
-        <circle cx="70" cy="155" r="28" fill="#c59b5f" />
-        <circle cx="70" cy="155" r="14" fill="var(--logo-cut)" />
-
-        {/* Bottom Gold Node */}
-        <circle cx="178" cy="324" r="22" fill="#c59b5f" />
-
-        {/* Shopping Bag Handle */}
-        <path
-          d="M 260 120 C 260 85, 305 85, 305 120"
-          stroke="var(--logo-main)"
-          strokeWidth="15"
-          strokeLinecap="round"
-        />
-
-        {/* Shopping Bag Body */}
-        <path
-          d="M 235 120 L 330 120 L 340 220 C 340 226, 335 230, 328 230 L 238 230 C 231 230, 226 226, 226 220 Z"
-          fill="var(--logo-main)"
-        />
-        <circle cx="255" cy="140" r="7" fill="var(--logo-cut)" />
-        <circle cx="305" cy="140" r="7" fill="var(--logo-cut)" />
-        <rect x="256" y="160" width="48" height="42" rx="12" fill="var(--logo-cut)" />
-        <rect x="266" y="170" width="28" height="22" rx="6" fill="var(--logo-main)" />
-
-        {/* House Outline */}
-        <path
-          d="M 180 135 L 105 205 L 123 205 L 123 285 L 255 285 L 255 205 L 273 205 Z"
-          stroke="var(--logo-main)"
-          strokeWidth="15"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-
-        {/* Center Person */}
-        <circle cx="177" cy="205" r="21" fill="var(--logo-main)" />
-        <path d="M 148 285 C 148 240, 206 240, 206 285 Z" fill="var(--logo-main)" />
-
-        {/* Left Person */}
-        <circle cx="135" cy="225" r="16" fill="var(--logo-main)" />
-        <path d="M 112 285 C 112 250, 158 250, 158 285 Z" fill="var(--logo-main)" />
-
-        {/* Right Person */}
-        <circle cx="221" cy="225" r="16" fill="var(--logo-main)" />
-        <path d="M 198 285 C 198 250, 244 250, 244 285 Z" fill="var(--logo-main)" />
-      </svg>
-
-      {showText && (
-        <div className="text-right">
-          <div className="flex items-center gap-1.5">
-            <span className="text-2xl font-black text-[#153e4d] tracking-tight">مُنتجي</span>
-            <span className="text-[10px] bg-[#c59b5f]/15 text-[#9e763b] font-bold px-1.5 py-0.5 rounded border border-[#c59b5f]/30">
-              عُمان
-            </span>
-          </div>
-          <p className="text-[11px] text-slate-500 font-medium">
-            منظومة ريادة الأعمال والابتكار
-          </p>
-        </div>
-      )}
-    </div>
+        <rect x="697" y="323" width="63" height="60" rx="9" fill={MAIN} />
+      </g>
+      <g {...part('house')}>
+        {/* داخل البيت يستقبل الضغط بعد */}
+        <path d="M349 408 507 268 665 400V588H349Z" fill="transparent" />
+        <path d="M349 408V588H652q13 0 13-13V396M331 408 507 266 662 392" stroke={MAIN} strokeWidth="23" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <g {...part('family')} fill={MAIN}>
+        <circle cx="507" cy="412" r="46" />
+        <path d="M443 578V536q0-64 64-64t65 64v42Z" />
+        <circle cx="412" cy="452" r="34" />
+        <path d="M366 578V545q0-48 46-48 9 0 15 2v79Z" />
+        <circle cx="603" cy="452" r="34" />
+        <path d="M646 578V545q0-48-43-48-9 0-15 2v79Z" />
+      </g>
+      <g {...part('dots')}>
+        <circle cx="281" cy="301" r="36" fill="var(--logo-cut)" stroke="#c59861" strokeWidth="23" />
+        <circle cx="508" cy="673" r="45" fill={MAIN} />
+        <circle cx="508" cy="673" r="23" fill="#dfb36c" />
+      </g>
+    </svg>
   );
 };
