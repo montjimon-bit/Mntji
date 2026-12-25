@@ -16,7 +16,6 @@ import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { AuthModal } from './components/AuthModal';
-import { Backdrop } from './components/Backdrop';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobilePlatformHub } from './components/MobilePlatformHub';
 import { PlatformBreadcrumbs } from './components/PlatformBreadcrumbs';
@@ -284,8 +283,7 @@ function MainAppContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-page text-ink antialiased selection:bg-gold selection:text-on-gold font-sans relative isolate">
-      <Backdrop />
+    <div className="min-h-screen flex flex-col bg-page text-ink antialiased selection:bg-gold selection:text-on-gold font-sans relative">
       <Navbar
         currentView={currentView}
         onNavigate={navigateTo}

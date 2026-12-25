@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import type { Product } from '../data/mockData';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Intro } from '../components/home/Intro';
+import { HeroStage } from '../components/home/HeroStage';
 import { GiftBox } from '../components/home/GiftBox';
 import { About } from '../components/home/About';
 import { Stories } from '../components/home/Stories';
@@ -34,7 +34,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ section, onNavigate, onOpenS
 
   return (
     <div>
-      <Intro onBrowse={() => onNavigate('marketplace.html')} onOpenStore={() => onOpenStore()} />
+      <HeroStage products={products} onOpen={openProduct} onBrowse={() => onNavigate('marketplace.html')} />
 
       <div className="weave weave-draw" aria-hidden="true" />
 
