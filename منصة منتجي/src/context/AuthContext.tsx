@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { change, find, listen } from '../services/demo-store';
+import { ADMIN_ID, change, find, listen } from '../services/demo-store';
 
 export type AccountRole = 'customer' | 'seller' | 'driver';
 
@@ -17,7 +17,6 @@ export interface UserProfile {
   wilayat?: string;
   pickupAddress?: string; // مكان استلام المندوب من البائع
   driverApproved?: boolean; // الإدارة فقط تغيّرها
-  isAdmin?: boolean;
   createdAt?: string;
 }
 
@@ -125,7 +124,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [userId, email, displayName, photoURL]
   );
 
-  const isAdmin = Boolean(userProfile?.isAdmin);
+  const isAdmin = userProfile?.userId === ADMIN_ID;
   const isSeller = isAdmin || userProfile?.role === 'seller';
   const isDriver = !isAdmin && userProfile?.role === 'driver';
   const isCustomer = Boolean(user) && !isSeller && !isDriver;

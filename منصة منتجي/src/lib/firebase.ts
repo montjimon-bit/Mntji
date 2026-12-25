@@ -47,7 +47,7 @@ googleProvider.setCustomParameters({ prompt: 'select_account' });
 // الثوابت ومحددات المنظومة
 export const MONTAJI_FIREBASE_CONFIG = firebaseConfig;
 export const MONTAJI_DB_ID = firebaseConfig.firestoreDatabaseId;
-export const ADMIN_EMAIL = 'hudifamoosa2007@gmail.com';
+export const ADMIN_EMAIL = 'montjimon@gmail.com';
 
 // أسماء مجموعات قاعدة البيانات الرئيسية في مشروع منتجي
 export const MONTAJI_COLLECTIONS = {
