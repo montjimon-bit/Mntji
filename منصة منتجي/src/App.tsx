@@ -22,7 +22,6 @@ import { PlatformBreadcrumbs } from './components/PlatformBreadcrumbs';
 import { PLATFORM_CONFIG } from './config/platformConfig';
 import { HomeView } from './views/HomeView';
 import { WelcomeView } from './views/WelcomeView';
-import { StudentCompaniesView } from './views/StudentCompaniesView';
 import { MarketplaceView } from './views/MarketplaceView';
 import { WishlistView } from './views/WishlistView';
 import { AiPlatformView } from './views/AiPlatformView';
@@ -236,9 +235,6 @@ function MainAppContent() {
       return <HomeView onNavigate={navigateTo} />;
     }
 
-    if (normalized.includes('student-companies')) {
-      return <StudentCompaniesView onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
-    }
     if (normalized.includes('marketplace')) {
       return <MarketplaceView key="product" kind="product" onNavigate={navigateTo} onOpenAuth={handleOpenAuth} />;
     }

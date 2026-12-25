@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Briefcase, GraduationCap, MessageCircle, ShoppingBag, Store, TrendingUp, Truck } from 'lucide-react';
+import { BookOpen, Briefcase, MessageCircle, ShoppingBag, Store, TrendingUp, Truck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface WelcomeViewProps {
@@ -27,14 +27,12 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({ onNavigate, onOpenAuth
       { icon: ShoppingBag, title: t('منتجات عُمانية', 'Omani products'), text: t('تطلبها من صاحب المشروع مباشرة، والدفع عند الاستلام', 'Order straight from the maker and pay on delivery') },
       { icon: Briefcase, title: t('خدمات', 'Services'), text: t('بسعر ثابت، أو تطلب عرض سعر', 'At a fixed price, or ask for a quote') },
       { icon: BookOpen, title: t('دورات', 'Courses'), text: t('دورات تدريبية توافق عليها الإدارة قبل نشرها', 'Training courses reviewed before they are published') },
-      { icon: GraduationCap, title: t('شركات طلابية', 'Student companies'), text: t('تشتري منها، أو تتواصل معها كمستثمر', 'Buy from them, or get in touch as an investor') },
     ],
     seller: [
       { icon: Store, title: t('متجر باسمك', 'Your own store'), text: t('تعرض فيه منتجاتك وخدماتك ودوراتك، وتتابع طلباتك ومبيعاتك', 'List products, services and courses, and follow orders and sales') },
       { icon: TrendingUp, title: t('دراسة جدوى', 'Feasibility study'), text: t('تحسب تكاليف مشروعك وأرباحه قبل ما تبدأ', 'Work out costs and profit before you start') },
       { icon: MessageCircle, title: t('المستشار عوني', 'Awni, the advisor'), text: t('يجاوبك عن التسعير وبطاقة ريادة', 'Answers about pricing and the Riyada card') },
       { icon: Truck, title: t('توصيل', 'Delivery'), text: t('تطلب مندوب من محافظتك لكل طلب', 'Request a driver from your governorate for each order') },
-      { icon: GraduationCap, title: t('شركات طلابية', 'Student companies'), text: t('تسجّل شركتكم الطلابية ويتواصل معكم المستثمرون', 'Register your student company so investors can reach you') },
     ],
   };
 

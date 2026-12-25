@@ -37,7 +37,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
     : [
         ...(isDriver ? [{ id: 'driver.html', label: t('التوصيل', 'Deliveries') }] : []),
         { id: 'marketplace.html', label: t('السوق', 'Market') },
-        { id: 'student-companies.html', label: t('شركات طلابية', 'Student companies') },
         { id: 'about', label: t('من نحن', 'About') },
       ];
 

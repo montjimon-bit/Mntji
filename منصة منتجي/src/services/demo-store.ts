@@ -4,7 +4,7 @@ import { SAMPLE_LISTINGS } from '../data/mockData';
 
 const KEY = 'montaji_demo_db_v1';
 type Row = { id: string };
-type Table = 'products' | 'orders' | 'deliveries' | 'users' | 'interests';
+type Table = 'products' | 'orders' | 'deliveries' | 'users';
 type Db = Record<Table, Record<string, any>>;
 
 export const DEMO_ACCOUNTS = [
@@ -30,14 +30,13 @@ const seed = (): Db => ({
   ),
   orders: {},
   deliveries: {},
-  interests: {},
   users: Object.fromEntries(DEMO_ACCOUNTS.map(({ label: _, ...a }) => [a.id, { ...a, userId: a.id }])),
 });
 
 const load = (): Db => {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved?.products && saved.orders && saved.deliveries && saved.users) return { interests: {}, ...saved }; // البيانات المحفوظة قبل إضافة الجدول
+    if (saved?.products && saved.orders && saved.deliveries && saved.users) return saved;
   } catch {
     // بيانات تالفة: نبدأ من جديد
   }

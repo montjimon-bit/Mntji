@@ -17,7 +17,6 @@ const VIEW_METADATA: Record<
 > = {
   'marketplace': { title: 'سوق المنتجات العمانية' },
   'services': { title: 'الخدمات' },
-  'student-companies': { title: 'الشركات الطلابية' },
   'driver': { title: 'التوصيل' },
   'ai-platform': { title: 'المستشار الذكي "عوني"' },
   'ai-business-idea': { title: 'دراسات الجدوى الاستثمارية' },
